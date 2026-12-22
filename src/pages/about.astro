@@ -17,7 +17,6 @@ const about = parse(
       z.object({
         year: z.coerce.number().int(),
         name: z.string().min(1),
-        note: z.string().nullish(),
         href: optional(z.string()),
       }),
     ),
@@ -26,10 +25,9 @@ const about = parse(
 );
 // 프로젝트는 content/projects.json에서 가져오고, 그 밖의 일은 content/about.json에 적는다.
 const events = [
-  ...projects.map(({ name, year, kind, site, repo }) => ({
+  ...projects.map(({ name, year, site, repo }) => ({
     year,
     name,
-    note: kind,
     href: site ?? repo,
   })),
   ...about.events,
@@ -62,10 +60,9 @@ const years = [...Map.groupBy(events, ({ year }) => year)].sort(([a], [b]) => b 
           <span>{year}</span>
         </h2>
         <ul>
-          {items.map(({ name, note, href }, i) => (
+          {items.map(({ name, href }, i) => (
             <li class="reveal-wipe" style={`--i:${i + 1}`}>
               <a href={href}>{name}</a>
-              <span>{note}</span>
             </li>
           ))}
         </ul>
@@ -183,10 +180,6 @@ const years = [...Map.groupBy(events, ({ year }) => year)].sort(([a], [b]) => b 
   }
   a:hover {
     text-decoration: underline;
-  }
-  ul span {
-    font-size: 0.875rem;
-    color: var(--color-muted-foreground);
   }
   @media (min-width: 768px) {
     .timeline > li {

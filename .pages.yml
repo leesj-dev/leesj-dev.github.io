@@ -200,5 +200,4 @@ content:
         fields:
           - { name: year, label: 연도, type: number, required: true }
           - { name: name, label: 이름, type: string, required: true }
-          - { name: note, label: 메모, type: string }
           - { name: href, label: 주소, type: string }

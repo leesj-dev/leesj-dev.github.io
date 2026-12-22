@@ -5,19 +5,16 @@
     {
       "year": 2022,
       "name": "블로그 시작",
-      "note": "7월부터 운영",
       "href": "https://github.com/leesj-dev/leesj-dev.github.io"
     },
     {
-      "year": 2020,
+      "year": 2022,
       "name": "Pyeon–Ahn SAT 첫 문제",
-      "note": "공 넣기",
-      "href": "/pasat/5/"
+      "href": "/pasat/1/"
     },
     {
       "year": 2019,
-      "name": "첫 곡",
-      "note": "Fade Remake",
+      "name": "음악 프로듀싱 시작",
       "href": "/music/"
     }
   ]
