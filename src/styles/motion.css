@@ -117,6 +117,11 @@
     inset-inline: 0.5rem;
   }
 }
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -127,5 +132,32 @@
   }
   ::view-transition-group(root) {
     animation-duration: 180ms;
+  }
+  /*
+   * 글 보기 방식을 바꿀 때: 글자 크기와 줄바꿈이 달라지므로 늘여서 옮기지 않고 새 자리에서 나타낸다.
+   * 버튼은 이전 화면을 겹치지 않아야 선택 배경이 또렷하게 미끄러진다.
+   */
+  html[data-switching] {
+    #modes {
+      view-transition-name: modes;
+    }
+    &::view-transition-old(modes),
+    &::view-transition-old(*.words) {
+      display: none;
+    }
+    &::view-transition-new(modes) {
+      animation: none;
+    }
+    &::view-transition-group(*.words) {
+      animation: none;
+    }
+    &::view-transition-new(*.words) {
+      animation: appear 240ms var(--ease) 180ms both;
+    }
+    &::view-transition-old(*.art),
+    &::view-transition-new(*.art) {
+      height: 100%;
+      object-fit: cover;
+    }
   }
 }
