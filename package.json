@@ -39,7 +39,8 @@
     "remark-parse": "^11.0.0",
     "typescript": "^5.9.3",
     "unified": "^11.0.5",
-    "unist-util-visit": "^5.2.0"
+    "unist-util-visit": "^5.2.0",
+    "wrangler": "^4.177.0"
   },
   "overrides": {
     "katex": "$katex",

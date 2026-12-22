@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 390">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#e01f3d"/><stop offset="1" stop-color="#ff7a70"/></linearGradient>
+<linearGradient id="me" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.5" stop-color="#ffe6e6"/><stop offset="1" stop-color="#ff8f97"/></linearGradient>
+<g id="person" fill="url(#me)"><circle cy="-62" r="78"/><path d="M-150 215C-150 95 -88 36 0 36S150 95 150 215Z"/></g>
+</defs>
+<rect width="600" height="390" fill="url(#bg)"/>
+<g class="m" style="--from:translateX(276px);--hover:translateX(-48px);--i:3"><use href="#person" x="24" y="188" opacity="0.14"/></g>
+<g class="m" style="--from:translateX(-276px);--hover:translateX(48px);--i:3"><use href="#person" x="576" y="188" opacity="0.14"/></g>
+<g class="m" style="--from:translateX(184px);--hover:translateX(-32px);--i:2"><use href="#person" x="116" y="188" opacity="0.3"/></g>
+<g class="m" style="--from:translateX(-184px);--hover:translateX(32px);--i:2"><use href="#person" x="484" y="188" opacity="0.3"/></g>
+<g class="m" style="--from:translateX(92px);--hover:translateX(-16px);--i:1"><use href="#person" x="208" y="188" opacity="0.55"/></g>
+<g class="m" style="--from:translateX(-92px);--hover:translateX(16px);--i:1"><use href="#person" x="392" y="188" opacity="0.55"/></g>
+<g class="m" style="--from:translateX(0px);--hover:translateX(0px);--i:0"><use href="#person" x="300" y="188" opacity="1"/></g>
+
+</svg>

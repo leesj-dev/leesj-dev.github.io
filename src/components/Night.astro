@@ -1,0 +1,417 @@
+---
+// 첫 화면. 어두운 방의 문이 열리고 밤 풍경으로 나간다. 장면은 Blender로 미리 그렸고, 스크롤 위치에 맞는 장을 보여 준다.
+import { ArrowDown } from '@lucide/astro';
+import Header from './Header.astro';
+const letters = [...'이승준의 블로그'];
+---
+
+<section id="night" aria-label="첫 화면">
+  <div class="stage">
+    <canvas class="door" aria-hidden="true"></canvas>
+    <picture>
+      <source media="(max-aspect-ratio: 4/5)" srcset="/intro/final-m.webp" />
+      <img class="final" src="/intro/final.webp" alt="" fetchpriority="low" />
+    </picture>
+    <h1 class="font-display" aria-label="이승준의 블로그.">
+      {letters.map((letter, i) =>
+        letter === ' ' ? (
+          ' '
+        ) : (
+          <span aria-hidden="true" class:list={{ particle: letter === '의' }} style={`--i:${i}`}>
+            {letter}
+          </span>
+        ),
+      )}
+      <span aria-hidden="true" class="star">
+        <i></i>.
+      </span>
+    </h1>
+    <picture>
+      <source media="(max-aspect-ratio: 4/5)" srcset="/intro/ridge-m.webp" />
+      <img class="final ridge" src="/intro/ridge.webp" alt="" fetchpriority="low" />
+    </picture>
+    <canvas class="glow" aria-hidden="true"></canvas>
+    <div class="top px-5 md:px-8">
+      <div class="max-w-site mx-auto">
+        <Header />
+      </div>
+    </div>
+    <a class="cue" href="#list" aria-label="글 목록으로 이동">
+      <ArrowDown />
+    </a>
+  </div>
+</section>
+<style>
+  #night {
+    margin-inline: calc(50% - 50vw);
+    background: #03050b;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .stage canvas,
+  .final {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .door {
+    display: none;
+  }
+  .glow {
+    pointer-events: none;
+  }
+  /* 메뉴는 밤하늘 위에 놓이므로 화면 설정과 관계없이 어두운 배색을 쓴다. */
+  .top {
+    --color-background: rgb(255 255 255 / 0.08);
+    --color-foreground: #fff;
+    --color-muted-foreground: rgb(255 255 255 / 0.72);
+    --color-accent: rgb(255 255 255 / 0.14);
+    --color-accent-foreground: #fff;
+    --color-border: rgb(255 255 255 / 0.22);
+    --color-input: rgb(255 255 255 / 0.22);
+    --color-muted: rgb(255 255 255 / 0.14);
+    --color-secondary: rgb(255 255 255 / 0.14);
+    --color-secondary-foreground: #fff;
+    --color-popover: #14182a;
+    --color-popover-foreground: #fff;
+    position: absolute;
+    inset: 0 0 auto;
+    padding-bottom: 3rem;
+    color: #fff;
+    background: linear-gradient(rgb(3 5 11 / 0.55), transparent);
+  }
+  .top :global(dialog) {
+    --color-background: #14182a;
+  }
+  h1 {
+    position: absolute;
+    inset: 16.5svh 0 auto;
+    margin: 0;
+    font-size: min(12.4vw, 25svh);
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    color: #fff;
+  }
+  h1 > span {
+    display: inline-block;
+  }
+  .particle {
+    margin-left: 0.04em;
+    font-size: 0.82em;
+  }
+  .star {
+    position: relative;
+    color: #ffe9b8;
+    text-shadow: 0 0 0.16em rgb(255 214 140 / 0.9);
+  }
+  .star i {
+    position: absolute;
+    right: 45%;
+    bottom: 0.24em;
+    width: 2.6em;
+    height: 0.035em;
+    border-radius: 1em;
+    background: linear-gradient(to right, transparent, #fff3d6);
+    transform-origin: right;
+    rotate: 24deg;
+    opacity: 0;
+  }
+  .cue {
+    position: absolute;
+    inset: auto 0 max(1.75rem, env(safe-area-inset-bottom));
+    display: none;
+    width: 2.75rem;
+    margin-inline: auto;
+    padding: 0.75rem;
+    color: rgb(255 255 255 / 0.7);
+    transition: opacity 0.4s;
+  }
+  @media (max-aspect-ratio: 4/5) {
+    h1 {
+      inset-block-start: 17svh;
+      font-size: 14.6vw;
+    }
+  }
+  /* 동작 줄이기를 켰거나 스크립트가 없으면 마지막 장면만 한 화면으로 보여 준다. */
+  @media screen {
+    :global(html[data-motion]) #night {
+      height: 420svh;
+    }
+    :global(html[data-motion]) .door,
+    :global(html[data-motion]) .cue {
+      display: block;
+    }
+    :global(html[data-motion]) .final {
+      opacity: 0;
+      transition: opacity 0.35s;
+    }
+    :global(html[data-motion]) #night[data-out] .final {
+      opacity: 1;
+    }
+    :global(html[data-motion]) h1 > span {
+      opacity: 0;
+      translate: 0 0.35em;
+      filter: blur(0.12em);
+      transition: 0.5s var(--ease);
+    }
+    :global(html[data-motion]) #night[data-title] h1 > span {
+      opacity: 1;
+      translate: 0;
+      filter: none;
+      transition: 1.3s var(--ease) calc(var(--i, 0) * 80ms);
+    }
+    :global(html[data-motion]) h1 > .star {
+      filter: none;
+      translate: -4.2em -1.9em;
+      transition: 0s;
+    }
+    :global(html[data-motion]) #night[data-title] h1 > .star {
+      transition:
+        translate 0.75s cubic-bezier(0.5, 0, 0.75, 0.6) 0.95s,
+        opacity 0.15s 0.95s;
+    }
+    #night[data-title] .star i {
+      animation: trail 1s 0.95s;
+    }
+    #night[data-moved] .cue {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  .cue :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+    animation: bob 2.2s ease-in-out infinite;
+  }
+  @keyframes trail {
+    15%,
+    70% {
+      opacity: 1;
+      scale: 1;
+    }
+    100% {
+      opacity: 0;
+      scale: 0 1;
+    }
+  }
+  @keyframes bob {
+    50% {
+      translate: 0 0.4rem;
+    }
+  }
+</style>
+<script>
+  const night = document.querySelector<HTMLElement>('#night')!;
+  if ('motion' in document.documentElement.dataset) {
+    const COUNT = 150;
+    const OPEN = 0.74; // 전체 스크롤에서 문이 열리고 밖으로 나가는 구간
+    const NEAR = 12; // 지금 보이는 장 앞뒤로 미리 풀어 둘 장 수
+    const canvas = night.querySelector<HTMLCanvasElement>('.door')!;
+    const context = canvas.getContext('2d', { alpha: false })!;
+    const portrait = matchMedia('(max-aspect-ratio: 4/5)');
+    let files: (Blob | undefined)[] = [];
+    let pictures = new Map<number, ImageBitmap | null>(); // null은 푸는 중
+    let batch = 0;
+    let drawn = '';
+    let position = 0;
+    let running = 0;
+    let scrolled = 0;
+
+    const progress = () => Math.min(1, Math.max(0, scrollY / (night.offsetHeight - innerHeight)));
+    const frame = () => Math.min(1, position / OPEN) * (COUNT - 1);
+    // 압축을 모두 풀어 두면 메모리를 1GB 넘게 쓰므로, 가까운 장과 10장 간격의 장만 남긴다.
+    const keep = (i: number) => i % 10 === 0 || Math.abs(i - frame()) <= NEAR;
+    function prepare() {
+      const id = batch;
+      for (const [i, picture] of pictures)
+        if (picture && !keep(i)) {
+          picture.close();
+          pictures.delete(i);
+        }
+      const wanted = files
+        .map((_, i) => i)
+        .filter((i) => files[i] && !pictures.has(i) && keep(i))
+        .sort((a, b) => Math.abs(a - frame()) - Math.abs(b - frame()));
+      for (const i of wanted) {
+        pictures.set(i, null);
+        createImageBitmap(files[i]!).then(
+          (picture) => {
+            if (id !== batch || !keep(i)) {
+              picture.close();
+              if (id === batch) pictures.delete(i);
+              return;
+            }
+            pictures.set(i, picture);
+            if (Math.abs(i - frame()) < 10) wake();
+          },
+          () => id === batch && pictures.delete(i),
+        );
+      }
+    }
+    function paint(picture: ImageBitmap, alpha: number) {
+      const { width, height } = canvas;
+      const scale = Math.max(width / picture.width, height / picture.height);
+      const [w, h] = [picture.width * scale, picture.height * scale];
+      context.globalAlpha = alpha;
+      context.drawImage(picture, (width - w) / 2, (height - h) / 2, w, h);
+    }
+    // 앞뒤 두 장을 스크롤 위치만큼 섞는다. 아직 준비되지 않았으면 가장 가까운 장으로 대신한다.
+    function draw() {
+      const at = frame();
+      const from = pictures.get(Math.floor(at));
+      const to = pictures.get(Math.ceil(at));
+      const mix = Math.round((at % 1) * 32) / 32;
+      if (from && to) {
+        const key = `${Math.floor(at)}/${mix}`;
+        if (key === drawn) return;
+        drawn = key;
+        paint(from, 1);
+        if (mix) paint(to, mix);
+        return;
+      }
+      let best: number | undefined;
+      for (const [i, picture] of pictures)
+        if (picture && (best === undefined || Math.abs(i - at) < Math.abs(best - at))) best = i;
+      if (best === undefined || drawn === String(best)) return;
+      drawn = String(best);
+      paint(pictures.get(best)!, 1);
+    }
+    // 두 장이 섞인 채로 멈추면 별이 겹쳐 보이므로, 스크롤이 멎으면 가까운 한 장에 맞춘다.
+    const settle = (at: number) =>
+      at < OPEN ? (Math.round((at / OPEN) * (COUNT - 1)) / (COUNT - 1)) * OPEN : at;
+    function render() {
+      const resting = performance.now() - scrolled > 120;
+      const target = resting ? settle(progress()) : progress();
+      position += (target - position) * 0.16;
+      if (Math.abs(target - position) < 0.0002) position = target;
+      prepare();
+      draw();
+      night.toggleAttribute('data-moved', position > 0.015);
+      night.toggleAttribute('data-out', position > OPEN - 0.002);
+      night.toggleAttribute('data-title', position > OPEN + 0.01);
+      running = resting && position === target ? 0 : requestAnimationFrame(render);
+    }
+    const wake = () => (running ||= requestAnimationFrame(render));
+    function resize() {
+      const ratio = Math.min(devicePixelRatio, 2, Math.max(1, 1920 / innerWidth));
+      canvas.width = Math.round(canvas.clientWidth * ratio);
+      canvas.height = Math.round(canvas.clientHeight * ratio);
+      drawn = '';
+      wake();
+    }
+    // 첫 장을 먼저 받고, 나머지는 듬성듬성 받은 뒤 사이를 채운다.
+    function load() {
+      const id = ++batch;
+      const folder = portrait.matches ? 'm' : 'd';
+      for (const picture of pictures.values()) picture?.close();
+      files = Array.from({ length: COUNT });
+      pictures = new Map();
+      drawn = '';
+      const order = [0, 10, 5, 2, 1].flatMap((step) =>
+        step ? files.map((_, i) => i).filter((i) => i % step === 0) : [0],
+      );
+      const queue = [...new Set(order)];
+      const fetchNext = async () => {
+        for (let i = queue.shift(); i !== undefined && id === batch; i = queue.shift()) {
+          const response = await fetch(`/intro/${folder}/${String(i).padStart(3, '0')}.webp`).catch(
+            () => undefined,
+          );
+          if (!response?.ok) continue;
+          const file = await response.blob();
+          if (id !== batch) return;
+          files[i] = file;
+          wake();
+        }
+      };
+      for (let line = 0; line < 6; line++) fetchNext();
+    }
+    // 마지막 장면은 크기가 커서, 나타날 때 멈칫하지 않도록 미리 풀어 둔다.
+    for (const image of night.querySelectorAll<HTMLImageElement>('.final'))
+      image.decode().catch(() => {});
+    position = progress();
+    load();
+    resize();
+    portrait.addEventListener('change', load);
+    addEventListener('resize', resize);
+    addEventListener(
+      'scroll',
+      () => {
+        scrolled = performance.now();
+        wake();
+      },
+      { passive: true },
+    );
+
+    // 밖으로 나온 뒤에는 별이 깜박이고 반딧불이 떠다닌다.
+    const glow = night.querySelector<HTMLCanvasElement>('.glow')!;
+    const light = glow.getContext('2d')!;
+    const random = (a: number, b: number) => a + Math.random() * (b - a);
+    const flies = Array.from({ length: 16 }, () => ({
+      x: random(0, 1),
+      y: random(0.68, 0.96),
+      r: random(1.2, 2.6),
+      s: random(0.2, 0.6),
+      p: random(0, 9),
+    }));
+    const stars = Array.from({ length: 26 }, () => ({
+      x: random(0, 1),
+      y: random(0.01, 0.24),
+      r: random(0.5, 1.2),
+      s: random(0.7, 2.2),
+      p: random(0, 9),
+    }));
+    let alive = 0;
+    function live(now: number) {
+      const { clientWidth: w, clientHeight: h } = glow;
+      const ratio = Math.min(devicePixelRatio, 2);
+      if (glow.width !== Math.round(w * ratio))
+        [glow.width, glow.height] = [Math.round(w * ratio), Math.round(h * ratio)];
+      light.setTransform(ratio, 0, 0, ratio, 0, 0);
+      light.clearRect(0, 0, w, h);
+      const t = now / 1000;
+      const dot = (x: number, y: number, r: number, color: string, alpha: number) => {
+        const g = light.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, `rgb(255 255 255 / ${alpha})`);
+        g.addColorStop(0.18, `rgb(${color} / ${alpha * 0.8})`);
+        g.addColorStop(1, `rgb(${color} / 0)`);
+        light.fillStyle = g;
+        light.fillRect(x - r, y - r, r * 2, r * 2);
+      };
+      for (const s of stars)
+        dot(
+          s.x * w,
+          s.y * h,
+          s.r * 4,
+          '205 222 255',
+          0.55 * Math.max(0, Math.sin(t * s.s + s.p)) ** 6,
+        );
+      for (const f of flies)
+        dot(
+          (f.x + 0.03 * Math.sin(t * f.s + f.p)) * w,
+          (f.y + 0.022 * Math.sin(t * f.s * 1.4 + f.p * 2)) * h,
+          f.r * 5,
+          '255 176 74',
+          0.9 * (0.35 + 0.65 * Math.max(0, Math.sin(t * f.s * 2.1 + f.p))),
+        );
+      alive = requestAnimationFrame(live);
+    }
+    const toggle = () => {
+      const on = night.hasAttribute('data-out') && night.getBoundingClientRect().bottom > 0;
+      if (on && !alive) alive = requestAnimationFrame(live);
+      else if (!on && alive) {
+        cancelAnimationFrame(alive);
+        alive = 0;
+        light.clearRect(0, 0, glow.width, glow.height);
+      }
+    };
+    new MutationObserver(toggle).observe(night, { attributeFilter: ['data-out'] });
+    addEventListener('scroll', toggle, { passive: true });
+  }
+</script>

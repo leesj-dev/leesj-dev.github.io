@@ -5,25 +5,15 @@ import '@fontsource/song-myung/400.css';
 import '../styles/global.css';
 import Social from '../components/Social.astro';
 import Scrollbar from '../components/Scrollbar.astro';
-import Search from '../components/Search.astro';
-import Button from '../components/ui/Button.astro';
+import Header from '../components/Header.astro';
 interface Props {
   title?: string;
   description?: string;
 }
 const { title, description = '이승준의 블로그.' } = Astro.props;
 const label = title ? `${title} · leesj-dev` : 'leesj-dev';
-const links = [
-  ['/', 'Posts'],
-  ['/projects/', 'Projects'],
-  ['/pasat/', 'PASAT'],
-  ['/music/', 'Music'],
-  ['/about/', 'About'],
-];
 const { pathname } = Astro.url;
-const section =
-  links.find(([href]) => href !== '/' && pathname.startsWith(href))?.[0] ??
-  (pathname.startsWith('/404') ? undefined : '/');
+const intro = Astro.slots.has('intro');
 const canonical = new URL(pathname, Astro.site);
 ---
 
@@ -46,6 +36,8 @@ const canonical = new URL(pathname, Astro.site);
       // 마우스에서는 직접 그린 스크롤바를, 터치에서는 브라우저 기본 스크롤을 쓴다.
       if (matchMedia('(hover: hover) and (pointer: fine)').matches)
         document.documentElement.dataset.input = 'pointer';
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches)
+        document.documentElement.dataset.motion = '';
     </script>
     <script is:inline>
       if (location.hostname === 'leesj.me') {
@@ -62,33 +54,9 @@ const canonical = new URL(pathname, Astro.site);
     </script>
   </head>
   <body class="px-5 md:px-8">
+    {intro && <slot name="intro" />}
     <div class="max-w-site mx-auto flex min-h-dvh flex-col">
-      <header class="flex flex-wrap items-center gap-x-2 pt-3.5 pb-2 md:h-[72px] md:py-0">
-        <a
-          href="/"
-          aria-label="leesj.me 홈"
-          class="whitespace-nowrap mr-auto font-logo text-[23px] leading-none tracking-[-0.04em] font-bold"
-        >
-          leesj.me
-        </a>
-        <nav
-          aria-label="메인"
-          class="flex items-center max-md:order-last max-md:w-full max-md:mt-2 max-md:-ml-2 min-[360px]:max-md:gap-0.5 md:gap-1"
-        >
-          {links.map(([href, name]) => (
-            <Button
-              variant="ghost"
-              size="sm"
-              class="max-md:px-2! max-[359px]:px-1.5!"
-              href={href}
-              aria-current={href === pathname ? 'page' : href === section ? 'true' : undefined}
-            >
-              {name}
-            </Button>
-          ))}
-        </nav>
-        <Search />
-      </header>
+      {!intro && <Header />}
       <main class="flex-1">
         <slot />
       </main>
@@ -105,5 +73,27 @@ const canonical = new URL(pathname, Astro.site);
       </footer>
     </div>
     <Scrollbar />
+    <script>
+      // 화면에 충분히 들어온 요소를 한 번만 펼친다. 화면보다 큰 요소는 160px만 보여도 펼친다.
+      const observer = new IntersectionObserver(
+        (entries) => {
+          // 한꺼번에 들어온 묶음(data-rows)은 앞 묶음의 줄 수만큼 기다렸다가 펼친다.
+          let wait = 0;
+          for (const { intersectionRatio, intersectionRect, target } of entries) {
+            if (intersectionRatio < 0.3 && intersectionRect.height < 160) continue;
+            const { rows } = (target as HTMLElement).dataset;
+            if (rows) {
+              (target as HTMLElement).style.setProperty('--wait', `${wait}ms`);
+              wait += Number(rows) * 90;
+            }
+            target.setAttribute('data-seen', '');
+            observer.unobserve(target);
+          }
+        },
+        { threshold: [0, 0.05, 0.1, 0.2, 0.3] },
+      );
+      for (const element of document.querySelectorAll('.motion, [data-reveal]'))
+        if (!element.hasAttribute('data-seen')) observer.observe(element);
+    </script>
   </body>
 </html>

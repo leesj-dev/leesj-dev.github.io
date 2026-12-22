@@ -1,10 +1,12 @@
 ---
 import Site from '../layouts/Site.astro';
-import Masthead from '../components/Masthead.astro';
+import Night from '../components/Night.astro';
 import PostList from '../components/PostList.astro';
 ---
 
 <Site>
-  <Masthead />
-  <PostList />
+  <Night slot="intro" />
+  <div id="list" class="pt-14 md:pt-20">
+    <PostList />
+  </div>
 </Site>

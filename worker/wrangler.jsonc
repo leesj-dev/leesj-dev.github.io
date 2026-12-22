@@ -1,0 +1,21 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "leesj-views",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "leesj.me/api/views/*", "zone_name": "leesj.me" }],
+  "vars": { "SITE": "https://leesj.me" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "leesj-views",
+      "database_id": "cf49a0bb-c874-4f90-832c-7c705d1ce33f",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "913042", "simple": { "limit": 30, "period": 60 } },
+  ],
+}

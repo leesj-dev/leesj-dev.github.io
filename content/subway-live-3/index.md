@@ -1,5 +1,5 @@
 ---
-cover: /uploads/covers/transit.svg
+cover: /uploads/covers/dataset.svg
 emoji: 🚇
 title: subway-live 작업기 3부. 데이터 전처리
 date: '2024-06-21 20:00:00'

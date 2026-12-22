@@ -139,7 +139,7 @@ try {
   }
   for (const el of placed) starts[el.staff].add(el.from);
 
-  // 선은 굵기별로 합치고, 같은 모양의 음표머리는 한 번만 정의한다.
+  // 선은 굵기와 점선 모양별로 합치고, 같은 모양의 음표머리는 한 번만 정의한다.
   const strokes = {};
   const heads = new Map();
   let shapes = '';
@@ -148,14 +148,19 @@ try {
   let bottom = heights.at(-1);
   for (const el of elements) {
     if (el.kind === 'InstrumentName') continue;
+    // 글자와 음표가 잘리지 않도록 모든 도형의 위아래 끝을 잰다.
+    const [scaleY, offsetY] = el.transform
+      ? [3, 5].map((i) => +el.transform.match(/-?[\d.]+/g)[i])
+      : [1, 0];
+    for (const [, y] of (el.d ?? el.points).matchAll(/-?[\d.]+,(-?[\d.]+)/g)) {
+      top = Math.min(top, y * scaleY + offsetY);
+      bottom = Math.max(bottom, y * scaleY + offsetY);
+    }
     if (el.points && el.stroke !== 'none') {
       const points = el.points.trim().split(' ');
-      (strokes[el['stroke-width']] ??= []).push('M' + points.map(round).join('L'));
-      for (const point of points) {
-        const y = +point.split(',')[1];
-        top = Math.min(top, y);
-        bottom = Math.max(bottom, y);
-      }
+      (strokes[`${el['stroke-width']} ${el['stroke-dasharray'] ?? ''}`] ??= []).push(
+        'M' + points.map(round).join('L'),
+      );
     } else if (el.kind === 'Note') {
       const to = Math.min(...[...starts[el.staff]].filter((i) => i > el.from));
       const at = `data-at="${el.from} ${to}"`;
@@ -177,7 +182,7 @@ try {
       shapes += `<path ${attributes.filter(Boolean).join(' ')} d="${d}"/>`;
     }
   }
-  const margin = 220;
+  const margin = 120;
   // 왼쪽은 보표를 묶는 괄호가 들어갈 만큼만 남긴다.
   const left = Math.round(Math.min(...lines.map((el) => +el.points.split(/[ ,]/)[0])) - 200);
   const box = [
@@ -195,10 +200,12 @@ try {
   });
   if (staff !== staves.length) throw new Error(`parts의 보표 수가 ${staves.length}개와 다릅니다.`);
   const rules = Object.entries(strokes)
-    .map(
-      ([width, d]) =>
-        `<path fill="none" stroke="currentColor" stroke-width="${width}" d="${d.join('')}"/>`,
-    )
+    .map(([key, d]) => {
+      // 옥타브 표시 같은 점선은 간격이 음수로 나오기도 하는데, 그대로 두면 실선이 된다.
+      const [width, dash] = key.split(' ');
+      const gap = dash && ` stroke-dasharray="${dash.replaceAll('-', '')}"`;
+      return `<path fill="none" stroke="currentColor" stroke-width="${width}"${gap} d="${d.join('')}"/>`;
+    })
     .join('');
   const data = JSON.stringify({ parts, notes, bars, end: Math.round(end) });
   const defs = [...heads].map(([d, id]) => `<path id="${id}" d="${d}"/>`).join('');

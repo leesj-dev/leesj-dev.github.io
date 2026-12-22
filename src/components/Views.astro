@@ -1,0 +1,22 @@
+---
+/** id는 콘텐츠 폴더 이름이다. 주소가 바뀌어도 조회수가 이어진다. */
+interface Props {
+  id: string;
+}
+---
+
+<span data-views={Astro.props.id} class="tabular-nums" hidden></span>
+<script>
+  const element = document.querySelector<HTMLElement>('[data-views]')!;
+
+  // 실제 사이트에서는 글을 열 때마다 센다. 숫자를 받지 못하면 표시하지 않는다.
+  async function show() {
+    const method = location.hostname === 'leesj.me' ? 'POST' : 'GET';
+    const response = await fetch(`/api/views/${element.dataset.views}`, { method });
+    if (!response.ok) return;
+    const { count } = await response.json();
+    element.textContent = `조회 ${count.toLocaleString('ko-KR')}`;
+    element.hidden = false;
+  }
+  show().catch(() => {});
+</script>

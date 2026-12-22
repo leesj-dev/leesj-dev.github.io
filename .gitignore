@@ -17,10 +17,18 @@ node_modules/
 # dotenv environment variable files
 .env*
 
+# Wrangler
+.wrangler/
+
 # Astro
 .cache/
 .astro/
 dist/
+
+# 첫 화면 렌더링 중간 결과
+scripts/intro/out/
+scripts/intro/sky.npy
+__pycache__/
 
 # Mac files
 .DS_Store

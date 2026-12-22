@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 390">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#00798a"/><stop offset="1" stop-color="#35c3b7"/></linearGradient>
+<linearGradient id="m" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0" stop-color="#fff"/><stop offset="0.5" stop-color="#e3f8f6"/><stop offset="1" stop-color="#6fd3cd"/></linearGradient>
+<clipPath id="globe"><circle r="226"/></clipPath>
+</defs>
+<rect width="600" height="390" fill="url(#bg)"/>
+<g transform="translate(300 215) rotate(20)">
+<ellipse rx="226" ry="226" fill="url(#m)"/>
+<g class="m" style="--from:scaleX(0);--hover:none;--i:0"><ellipse rx="163" ry="226" fill="url(#m)"/></g>
+<g class="m" style="--from:scaleX(0);--hover:none;--i:2"><ellipse rx="68" ry="226" fill="url(#m)"/></g>
+<g clip-path="url(#globe)" stroke="#12998f" stroke-width="5" fill="none"><g class="m" style="--from:scaleX(0);--hover:none;--i:0"><ellipse rx="163" ry="226"/></g>
+<g class="m" style="--from:scaleX(0);--hover:none;--i:2"><ellipse rx="68" ry="226"/></g>
+<path d="M-230 -118H230"/><path d="M-230 0H230"/><path d="M-230 118H230"/></g>
+<g class="m" style="--from:translateX(-139px);--hover:translateX(-278px);--i:0"><circle cx="139" cy="-118" r="25" fill="#f9d64c"/></g>
+</g>
+</svg>

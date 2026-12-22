@@ -1,0 +1,42 @@
+---
+import Search from './Search.astro';
+import Button from './ui/Button.astro';
+const links = [
+  ['/posts/', 'Posts'],
+  ['/projects/', 'Projects'],
+  ['/pasat/', 'PASAT'],
+  ['/music/', 'Music'],
+  ['/about/', 'About'],
+];
+const { pathname } = Astro.url;
+const section =
+  links.find(([href]) => pathname.startsWith(href))?.[0] ??
+  (/^\/(404.*)?$/.test(pathname) ? undefined : '/posts/');
+---
+
+<header class="flex flex-wrap items-center gap-x-2 pt-3.5 pb-2 md:h-[72px] md:py-0">
+  <a
+    href="/"
+    aria-label="leesj.me 홈"
+    class="whitespace-nowrap mr-auto font-logo text-[23px] leading-none tracking-[-0.04em] font-bold"
+  >
+    leesj.me
+  </a>
+  <nav
+    aria-label="메인"
+    class="flex items-center max-md:order-last max-md:w-full max-md:mt-2 max-md:-ml-2 min-[360px]:max-md:gap-0.5 md:gap-1"
+  >
+    {links.map(([href, name]) => (
+      <Button
+        variant="ghost"
+        size="sm"
+        class="tab relative max-md:px-2! max-[359px]:px-1.5!"
+        href={href}
+        aria-current={href === pathname ? 'page' : href === section ? 'true' : undefined}
+      >
+        {name}
+      </Button>
+    ))}
+  </nav>
+  <Search />
+</header>

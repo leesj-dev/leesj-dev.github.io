@@ -2,8 +2,27 @@
 import { Image } from 'astro:assets';
 import Site from '../layouts/Site.astro';
 import PageHeader from '../components/PageHeader.astro';
-import Social from '../components/Social.astro';
 import profile from '../assets/profile.jpg';
+import { projects } from '../projects';
+
+// 프로젝트는 src/projects.ts에서 가져오고, 그 밖의 일은 여기에 적는다.
+const events = [
+  ...projects.map(({ name, year, kind, site, repo }) => ({
+    year,
+    name,
+    note: kind,
+    href: site ?? repo,
+  })),
+  {
+    year: 2022,
+    name: '블로그 시작',
+    note: '7월부터 운영',
+    href: 'https://github.com/leesj-dev/leesj-dev.github.io',
+  },
+  { year: 2020, name: 'Pyeon–Ahn SAT 첫 문제', note: '공 넣기', href: '/pasat/5/' },
+  { year: 2019, name: '첫 곡', note: 'Fade Remake', href: '/music/' },
+];
+const years = [...Map.groupBy(events, ({ year }) => year)].sort(([a], [b]) => b - a);
 ---
 
 <Site title="About">
@@ -15,6 +34,7 @@ import profile from '../assets/profile.jpg';
       densities={[1, 2, 3]}
       alt="거울 앞에서 카메라를 든 모습"
       loading="eager"
+      data-reveal
       class="photo mt-6 mb-10 md:mt-12 md:mb-14 size-28 md:size-52"
     />
   </div>
@@ -23,60 +43,151 @@ import profile from '../assets/profile.jpg';
       <path d="M0 .5C0 .0714.0714 0 .5 0S1 .0714 1 .5.9286 1 .5 1 0 .9286 0 .5"></path>
     </clipPath>
   </svg>
-  <dl class="border-b text-sm">
-    <div class="row">
-      <dt>활동</dt>
-      <dd>
-        개인 블로그 개발 및 운영
-        <p>
-          2022년 7월에 Gatsby로 시작했고, 지금은 Astro와 Tailwind CSS로 만듭니다.{' '}
-          <a
-            class="underline underline-offset-4 hover:text-foreground"
-            href="https://github.com/leesj-dev/leesj-dev.github.io"
-          >
-            소스 코드
-          </a>
-        </p>
-      </dd>
-    </div>
-    <div class="row items-center">
-      <dt>연락처</dt>
-      <dd class="-ml-2.5">
-        <Social />
-      </dd>
-    </div>
-  </dl>
+  <ol class="timeline">
+    {years.map(([year, items]) => (
+      <li data-reveal data-rows={items.length} style={`--rows:${items.length}`}>
+        <h2 class="reveal-rise">
+          <span>{year}</span>
+        </h2>
+        <ul>
+          {items.map(({ name, note, href }, i) => (
+            <li class="reveal-wipe" style={`--i:${i + 1}`}>
+              <a href={href}>{name}</a>
+              <span>{note}</span>
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ol>
 </Site>
 <style>
   .photo {
     clip-path: url('#squircle');
+    transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
   }
-  .row {
+  .timeline {
+    --dot: 13px;
+  }
+  .timeline > li {
+    position: relative;
     display: grid;
-    gap: 0.5rem 1.5rem;
-    padding: 1.75rem 0;
-    border-top: 1px solid var(--color-border);
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    column-gap: 3.5rem;
+    padding-bottom: 2.75rem;
   }
-  dt {
-    color: var(--color-muted-foreground);
+  .timeline > li:last-child {
+    padding-bottom: 0;
   }
-  dd {
-    font-size: 1.125rem;
+  /* 연도와 내용 사이에 세로선을 긋고 연도마다 점을 찍는다. */
+  .timeline > li::before,
+  .timeline > li::after {
+    content: '';
+    position: absolute;
+    left: 6.25rem;
+    translate: -50% 0;
+  }
+  .timeline > li::before {
+    top: 1rem;
+    bottom: -1rem;
+    width: 2px;
+    background: var(--color-border);
+  }
+  .timeline > li:last-child::before {
+    display: none;
+  }
+  .timeline > li::after {
+    top: calc(1rem - var(--dot) / 2);
+    width: var(--dot);
+    height: var(--dot);
+    border: 2px solid var(--color-foreground);
+    border-radius: 50%;
+    background: var(--color-background);
+  }
+  /* 선이 위에서 아래로 그어지고 점이 찍힌다. */
+  .timeline > li::before {
+    transform-origin: top;
+    transition: transform calc(var(--rows) * 90ms) linear calc(var(--wait, 0ms) + 90ms);
+  }
+  .timeline > li::after {
+    transition:
+      transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1),
+      background 0.2s;
+    transition-delay:
+      var(--wait, 0ms),
+      0s;
+  }
+  /* 점, 연도, 항목이 위에서부터 한 줄씩 나타난다. */
+  .timeline h2 > span {
+    transition-delay: var(--wait, 0ms);
+  }
+  .timeline ul li {
+    transition-delay:
+      calc(var(--wait, 0ms) + (var(--i) - 1) * 90ms + 60ms),
+      0s;
+  }
+  .timeline > li:has(a:hover)::after {
+    background: var(--color-foreground);
+  }
+  @media screen {
+    :global(html[data-motion]) .timeline > li:not([data-seen])::before {
+      transform: scaleY(0);
+    }
+    :global(html[data-motion]) .timeline > li:not([data-seen])::after {
+      transform: scale(0);
+    }
+    :global(html[data-motion]) .photo:not([data-seen]) {
+      transform: scale(0.7) rotate(-10deg);
+    }
+  }
+  @media (hover: hover) {
+    .photo[data-seen]:hover {
+      transform: rotate(4deg) scale(1.03);
+    }
+  }
+  h2 {
+    font-size: 1.5rem;
     font-weight: 600;
-    letter-spacing: -0.015em;
+    line-height: 2rem;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
   }
-  dd p {
-    margin-top: 0.375rem;
-    max-width: 38rem;
-    font-size: 1rem;
-    font-weight: 400;
-    letter-spacing: 0;
-    line-height: 1.7;
+  ul {
+    display: grid;
+    gap: 0.625rem;
+    line-height: 2rem;
+  }
+  ul li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.75rem;
+    line-height: 1.75;
+  }
+  ul li:first-child {
+    line-height: 2rem;
+  }
+  a {
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    text-underline-offset: 4px;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  ul span {
+    font-size: 0.875rem;
     color: var(--color-muted-foreground);
   }
   @media (min-width: 768px) {
-    .row {
-      grid-template-columns: 1fr 3fr;
+    .timeline > li {
+      grid-template-columns: 25% minmax(0, 1fr);
+      column-gap: 2.5rem;
+    }
+    .timeline > li::before,
+    .timeline > li::after {
+      left: 25%;
     }
   }
 </style>

@@ -1,5 +1,5 @@
 ---
-cover: /uploads/covers/trace.svg
+cover: /uploads/covers/network.svg
 emoji: 📱
 title: iOS 앱 네트워크 트래킹
 date: '2024-06-07 14:51:00'

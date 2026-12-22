@@ -1,36 +1,45 @@
+/* GitHub의 마크다운 스타일을 바탕으로 줄 간격과 여백만 넓혔고, 색은 시안의 것을 쓴다. */
 .article {
-  font-size: 1.0625rem;
-  line-height: 1.8;
+  font-size: 1rem;
+  line-height: 1.7;
   color: var(--color-copy);
   word-break: normal;
 }
 .article :is(h1, h2, h3, h4) {
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: -0.015em;
+  margin: 32px 0 16px;
+  font-weight: 600;
+  line-height: 1.25;
   color: var(--color-foreground);
-  margin: 1.8em 0 0.65em;
   scroll-margin-top: 2rem;
   word-break: keep-all;
 }
-.article > :first-child {
-  margin-top: 0;
-}
 .article h1 {
-  font-size: 1.8em;
+  font-size: 2em;
 }
 .article h2 {
-  font-size: 1.55em;
+  font-size: 1.5em;
 }
 .article h3 {
-  font-size: 1.23em;
+  font-size: 1.25em;
 }
 .article :is(p, ul, ol, pre, blockquote, table, iframe) {
-  margin-block: 1.1em;
+  margin: 0 0 20px;
 }
 .article :is(ul, ol) {
-  padding-left: 1.6em;
+  padding-left: 2em;
   list-style: revert;
+}
+.article :is(ul, ol) :is(ul, ol) {
+  margin-block: 0.25em 0;
+}
+.article li + li {
+  margin-top: 0.25em;
+}
+.article li > p {
+  margin-top: 16px;
+}
+.article strong {
+  font-weight: 600;
 }
 .article a {
   text-decoration: underline;
@@ -38,16 +47,21 @@
   text-underline-offset: 4px;
 }
 .article blockquote {
-  border-left: 2px solid var(--color-border);
-  padding-left: 1.5em;
+  border-left: 0.25em solid var(--color-border);
+  padding: 0 1em;
   color: var(--color-muted-foreground);
 }
+.article blockquote > :last-child {
+  margin-bottom: 0;
+}
 .article hr {
-  margin: 2em 0;
-  border-color: var(--color-border);
+  height: 0.25em;
+  margin: 24px 0;
+  border: 0;
+  background: var(--color-border);
 }
 .article img {
-  margin: 1.5rem auto;
+  margin-inline: auto;
   max-height: 38rem;
   object-fit: contain;
   border-radius: var(--radius-lg);
@@ -57,16 +71,16 @@
   padding: 0.6rem;
 }
 .article :not(pre) > code {
-  font-size: 0.9em;
-  padding: 0.12em 0.3em;
+  font-size: 85%;
+  padding: 0.2em 0.4em;
   background: var(--color-muted);
-  border-radius: 0.375rem;
+  border-radius: 6px;
 }
 .article pre {
-  font-size: 0.87em;
-  line-height: 1.65;
-  padding: 1rem;
-  border-radius: var(--radius-lg);
+  font-size: 85%;
+  line-height: 1.45;
+  padding: 16px;
+  border-radius: 6px;
   overflow: auto;
 }
 .article table {
@@ -75,7 +89,19 @@
 }
 .article :is(td, th) {
   border: 1px solid var(--color-border);
-  padding: 0.5rem 1rem;
+  padding: 6px 13px;
+}
+.article th {
+  font-weight: 600;
+}
+.article tr:nth-child(2n) {
+  background: var(--color-muted);
+}
+.article > :first-child {
+  margin-top: 0;
+}
+.article > :last-child {
+  margin-bottom: 0;
 }
 .article .katex {
   font-size: 1.08em;

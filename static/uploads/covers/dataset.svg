@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 390">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#ffb300"/><stop offset="1" stop-color="#ffe04f"/></linearGradient>
+<linearGradient id="card" x1="0" y1="0" x2="1" y2="0.25"><stop offset="0" stop-color="#ffd552"/><stop offset="0.3" stop-color="#fff6d2"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<g id="table"><rect x="-108" y="-440" width="216" height="360" rx="24" fill="url(#card)"/><rect x="-84" y="-410" width="112" height="34" rx="17" fill="#ff9d00"/><rect x="-84" y="-338" width="46" height="16" rx="8" fill="#ffc21a"/><rect x="-24" y="-338" width="46" height="16" rx="8" fill="#ffc21a"/><rect x="36" y="-338" width="46" height="16" rx="8" fill="#ffc21a"/><rect x="-84" y="-302" width="46" height="16" rx="8" fill="#ffc21a"/><rect x="-24" y="-302" width="46" height="16" rx="8" fill="#ffc21a"/><rect x="36" y="-302" width="46" height="16" rx="8" fill="#ffc21a"/><rect x="-84" y="-266" width="46" height="16" rx="8" fill="#ffc21a"/><rect x="-24" y="-266" width="46" height="16" rx="8" fill="#ffc21a"/><rect x="36" y="-266" width="46" height="16" rx="8" fill="#ffc21a"/><rect x="-84" y="-230" width="46" height="16" rx="8" fill="#ffc21a"/><rect x="-24" y="-230" width="46" height="16" rx="8" fill="#ffc21a"/><rect x="36" y="-230" width="46" height="16" rx="8" fill="#ffc21a"/></g>
+</defs>
+<rect width="600" height="390" fill="url(#bg)"/>
+<g transform="translate(310 505)">
+<g class="m" style="--from:rotate(100deg);--hover:rotate(-7.0deg);--i:5"><use href="#table" transform="rotate(-76)"/></g>
+<g class="m" style="--from:rotate(80deg);--hover:rotate(-4.2deg);--i:4"><use href="#table" transform="rotate(-56)"/></g>
+<g class="m" style="--from:rotate(60deg);--hover:rotate(-1.4deg);--i:3"><use href="#table" transform="rotate(-36)"/></g>
+<g class="m" style="--from:rotate(40deg);--hover:rotate(1.4deg);--i:2"><use href="#table" transform="rotate(-16)"/></g>
+<g class="m" style="--from:rotate(20deg);--hover:rotate(4.2deg);--i:1"><use href="#table" transform="rotate(4)"/></g>
+<g class="m" style="--from:rotate(0deg);--hover:rotate(7.0deg);--i:0"><use href="#table" transform="rotate(24)"/><rect x="36" y="-302" width="46" height="16" rx="8" fill="#2f62f5" transform="rotate(24)"/></g>
+</g>
+</svg>

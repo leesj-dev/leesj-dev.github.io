@@ -1,4 +1,5 @@
 ---
+cover: /uploads/covers/glyph.svg
 emoji: 🗚
 title: 한글 수식 커스텀 폰트 만들기
 date: '2022-08-10 16:00:00'

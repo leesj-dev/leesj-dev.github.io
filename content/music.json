@@ -257,14 +257,14 @@
     "date": "2020.11.02.",
     "title": "Despair",
     "audio": "/music/Despair.mp3",
-    "score": "/music/Despair.pdf",
+    "follow": "/scores/Despair.svg",
     "note": "최종본"
   },
   {
     "date": "2020.10.25.",
     "title": "Blosom",
     "audio": "/music/Blossom.mp3",
-    "score": "/music/Blossom.pdf",
+    "follow": "/scores/Blossom.svg",
     "note": "최종본"
   },
   {
@@ -283,7 +283,7 @@
     "date": "2020.08.10.",
     "title": "Hope (Piano Version)",
     "audio": "/music/Hope_(Piano_Version).mp3",
-    "score": "/music/Hope.pdf",
+    "follow": "/scores/Hope.svg",
     "note": "최종본"
   },
   {
@@ -314,14 +314,14 @@
     "date": "2020.04.27.",
     "title": "Journey",
     "audio": "/music/Journey.mp3",
-    "score": "/music/Journey.pdf",
+    "follow": "/scores/Journey.svg",
     "note": "최종본"
   },
   {
     "date": "2020.04.27.",
     "title": "Euphony",
     "audio": "/music/Euphony.mp3",
-    "score": "/music/Euphony.pdf",
+    "follow": "/scores/Euphony.svg",
     "note": "최종본"
   },
   {

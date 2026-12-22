@@ -1,0 +1,131 @@
+/*
+ * 사이트 전체의 움직임. 화면에 들어온 요소에 data-seen이 붙으면(Site.astro) 닫힌 자세에서 펼쳐진다.
+ * html[data-motion]은 동작 줄이기를 켜지 않았을 때만 붙는다. 본문 글은 움직이지 않는다.
+ */
+:root {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* 가려진 줄 아래에서 올라오는 글자. clip-path는 글자 끝이 잘리지 않을 만큼 여유를 둔다. */
+.rise,
+.reveal-rise {
+  clip-path: inset(-0.1em -0.1em -0.14em);
+}
+.rise > span {
+  display: inline-block;
+  animation: rise 0.9s var(--ease) calc(var(--i, 0) * 55ms) backwards;
+}
+@keyframes rise {
+  from {
+    transform: translateY(125%);
+  }
+}
+.reveal-rise > span {
+  display: inline-block;
+  transition: transform 0.9s var(--ease) calc(var(--i, 0) * 60ms);
+}
+/* 왼쪽에서 오른쪽으로 드러나는 글자 */
+.reveal-wipe {
+  clip-path: inset(-10% -5% -10% 0);
+  transition:
+    clip-path 0.9s var(--ease) calc(var(--i, 0) * 60ms + 120ms),
+    translate 0.4s var(--ease);
+}
+/* 왼쪽부터 그어지는 구분선 */
+.reveal-rule {
+  position: relative;
+}
+.reveal-rule::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--color-border);
+  transform-origin: left;
+  transition: transform 1.1s var(--ease) calc(var(--i, 0) * 60ms);
+}
+/* 카드 아래에서 올라오는 화면. 마우스를 올리면 아래쪽을 조금 더 보여 준다. */
+.reveal-screen {
+  transition: transform 1.1s var(--ease) calc(var(--i, 0) * 90ms);
+}
+/* 표지: --from에서 시작해 펼쳐지고, 마우스를 올리면 --hover로 움직인다. */
+.motion .m {
+  transition: transform 1.1s var(--ease) calc(var(--i, 0) * 45ms);
+}
+.motion .line {
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 1.6s cubic-bezier(0.5, 0, 0.2, 1) calc(var(--i, 0) * 110ms);
+}
+.motion .stop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media screen {
+  html[data-motion] [data-reveal]:not([data-seen]) {
+    &.reveal-rise > span,
+    & .reveal-rise > span {
+      transform: translateY(125%);
+    }
+    & .reveal-wipe {
+      clip-path: inset(-10% 100% -10% 0);
+    }
+    &.reveal-rule::before {
+      transform: scaleX(0);
+    }
+    & .reveal-screen {
+      transform: translateY(125%);
+    }
+  }
+  html[data-motion] .motion:not([data-seen]) {
+    & .m {
+      transform: var(--from);
+    }
+    & .line {
+      stroke-dashoffset: 1;
+    }
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a:hover .motion[data-seen] .m,
+  .motion[data-seen]:hover .m {
+    transform: var(--hover);
+    transition-duration: 0.8s;
+    transition-delay: calc(var(--i, 0) * 20ms);
+  }
+  [data-seen] a:hover .reveal-screen {
+    transform: translateY(var(--peek, -4%));
+    transition-delay: 0s;
+  }
+  [data-seen] a:hover .reveal-wipe {
+    translate: 0.5rem;
+  }
+}
+
+/* 페이지를 옮길 때 메뉴의 밑줄이 다음 탭으로 미끄러진다. */
+.tab[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.75rem 0.125rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-foreground);
+  view-transition-name: tab;
+}
+@media (max-width: 767px) {
+  .tab[aria-current]::after {
+    inset-inline: 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease);
+  }
+  ::view-transition-group(root) {
+    animation-duration: 180ms;
+  }
+}

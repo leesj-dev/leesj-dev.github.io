@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 390">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#ee4a12"/><stop offset="1" stop-color="#ff9a3d"/></linearGradient>
+<linearGradient id="w1" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffe3cc"/></linearGradient>
+<linearGradient id="w2" x1="1" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffbf8c"/></linearGradient>
+<linearGradient id="w3" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset="1" stop-color="#f57a35"/></linearGradient>
+<g id="plane"><path d="M130 -120L-150 -22L-52 22Z" fill="url(#w1)"/><path d="M130 -120L-52 22L-38 112L-6 48Z" fill="url(#w3)"/><path d="M130 -120L-20 38L62 96Z" fill="url(#w2)"/></g>
+<g id="wake" fill="#fff"><path d="M130 -120L-150 -22L-52 22Z"/><path d="M130 -120L-20 38L62 96Z"/></g>
+</defs>
+<rect width="600" height="390" fill="url(#bg)"/>
+<g class="m" style="--from:translate(-520px,422px);--hover:translate(0px,0px);--i:0"><use href="#wake" transform="translate(40 424) scale(1.5)" opacity="0.12"/></g>
+<g class="m" style="--from:translate(-520px,422px);--hover:translate(6px,-5px);--i:1"><use href="#wake" transform="translate(130 351) scale(1.5)" opacity="0.2"/></g>
+<g class="m" style="--from:translate(-520px,422px);--hover:translate(16px,-13px);--i:2"><use href="#wake" transform="translate(220 278) scale(1.5)" opacity="0.36"/></g>
+<g class="m" style="--from:translate(-520px,422px);--hover:translate(30px,-24px);--i:3"><use href="#plane" transform="translate(310 205) scale(1.5)" opacity="1"/></g>
+
+</svg>

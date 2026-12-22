@@ -4,7 +4,7 @@ import Button from './ui/Button.astro';
 import { LayoutGrid, List } from '@lucide/astro';
 import { categories, formatDate, getPosts, summary } from '../posts';
 const posts = await getPosts();
-const path = (name: string) => (name === 'All' ? '/' : `/?category=${name}`);
+const path = (name: string) => (name === 'All' ? '/posts/' : `/posts/?category=${name}`);
 const inCategory = (name: string) =>
   posts.filter((p) => name === 'All' || p.data.categories.includes(name));
 ---
@@ -54,7 +54,7 @@ const inCategory = (name: string) =>
   {posts.map((post, i) => (
     <li data-category={post.data.categories.join(' ')}>
       <a href={`/${post.id}/`}>
-        <span class="label">
+        <span class="label" style={`view-transition-name: label-${post.id}`}>
           <span>{post.data.categories.join(', ')}</span>
           <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
         </span>
@@ -64,7 +64,7 @@ const inCategory = (name: string) =>
           </span>
           <span class="selection" />
         </span>
-        <span class="text">
+        <span class="text" style={`view-transition-name: text-${post.id}`}>
           <h2>{post.data.title}</h2>
           <p>{summary(post)}</p>
         </span>
@@ -76,6 +76,13 @@ const inCategory = (name: string) =>
   const posts = document.querySelector<HTMLElement>('#posts')!;
   const nav = document.querySelector<HTMLElement>('#categories')!;
   const modes = document.querySelectorAll<HTMLButtonElement>('[data-view]');
+  // 거르거나 보기를 바꾸면 남은 글이 새 자리로 미끄러진다.
+  function move(change: () => void) {
+    if (!document.startViewTransition || !('motion' in document.documentElement.dataset))
+      return change();
+    const { ready, finished } = document.startViewTransition(change);
+    for (const promise of [ready, finished]) promise.catch(() => {});
+  }
   function setMode(mode: string) {
     posts.classList.toggle('list', mode === 'list');
     for (const button of modes)
@@ -84,7 +91,7 @@ const inCategory = (name: string) =>
   for (const button of modes)
     button.onclick = () => {
       const mode = button.dataset.view!;
-      setMode(mode);
+      move(() => setMode(mode));
       try {
         sessionStorage.setItem('view', mode);
       } catch {}
@@ -112,7 +119,7 @@ const inCategory = (name: string) =>
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       history.replaceState(null, '', link.href);
-      filter(link);
+      move(() => filter(link));
     };
   const initial = new URLSearchParams(location.search).get('category');
   const match = links.find((link) => link.dataset.name === initial);

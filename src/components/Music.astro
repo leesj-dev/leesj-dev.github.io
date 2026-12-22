@@ -4,35 +4,82 @@ import Button from './ui/Button.astro';
 import tracks from '../../content/music.json';
 const base = (import.meta.env.PUBLIC_MEDIA_ORIGIN ?? '').replace(/\/$/, '');
 const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
+// 폭이 다른 부채꼴을 겹쳐 경계가 부드러운 빛 반사를 만든다. 라벨(반지름 56)은 비워 둔다.
+const glints = [45, 225].flatMap((axis) =>
+  [30, 26, 22, 18, 14, 10, 6, 3].map((half) => {
+    const at = (radius: number, degree: number) => {
+      const angle = (degree * Math.PI) / 180;
+      return `${(180 + radius * Math.cos(angle)).toFixed(1)} ${(210 + radius * Math.sin(angle)).toFixed(1)}`;
+    };
+    const [from, to] = [axis - half, axis + half];
+    return `M${at(57, from)}L${at(164, from)}A164 164 0 0 1 ${at(164, to)}L${at(57, to)}A57 57 0 0 0 ${at(57, from)}Z`;
+  }),
+);
 ---
 
 <div class="music">
   <div class="dock">
     <div id="player" role="region" aria-label="음악 재생">
       <svg class="deck" viewBox="0 0 400 400" fill="none" aria-hidden="true">
-        <g class="disc">
-          <circle cx="180" cy="210" r="165" fill="#17171c"></circle>
-          {Array.from({ length: 16 }, (_, i) => (
-            <circle cx="180" cy="210" r={68 + i * 5.8} stroke="#48484a" />
-          ))}
-          <circle cx="180" cy="210" r="56" fill="#ffadcd" />
-          <g fill="#17171c" text-anchor="middle">
-            <text class="font-logo" x="180" y="190" font-size="15" font-weight="700">
+        <defs>
+          <linearGradient id="deck-bg" x2="1" y2="1">
+            <stop class="from"></stop>
+            <stop class="to" offset="1"></stop>
+          </linearGradient>
+          <linearGradient id="deck-arm" x2="1">
+            <stop stop-color="#fff"></stop>
+            <stop class="tint" offset="1"></stop>
+          </linearGradient>
+          <radialGradient id="deck-light">
+            <stop stop-color="#fff" stop-opacity=".35"></stop>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+          </radialGradient>
+        </defs>
+        <g class="base">
+          <rect width="400" height="400" fill="url(#deck-bg)"></rect>
+        </g>
+        <g class="platter">
+          <g class="disc">
+            <circle class="vinyl" cx="180" cy="210" r="165" />
+            <g class="groove" fill="none" stroke-opacity=".16" stroke-width=".8">
+              {Array.from({ length: 16 }, (_, i) => (
+                <circle cx="180" cy="210" r={64 + i * 6} />
+              ))}
+            </g>
+            <circle class="label" cx="180" cy="210" r="56" />
+            <circle cx="180" cy="210" r="56" fill="url(#deck-light)" />
+            <text
+              class="font-logo"
+              x="180"
+              y="190"
+              font-size="15"
+              font-weight="700"
+              text-anchor="middle"
+              fill="#241c2e"
+            >
               leesj.me
             </text>
-            <text class="pressed" x="180" y="243" font-size="13" />
+            <text
+              class="pressed"
+              x="180"
+              y="243"
+              font-size="13"
+              text-anchor="middle"
+              fill="#241c2e"
+            />
+            <circle cx="180" cy="210" r="3.5" fill="#242027" />
           </g>
-          <circle cx="180" cy="210" r="5" fill="#17171c" />
+          <g class="sheen" fill="#fff1e4" fill-opacity=".022">
+            {glints.map((d) => (
+              <path d={d} />
+            ))}
+          </g>
         </g>
-        <g class="sheen" fill="#fff" fill-opacity=".09">
-          <path d="M180 210 63 93a165 165 0 0 1 60-38Z"></path>
-          <path d="m180 210 117 117a165 165 0 0 1-60 38Z"></path>
-        </g>
-        <g class="arm">
-          <circle cx="352" cy="60" r="25" fill="#17171c"></circle>
-          <path d="M352 32v213" stroke="#f7f7f5" stroke-width="7" stroke-linecap="round"></path>
-          <rect x="342" y="236" width="20" height="33" rx="5" fill="#f7f7f5"></rect>
-          <circle cx="352" cy="60" r="9" fill="#f7f7f5"></circle>
+        <g class="arm" fill="url(#deck-arm)">
+          <circle cx="352" cy="60" r="25"></circle>
+          <rect x="347.5" y="60" width="9" height="180" rx="4.5"></rect>
+          <rect x="341" y="222" width="22" height="42" rx="7"></rect>
+          <circle class="pivot" cx="352" cy="60" r="9"></circle>
         </g>
       </svg>
       <p class="now" aria-live="polite"></p>
@@ -77,7 +124,9 @@ const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
   <div class="list">
     {[...years].map(([year, items]) => (
       <section class="year">
-        <h2>{year}</h2>
+        <h2 class="reveal-rise" data-reveal>
+          <span>{year}</span>
+        </h2>
         <ol>
           {items.map((track) => (
             <li>
@@ -94,17 +143,6 @@ const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
                 </span>
                 <span class="title">{track.title}</span>
               </a>
-              {track.score && (
-                <Button
-                  class="score"
-                  variant="outline"
-                  size="sm"
-                  href={base + track.score}
-                  aria-label={`${track.title} 악보 PDF`}
-                >
-                  악보
-                </Button>
-              )}
               {track.follow && (
                 <Button
                   class="follow"
@@ -180,6 +218,46 @@ const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
     step();
   }
 
+  // 곡마다 [배경 두 색, 판, 홈, 라벨]이 다른 디스크를 올린다.
+  const pressings = [
+    ['#ff8a4f', '#ee4f35', '#17171c', '#fff', '#ffb0cf'],
+    ['#1f38ec', '#6a8cff', '#f4f6ff', '#1f38ec', '#f9d64c'],
+    ['#ffb300', '#ffdf4f', '#2f55f0', '#fff', '#fff3d6'],
+    ['#04874a', '#57d481', '#17171c', '#fff', '#f9d64c'],
+    ['#4a1fd0', '#9a6bff', '#ff9fc6', '#7a1f4f', '#fff'],
+    ['#ffc6ef', '#fe96bc', '#e5304a', '#fff', '#ffe3ea'],
+    ['#00798a', '#35c3b7', '#ff7a45', '#7a2508', '#fff0dc'],
+  ];
+  const deck = player.querySelector<SVGElement>('.deck')!;
+  const platter = player.querySelector<SVGElement>('.platter')!;
+  let change = 0;
+  function press(index: number) {
+    if (index !== current && !still.matches) {
+      // 쓰던 디스크는 밀려 나가고, 다음 디스크가 반대쪽에서 들어온다.
+      const way = index > current ? 1 : -1;
+      const id = ++change;
+      const timing = { duration: 700, easing: 'cubic-bezier(0.6, 0, 0.1, 1)' };
+      for (const old of deck.querySelectorAll('.old')) old.remove();
+      const old = platter.cloneNode(true) as SVGElement;
+      old.classList.add('old');
+      const angle = getComputedStyle(platter.querySelector('.disc')!).transform;
+      old.querySelector<SVGElement>('.disc')!.style.transform = angle;
+      platter.before(old);
+      player.dataset.changing = '';
+      old.animate({ transform: ['none', `translateX(${-400 * way}px)`] }, timing).onfinish = () =>
+        old.remove();
+      platter.animate({ transform: [`translateX(${400 * way}px)`, 'none'] }, timing).onfinish =
+        () => {
+          if (id === change) delete player.dataset.changing;
+        };
+    }
+    const [from, to, vinyl, groove, label] = pressings[index % pressings.length];
+    for (const [name, value] of Object.entries({ from, to }))
+      deck.style.setProperty(`--${name}`, value);
+    for (const [name, value] of Object.entries({ vinyl, groove, label }))
+      platter.style.setProperty(`--${name}`, value);
+  }
+
   const clock = (s: number) =>
     Number.isFinite(s)
       ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
@@ -195,6 +273,7 @@ const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
   const start = () => audio.play().catch(() => {});
   function load(index: number) {
     tracks[current].removeAttribute('data-state');
+    press(index);
     current = index;
     const track = tracks[index];
     score.load(player.dataset.state && track.dataset.follow);
@@ -287,7 +366,7 @@ const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
     margin-inline: -0.625rem;
     padding-right: 0.625rem;
     border-radius: var(--radius-md);
-    scroll-margin-block: 1rem 26rem;
+    scroll-margin-block: 1rem calc(min(21rem, 44dvh) + 9rem);
   }
   li:hover,
   li:has([data-state]) {
@@ -373,7 +452,7 @@ const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
     overflow: hidden;
   }
   .sheet {
-    --height: min(16rem, var(--units, 0) * 0.085px);
+    --height: min(21rem, 44dvh, var(--units, 0) * 0.115px);
     display: flex;
     height: var(--height);
     border-bottom: 1px solid var(--color-border);
@@ -446,10 +525,38 @@ const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
     clip-path: circle(41.25% at 45% 52.5%);
     margin: -0.4rem -0.55rem -0.3rem -0.2rem;
   }
+  .from {
+    stop-color: var(--from, #ff8a4f);
+  }
+  .to {
+    stop-color: var(--to, #ee4f35);
+  }
+  .tint {
+    stop-color: color-mix(in srgb, var(--to, #ee4f35) 30%, #fff);
+  }
+  .pivot {
+    fill: var(--to, #ee4f35);
+  }
+  stop,
+  .pivot {
+    transition:
+      stop-color 0.7s,
+      fill 0.7s;
+  }
+  .vinyl {
+    fill: var(--vinyl, #17171c);
+  }
+  .groove {
+    stroke: var(--groove, #fff);
+  }
+  .label {
+    fill: var(--label, #ffb0cf);
+  }
   .disc {
     transform-box: view-box;
     transform-origin: 180px 210px;
   }
+  .base,
   .arm {
     display: none;
   }
@@ -556,7 +663,7 @@ const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
     }
     /* 악보는 턴테이블과 나란히 고정되고, 목록은 그 아래로 지나간다. */
     .music {
-      --sheet: min(23.5rem, 50dvh, var(--units, 0) * 0.125px);
+      --sheet: min(33rem, 60dvh, var(--units, 0) * 0.165px);
       overflow-anchor: none;
     }
     #score {
@@ -617,7 +724,9 @@ const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
       margin: 0 0 0.75rem;
       clip-path: none;
       border-radius: var(--radius-lg);
-      background: #f56941;
+    }
+    .base {
+      display: block;
     }
     /* 바늘은 첫 홈(8.8°)에서 안쪽 홈(32.4°)까지 재생 위치를 따라간다. */
     .arm {
@@ -629,6 +738,10 @@ const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
     }
     #player[data-state] .arm {
       transform: rotate(calc(8.8deg + 23.6deg * var(--progress, 0)));
+    }
+    /* 디스크를 바꾸는 동안에는 바늘을 치워 둔다. */
+    #player[data-changing] .arm {
+      transform: rotate(-3deg);
     }
     .controls :global([data-action='score']) {
       position: absolute;

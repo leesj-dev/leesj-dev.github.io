@@ -15,6 +15,20 @@ Pages CMS의 글 컬렉션은 `content/<slug>/index.md`를 편집합니다. 폴�
 
 기존 이미지는 글과 같은 폴더에 둡니다. Pages CMS 신규 업로드는 `static/uploads`에 저장합니다.
 
+## 첫 화면
+
+`/`는 스크롤하면 문이 열리는 도입 장면(`src/components/Night.astro`)과 글 목록을, `/posts/`는 글 목록만 보여 줍니다. 장면은 Blender로 미리 그려 `static/intro`에 둔 150장이며, 가로 화면은 `d`, 세로 화면은 `m`을 씁니다. 다시 그리려면 `scripts/intro/scene.py`를 고친 뒤 실행합니다. Apple Silicon Mac에서 2시간 반쯤 걸립니다.
+
+```bash
+cd scripts/intro
+blender -b --factory-startup -P scene.py -- 1920 1200 64 $(python3 -c "for i in range(150): print(f'f{i:03d}')")
+blender -b --factory-startup -P scene.py -- 2880 1800 128 final
+blender -b --factory-startup -P scene.py -- 2880 1800 24 ridge
+uv run --no-project --with pillow --with numpy --with scipy python encode.py ../../static/intro
+```
+
+이미 있는 `out/f*.png`는 건너뛰므로 처음부터 다시 그릴 때는 `out`을 비웁니다.
+
 ## PASAT
 
 카테고리가 `PASAT`인 글은 글 목록 대신 `/pasat/<번호>/`에 문제 화면으로 실립니다. 제목은 `Pyeon–Ahn SAT (번호) 이름` 형식으로 쓰고, 과목은 `tags`에 적습니다. 본문에는 `문제`, `해설`, `정답`, `History` 제목(`##`)이 있어야 하며, 빠지면 빌드가 실패합니다. `Comment`는 없어도 됩니다.
@@ -25,9 +39,22 @@ Pages CMS의 글 컬렉션은 `content/<slug>/index.md`를 편집합니다. 폴�
 
 ## 음악
 
-`content/music.json`이 곡 순서와 파일 경로를 관리합니다. 기본값은 `static/music`입니다. R2에 같은 `music/` 경로로 파일을 복사하고 공개 도메인에서 재생과 PDF 열기를 확인한 뒤 `PUBLIC_MEDIA_ORIGIN`에 HTTPS 원본 주소를 지정합니다. 로컬 빌드에는 환경 변수, GitHub Actions에는 저장소 변수를 사용합니다. 기존 파일은 이전 확인 후 별도로 정리합니다.
+`content/music.json`이 곡 순서와 파일 경로를 관리합니다. 기본값은 `static/music`입니다. R2에 같은 `music/` 경로로 파일을 복사하고 공개 도메인에서 재생을 확인한 뒤 `PUBLIC_MEDIA_ORIGIN`에 HTTPS 원본 주소를 지정합니다. 로컬 빌드에는 환경 변수, GitHub Actions에는 저장소 변수를 사용합니다. 기존 파일은 이전 확인 후 별도로 정리합니다.
 
 `follow`가 있는 곡은 재생 위치를 따라가는 악보를 보여 줍니다. `content/scores.json`에 MuseScore 원본 이름을 적고 `node scripts/score.mjs Band_1`을 실행하면 `static/scores`에 악보가 생깁니다. MuseScore 4가 필요하며, 음원의 템포가 악보와 다른 구간은 `sync`에 `[악보의 초, 음원의 초]`로 적습니다.
+
+## 조회수
+
+`worker`의 Cloudflare Worker가 `https://leesj.me/api/views/<글 폴더 이름>`에서 조회수를 세고 D1에 저장합니다. 음악 페이지의 이름은 `music`입니다. 새 글은 따로 등록하지 않아도 배포된 `/views.json`에 있으면 처음 읽힐 때부터 셉니다. 글 폴더 이름을 바꾸면 조회수가 이어지지 않습니다.
+
+Google Analytics의 조회수처럼 글을 열 때마다 세며, `leesj.me`가 아닌 곳에서는 읽기만 합니다. API가 응답하지 않으면 숫자를 표시하지 않습니다.
+
+Worker나 `worker/migrations`를 고치면 다음 명령으로 배포합니다. GitHub Actions는 Worker를 배포하지 않습니다. 초기 조회수는 `0001_views.sql`로 이미 넣었으므로, 숫자를 바꾸려면 새 마이그레이션을 추가합니다.
+
+```bash
+npx wrangler d1 migrations apply DB --remote -c worker/wrangler.jsonc
+npx wrangler deploy -c worker/wrangler.jsonc
+```
 
 ## 배포
 

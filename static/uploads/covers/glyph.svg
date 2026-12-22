@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 390">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#4a1fd0"/><stop offset="1" stop-color="#9a6bff"/></linearGradient>
+<linearGradient id="ink" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="0.5" stop-color="#ece4ff"/><stop offset="1" stop-color="#a98bff"/></linearGradient>
+<path id="int" d="M-51.4 127.2Q-51.4 135.8 -58.2 139.3Q-58.5 139.5 -59.7 140Q-60.8 140.4 -62 140.7L-62.8 141.3Q-62.8 141.5 -61.3 143Q-59.7 144.4 -58.5 145Q-54 148.4 -47.4 148.4Q-41.9 148.4 -38.2 145.8Q-31.3 141.8 -27.9 130.9Q-23 117.2 -18.7 58Q-14.7 3.6 -10.2 -33.6Q-2.7 -91.7 -1.6 -97.7Q5.6 -139 26.2 -152.4Q33.3 -157 41.9 -158.7Q42.5 -158.7 44.7 -158.9Q46.8 -159 48.2 -159Q61.7 -158.1 70.6 -149.6Q79.4 -141 79.4 -127.5Q79.4 -121.2 75.4 -117.2Q71.4 -113.2 65.4 -113.2Q59.4 -113.2 55.4 -117.4Q51.4 -121.5 51.4 -127.2Q51.4 -135.8 58.2 -139.3Q58.5 -139.5 59.7 -140Q60.8 -140.4 61.7 -141L62.8 -141.3Q62.8 -142.7 58.5 -145Q53.7 -148.4 47.4 -148.4Q34.8 -148.4 29.1 -133.5Q25.6 -125.2 23.8 -110.8Q21.9 -96.3 19 -58Q15 -4.2 10.4 33.3Q4.7 82.6 1.9 97.5Q-6.4 143.3 -30.8 155.3Q-38.2 159 -46.8 159Q-67.4 159 -76 141.3Q-79.4 135.2 -79.4 127.5Q-79.4 121.2 -75.4 117.2Q-71.4 113.2 -65.4 113.2Q-59.4 113.2 -55.4 117.4Q-51.4 121.5 -51.4 127.2Z" fill="url(#ink)" stroke="url(#ink)" stroke-width="15" stroke-linejoin="round"/>
+</defs>
+<rect width="600" height="390" fill="url(#bg)"/>
+<g class="m" style="--from:translateX(246px);--hover:translateX(-42px);--i:3"><use href="#int" x="54" y="195" opacity="0.12"/></g>
+<g class="m" style="--from:translateX(-246px);--hover:translateX(42px);--i:3"><use href="#int" x="546" y="195" opacity="0.12"/></g>
+<g class="m" style="--from:translateX(164px);--hover:translateX(-28px);--i:2"><use href="#int" x="136" y="195" opacity="0.28"/></g>
+<g class="m" style="--from:translateX(-164px);--hover:translateX(28px);--i:2"><use href="#int" x="464" y="195" opacity="0.28"/></g>
+<g class="m" style="--from:translateX(82px);--hover:translateX(-14px);--i:1"><use href="#int" x="218" y="195" opacity="0.55"/></g>
+<g class="m" style="--from:translateX(-82px);--hover:translateX(14px);--i:1"><use href="#int" x="382" y="195" opacity="0.55"/></g>
+<g class="m" style="--from:translateX(0px);--hover:translateX(0px);--i:0"><use href="#int" x="300" y="195" opacity="1"/></g>
+
+</svg>

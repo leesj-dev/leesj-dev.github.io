@@ -4,6 +4,7 @@ import Site from '../layouts/Site.astro';
 import Cover from '../components/Cover.astro';
 import Outline from '../components/Outline.astro';
 import Comments from '../components/Comments.astro';
+import Views from '../components/Views.astro';
 import Badge from '../components/ui/Badge.astro';
 import { getPosts, formatDate, summary } from '../posts';
 import 'katex/dist/katex.min.css';
@@ -28,20 +29,21 @@ const sections = headings.filter((h) => h.depth >= 2);
         class="art overflow-hidden rounded-lg md:order-1"
         style={`view-transition-name: cover-${post.id}`}
       >
-        <Cover post={post} eager />
+        <Cover post={post} eager settled />
       </div>
       <div>
-        <h1 class="text-balance font-bold tracking-[-.03em] text-[2rem] leading-[1.25] md:text-5xl md:leading-[1.2]">
-          {data.title}
+        <h1 class="rise text-balance font-bold tracking-[-.03em] text-[2rem] leading-[1.25] md:text-5xl md:leading-[1.2]">
+          <span>{data.title}</span>
         </h1>
         <p class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-5 text-sm text-muted-foreground">
           {data.categories.map((category) => (
-            <Badge href={`/?category=${category}`}>{category}</Badge>
+            <Badge href={`/posts/?category=${category}`}>{category}</Badge>
           ))}
           <span>{data.author}</span>
           <time class="tabular-nums" datetime={data.date.toISOString()}>
             {formatDate(data.date)}
           </time>
+          <Views id={post.id} />
         </p>
       </div>
     </header>

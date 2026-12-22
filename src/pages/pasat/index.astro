@@ -9,13 +9,15 @@ const problems = await getProblems();
   <PageHeader title="Pyeon–Ahn SAT" />
   <ol class="border-b">
     {problems.map(({ number, name, subject, href, written }) => (
-      <li class="border-t">
+      <li class="reveal-rule" data-reveal style={`--i:${number - 1}`}>
         <a
           class="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] md:grid-cols-[25%_minmax(0,1fr)_6rem_6rem] items-center gap-x-4 py-4 md:py-5 transition-colors hover:bg-accent focus-visible:-outline-offset-2"
           href={href}
         >
-          <span class="font-title text-4xl md:text-5xl leading-none">{number}</span>
-          <span class="text-lg font-semibold tracking-tight">{name}</span>
+          <span class="reveal-rise font-title text-4xl md:text-5xl leading-none">
+            <span>{number}</span>
+          </span>
+          <span class="reveal-wipe text-lg font-semibold tracking-tight">{name}</span>
           <span class="text-sm text-muted-foreground text-right">{subject}</span>
           <span class="text-sm text-muted-foreground text-right tabular-nums max-md:hidden">
             {written}

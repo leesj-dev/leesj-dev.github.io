@@ -1,12 +1,16 @@
 ---
+import { motionSvg } from '../lib/motion';
 import type { Post } from '../posts';
 interface Props {
   post: Post;
   eager?: boolean;
+  /** 처음부터 펼쳐 두고, 마우스를 올릴 때만 움직인다. */
+  settled?: boolean;
 }
 const {
   post: { data, id },
   eager = false,
+  settled = false,
 } = Astro.props;
 const number = Number(id.match(/^pasat-q(\d+)$/)?.[1] ?? 0);
 const palette = [
@@ -19,10 +23,13 @@ const palette = [
   '#c5ecca',
   '#e4c5ff',
 ];
+const inline = motionSvg(data.cover, id, settled);
 const variant = number || id.length;
 ---
 
-{data.cover ? (
+{inline ? (
+  <Fragment set:html={inline} />
+) : data.cover ? (
   <img alt="" width="600" height="390" src={data.cover} loading={eager ? 'eager' : 'lazy'} />
 ) : (
   <svg viewBox="0 0 600 390" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">

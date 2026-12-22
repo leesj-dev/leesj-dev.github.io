@@ -1,4 +1,5 @@
 ---
+cover: /uploads/covers/camera.svg
 emoji: 📝
 title: Zoom 가상 동영상 만들기
 date: '2023-04-27 16:00:00'

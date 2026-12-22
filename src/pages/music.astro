@@ -3,10 +3,14 @@ import Site from '../layouts/Site.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Music from '../components/Music.astro';
 import Comments from '../components/Comments.astro';
+import Views from '../components/Views.astro';
 ---
 
 <Site title="Music" description="직접 만든 음악과 악보를 모았습니다.">
   <PageHeader title="Music" />
   <Music />
+  <p class="mt-10 text-sm text-muted-foreground">
+    <Views id="music" />
+  </p>
   <Comments term="music/" />
 </Site>

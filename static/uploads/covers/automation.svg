@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 390">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#04874a"/><stop offset="1" stop-color="#57d481"/></linearGradient>
+<linearGradient id="pill" x1="0" y1="0" x2="1" y2="0.5"><stop offset="0" stop-color="#fff"/><stop offset="0.45" stop-color="#e2f9e8"/><stop offset="1" stop-color="#6fd694"/></linearGradient>
+<linearGradient id="knob" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12a45a"/><stop offset="1" stop-color="#067a45"/></linearGradient>
+</defs>
+<rect width="600" height="390" fill="url(#bg)"/>
+<g transform="rotate(-24 300 195)">
+<rect x="40" y="-75" width="520" height="96" rx="48" fill="url(#pill)"/>
+<g class="m" style="--from:translateX(-0px);--hover:translateX(290px);--i:0"><circle cx="140" cy="-27" r="37" fill="url(#knob)"/></g>
+<rect x="40" y="37" width="520" height="96" rx="48" fill="url(#pill)"/>
+<g class="m" style="--from:translateX(-72px);--hover:translateX(218px);--i:1"><circle cx="212" cy="85" r="37" fill="url(#knob)"/></g>
+<rect x="40" y="149" width="520" height="96" rx="48" fill="url(#pill)"/>
+<g class="m" style="--from:translateX(-145px);--hover:translateX(145px);--i:2"><circle cx="285" cy="197" r="37" fill="url(#knob)"/></g>
+<rect x="40" y="261" width="520" height="96" rx="48" fill="url(#pill)"/>
+<g class="m" style="--from:translateX(-218px);--hover:translateX(72px);--i:3"><circle cx="358" cy="309" r="37" fill="url(#knob)"/></g>
+<rect x="40" y="373" width="520" height="96" rx="48" fill="url(#pill)"/>
+<g class="m" style="--from:translateX(-290px);--hover:translateX(0px);--i:4"><circle cx="430" cy="421" r="37" fill="#f9d64c"/></g>
+</g>
+</svg>
