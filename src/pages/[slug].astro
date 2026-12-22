@@ -19,7 +19,6 @@ export async function getStaticPaths() {
 const { post, newer, older } = Astro.props;
 const { data } = post;
 const { Content, headings } = await render(post);
-const sections = headings.filter((h) => h.depth >= 2);
 ---
 
 <Site title={data.title} description={summary(post)}>
@@ -51,9 +50,9 @@ const sections = headings.filter((h) => h.depth >= 2);
       <div class="article min-w-0 w-full max-w-[720px]">
         <Content />
       </div>
-      {sections.length > 0 && (
+      {headings.length > 0 && (
         <Outline
-          headings={sections}
+          headings={headings}
           class="hidden lg:block sticky top-8 self-start w-64 shrink-0 max-h-[calc(100dvh-4rem)]"
         />
       )}

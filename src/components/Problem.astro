@@ -2,7 +2,6 @@
 // 기존 Markdown의 ‘문제·해설·정답·Comment·History’ 제목을 기준으로 본문을 나눈다.
 import type { Problem } from '../posts';
 import Outline from './Outline.astro';
-import Button from './ui/Button.astro';
 import type { MarkdownHeading } from 'astro';
 interface Props {
   problem: Problem;
@@ -52,25 +51,10 @@ const outline = [
       ))}
     </p>
   </div>
-  <aside
-    id="aside"
-    class="hidden lg:block sticky top-8 self-start w-64 data-[view=question]:w-2/5 data-[view=question]:max-w-[416px] shrink-0"
-  >
-    <div role="group" aria-label="옆에 둘 내용" class="flex gap-1 mb-4 -ml-3">
-      <Button variant="ghost" size="sm" data-view="outline" aria-pressed="true">
-        목차
-      </Button>
-      <Button variant="ghost" size="sm" data-view="question" aria-pressed="false">
-        문제
-      </Button>
-    </div>
-    <Outline class="max-h-[calc(100dvh-7rem)]" headings={outline} />
-    <div
-      id="pinned"
-      class="article question max-h-[calc(100dvh-7rem)] overflow-y-auto"
-      hidden
-    ></div>
-  </aside>
+  <Outline
+    class="hidden lg:block sticky top-8 self-start w-64 shrink-0 max-h-[calc(100dvh-4rem)]"
+    headings={outline}
+  />
 </div>
 <style>
   /* 문제는 검은 글자의 이미지이므로 다크 모드에서도 흰 종이 위에 둔다. */
@@ -88,20 +72,3 @@ const outline = [
     }
   }
 </style>
-<script>
-  const aside = document.querySelector<HTMLElement>('#aside')!;
-  const outline = aside.querySelector<HTMLElement>('nav')!;
-  const pinned = document.querySelector<HTMLElement>('#pinned')!;
-  const views = aside.querySelectorAll<HTMLButtonElement>('button[data-view]');
-  // 문제를 해설 옆에 고정해 두고 읽을 수 있게 한다.
-  for (const button of views)
-    button.onclick = () => {
-      const question = button.dataset.view === 'question';
-      if (question && !pinned.childElementCount)
-        pinned.append(document.querySelector('.question img')!.cloneNode());
-      aside.dataset.view = button.dataset.view;
-      outline.hidden = question;
-      pinned.hidden = !question;
-      for (const view of views) view.setAttribute('aria-pressed', String(view === button));
-    };
-</script>

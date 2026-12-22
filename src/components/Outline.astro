@@ -5,6 +5,8 @@ interface Props {
   class?: string;
 }
 const { headings, class: className } = Astro.props;
+// 최상위 제목의 단계가 글마다 달라서 가장 높은 단계를 들여쓰기 기준으로 삼는다.
+const top = Math.min(...headings.map(({ depth }) => depth));
 ---
 
 <nav
@@ -14,7 +16,7 @@ const { headings, class: className } = Astro.props;
   {headings.map(({ slug, text, depth }) => (
     <a
       class="block py-[5px] transition-colors hover:text-foreground aria-[current]:text-foreground aria-[current]:font-medium"
-      style={{ paddingLeft: (depth - 2) * 14 + 'px' }}
+      style={{ paddingLeft: (depth - top) * 14 + 'px' }}
       href={`#${slug}`}
     >
       {text}
