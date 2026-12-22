@@ -35,3 +35,10 @@ interface Props {
   );
   observer.observe(comments);
 </script>
+<style>
+  /* Utterances는 가운데에 놓이므로 본문과 같은 폭으로 왼쪽에 맞춘다. */
+  #comments :global(.utterances) {
+    max-width: 720px;
+    margin-inline: 0;
+  }
+</style>
