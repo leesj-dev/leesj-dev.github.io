@@ -9,9 +9,10 @@ const letters = [...'이승준의 블로그'];
   <div class="stage">
     <canvas class="door" aria-hidden="true"></canvas>
     <picture>
-      <source media="(max-aspect-ratio: 4/5)" srcset="/intro/final-m.webp" />
-      <img class="final" src="/intro/final.webp" alt="" fetchpriority="low" />
+      <source media="(max-aspect-ratio: 4/5)" srcset="/intro/final-m.avif" />
+      <img class="final" src="/intro/final.avif" alt="" fetchpriority="low" />
     </picture>
+    <div class="grain" aria-hidden="true"></div>
     <h1 class="font-display" aria-label="이승준의 블로그.">
       {letters.map((letter, i) =>
         letter === ' ' ? (
@@ -27,8 +28,8 @@ const letters = [...'이승준의 블로그'];
       </span>
     </h1>
     <picture>
-      <source media="(max-aspect-ratio: 4/5)" srcset="/intro/ridge-m.webp" />
-      <img class="final ridge" src="/intro/ridge.webp" alt="" fetchpriority="low" />
+      <source media="(max-aspect-ratio: 4/5)" srcset="/intro/ridge-m.avif" />
+      <img class="final ridge" src="/intro/ridge.avif" alt="" fetchpriority="low" />
     </picture>
     <canvas class="glow" aria-hidden="true"></canvas>
     <div class="top px-5 md:px-8">
@@ -63,8 +64,13 @@ const letters = [...'이승준의 블로그'];
   .door {
     display: none;
   }
-  .glow {
+  .glow,
+  .grain {
     pointer-events: none;
+  }
+  .grain {
+    position: absolute;
+    inset: 0;
   }
   /* 메뉴는 밤하늘 위에 놓이므로 화면 설정과 관계없이 어두운 배색을 쓴다. */
   .top {
@@ -174,11 +180,15 @@ const letters = [...'이승준의 블로그'];
     }
     :global(html[data-motion]) #night[data-title] h1 > .star {
       transition:
-        translate 0.75s cubic-bezier(0.5, 0, 0.75, 0.6) 0.95s,
-        opacity 0.15s 0.95s;
+        translate 0.75s cubic-bezier(0.5, 0, 0.75, 0.6) 0.7s,
+        opacity 0.15s 0.7s;
     }
     #night[data-title] .star i {
-      animation: trail 1s 0.95s;
+      animation: trail 1s 0.7s;
+    }
+    /* 별똥별이 온점에 내려앉을 때까지는 아래 내용을 접어, 빠르게 스크롤해도 이 장면에서 멈춘다. */
+    :global(#night[data-hold] ~ .max-w-site) {
+      display: none;
     }
     #night[data-moved] .cue {
       opacity: 0;
@@ -209,6 +219,19 @@ const letters = [...'이승준의 블로그'];
 </style>
 <script>
   const night = document.querySelector<HTMLElement>('#night')!;
+  // 하늘과 벽의 완만한 명암이 띠처럼 끊겨 보이지 않도록, 눈에 띄지 않을 만큼 고운 입자를 얹는다.
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 256;
+  const dots = new ImageData(256, 256);
+  for (let i = 0; i < dots.data.length; i += 4) {
+    const level = (Math.random() + Math.random() - 1) * 5;
+    dots.data.fill(level > 0 ? 255 : 0, i, i + 3);
+    dots.data[i + 3] = Math.round(Math.abs(level));
+  }
+  tile.getContext('2d')!.putImageData(dots, 0, 0);
+  const grain = night.querySelector<HTMLElement>('.grain')!;
+  grain.style.background = `url(${tile.toDataURL()}) 0 0 / ${256 / devicePixelRatio}px`;
+
   if ('motion' in document.documentElement.dataset) {
     const COUNT = 150;
     const OPEN = 0.74; // 전체 스크롤에서 문이 열리고 밖으로 나가는 구간
@@ -223,6 +246,8 @@ const letters = [...'이승준의 블로그'];
     let position = 0;
     let running = 0;
     let scrolled = 0;
+    let played = false; // 별똥별이 온점에 내려앉는 장면을 끝까지 보여 줬는지
+    let landing = 0;
 
     const progress = () => Math.min(1, Math.max(0, scrollY / (night.offsetHeight - innerHeight)));
     const frame = () => Math.min(1, position / OPEN) * (COUNT - 1);
@@ -295,8 +320,17 @@ const letters = [...'이승준의 블로그'];
       draw();
       night.toggleAttribute('data-moved', position > 0.015);
       night.toggleAttribute('data-out', position > OPEN - 0.002);
-      night.toggleAttribute('data-title', position > OPEN + 0.01);
+      const title = position > OPEN + 0.01;
+      night.toggleAttribute('data-title', title);
+      if (!title) {
+        clearTimeout(landing);
+        landing = 0;
+      } else if (!played) landing ||= window.setTimeout(release, 1650);
       running = resting && position === target ? 0 : requestAnimationFrame(render);
+    }
+    function release() {
+      played = true;
+      night.removeAttribute('data-hold');
     }
     const wake = () => (running ||= requestAnimationFrame(render));
     function resize() {
@@ -320,7 +354,7 @@ const letters = [...'이승준의 블로그'];
       const queue = [...new Set(order)];
       const fetchNext = async () => {
         for (let i = queue.shift(); i !== undefined && id === batch; i = queue.shift()) {
-          const response = await fetch(`/intro/${folder}/${String(i).padStart(3, '0')}.webp`).catch(
+          const response = await fetch(`/intro/${folder}/${String(i).padStart(3, '0')}.avif`).catch(
             () => undefined,
           );
           if (!response?.ok) continue;
@@ -336,6 +370,8 @@ const letters = [...'이승준의 블로그'];
     for (const image of night.querySelectorAll<HTMLImageElement>('.final'))
       image.decode().catch(() => {});
     position = progress();
+    played = position > OPEN;
+    night.querySelector('.cue')!.addEventListener('click', release);
     load();
     resize();
     portrait.addEventListener('change', load);
@@ -344,6 +380,11 @@ const letters = [...'이승준의 블로그'];
       'scroll',
       () => {
         scrolled = performance.now();
+        // 뒤로 가기처럼 장면을 한 번에 건너뛴 때는 붙잡지 않는다.
+        if (!played && !night.hasAttribute('data-hold') && scrollY > 0) {
+          if (progress() < 1) night.setAttribute('data-hold', '');
+          else release();
+        }
         wake();
       },
       { passive: true },

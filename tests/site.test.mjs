@@ -148,7 +148,7 @@ test('첫 화면은 도입 장면 150장과 글 목록을 싣는다', () => {
   assert.equal(page('/posts/')('#night').length, 0);
   for (const folder of ['d', 'm'])
     for (let i = 0; i < 150; i++)
-      assert.ok(existsSync(`dist/intro/${folder}/${String(i).padStart(3, '0')}.webp`));
+      assert.ok(existsSync(`dist/intro/${folder}/${String(i).padStart(3, '0')}.avif`));
 });
 
 test('글 목록의 표지와 본문 링크가 연결된다', () => {

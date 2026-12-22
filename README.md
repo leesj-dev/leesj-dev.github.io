@@ -36,7 +36,7 @@ cd scripts/intro
 blender -b --factory-startup -P scene.py -- 1920 1200 64 $(python3 -c "for i in range(150): print(f'f{i:03d}')")
 blender -b --factory-startup -P scene.py -- 2880 1800 128 final
 blender -b --factory-startup -P scene.py -- 2880 1800 24 ridge
-uv run --no-project --with pillow --with numpy --with scipy python encode.py ../../static/intro
+uv run --no-project --with pillow --with numpy --with scipy --with imagecodecs python encode.py ../../static/intro
 ```
 
 이미 있는 `out/f*.png`는 건너뛰므로 처음부터 다시 그릴 때는 `out`을 비웁니다.
