@@ -1,0 +1,27 @@
+---
+import { faGithub, faInstagram } from '@fortawesome/free-brands-svg-icons';
+import { Mail } from '@lucide/astro';
+import BrandIcon from './ui/BrandIcon.astro';
+import Button from './ui/Button.astro';
+const links = [
+  { label: 'GitHub', url: 'https://github.com/leesj-dev', icon: faGithub },
+  { label: 'Instagram', url: 'https://instagram.com/lee.sj_04', icon: faInstagram },
+];
+---
+
+<div class="flex items-center gap-1">
+  {links.map(({ label, url, icon }) => (
+    <Button variant="ghost" size="icon" href={url} aria-label={label} title={label}>
+      <BrandIcon icon={icon} class="size-[18px]" />
+    </Button>
+  ))}
+  <Button
+    variant="ghost"
+    size="icon"
+    href="mailto:kevinjun0913@gmail.com"
+    aria-label="이메일"
+    title="이메일"
+  >
+    <Mail class="size-[18px]" />
+  </Button>
+</div>

@@ -1,23 +1,34 @@
-# leesj-dev’s Blog
-## About
-이 repo에는 저의 Github 블로그 source가 담겨있습니다. 이 사이트는 Gatsby 기반으로 만들어졌으며, Zero-clause BSD 라이선스인 [zoomkoding/zoomkoding-gastby-blog](https://github.com/zoomkoding/zoomkoding-gatsby-blog)을 fork하여 약간의 변형을 하였습니다.
+# leesj.me
 
-## What’s New
-[기존 블로그 소스](https://github.com/zoomkoding/zoomkoding-gatsby-blog)에서 수정 및 추가한 내용은 다음과 같습니다.
-- `gatsby-plugin-google-analytics` (deprecated)를 `gatsby-plugin-gtag`로 변경
-- KaTeX 기반 수식 지원
-- CNAME 추가, `deploy` 명령어 수정 (`gatsby build && cp CNAME public && gh-pages -d public`)
-- GraphQL 명령어 deprecated 문법 수정
-- Gatsby 플러그인 버전 업데이트
-- 운영체제와 무관하게 Pretendard 웹폰트로 일괄적으로 표시
-- 가로 너비 (SCSS의 `content-max-width` variable) 변경
-- Google, NAVER SEO (Search Engine Optimization)
+Astro와 Tailwind CSS로 빌드하는 정적 블로그. Node 24와 npm을 사용합니다.
 
-## Stories
-제 블로그에서 게재하고 있는 시리즈는 다음과 같습니다.
-1. Pyeon–Ahn SAT: 학창시절 만들었던 ‘괴랄한’ 자작 문제들과 풀이를 올립니다. 제가 Pyeon 역할로 문제를 만들었고, [Ahn](https://github.com/charles903)이 풀고 검토해 주었습니다. 오류가 있을 수 있으니 피드백은 언제나 환영입니다.
-2. Study: 개발 관련이나, 대학교에서 배운 과목 관련, 혹은 수능과 관련해서 올려볼 계획입니다. 게시글 수가 많아지면, 따로 카테고리를 분리할 계획입니다.
-3. Projects: 지금까지 Github에서 해온 각종 소소한 프로젝트들에 대해 소개하고 내막을 자세하게 설명합니다.
+- `npm ci`로 의존성을 설치합니다.
+- `npm run dev`로 개발 서버를 엽니다.
+- `npm test`로 타입 검사, 정적 빌드, 생성된 페이지 검사를 실행합니다.
+- `npm run preview`로 빌드 결과를 확인합니다.
 
-## License
-이 웹사이트에 올라오는 모든 내용에 대한 저작권은 저에게 있으므로, 무단 전재 및 재배포를 금합니다. 다만, 출처를 남기신다면 따로 허락을 맡지 않고도 퍼가실 수 있습니다 :)
+## 글 작성
+
+Pages CMS의 글 컬렉션은 `content/<slug>/index.md`를 편집합니다. 폴더 이름은 글 주소와 Utterances 댓글에 사용합니다. 카테고리는 공백으로 구분합니다. 작성 시각은 한국 시간입니다. `draft: true`인 글은 빌드에서 제외되지만 Git에는 남습니다.
+
+수식이 있는 글은 Source 모드에서 편집합니다. 인라인은 `$x$`, 블록은 별도 줄의 `$$`로 감쌉니다. 통화 기호는 `\$`로 이스케이프합니다. 수식, 상대 경로 이미지, HTML이 포함된 글은 시각 편집기에서 저장하기 전에 별도 브랜치에서 변경 내용을 확인합니다.
+
+기존 이미지는 글과 같은 폴더에 둡니다. Pages CMS 신규 업로드는 `static/uploads`에 저장합니다.
+
+## PASAT
+
+카테고리가 `PASAT`인 글은 글 목록 대신 `/pasat/<번호>/`에 문제 화면으로 실립니다. 제목은 `Pyeon–Ahn SAT (번호) 이름` 형식으로 쓰고, 과목은 `tags`에 적습니다. 본문에는 `문제`, `해설`, `정답`, `History` 제목(`##`)이 있어야 하며, 빠지면 빌드가 실패합니다. `Comment`는 없어도 됩니다.
+
+## 프로젝트
+
+`src/projects.ts`에서 순서, 설명, 링크를 관리하고 이미지는 `src/assets/projects`에 둡니다.
+
+## 음악
+
+`content/music.json`이 곡 순서와 파일 경로를 관리합니다. 기본값은 `static/music`입니다. R2에 같은 `music/` 경로로 파일을 복사하고 공개 도메인에서 재생과 PDF 열기를 확인한 뒤 `PUBLIC_MEDIA_ORIGIN`에 HTTPS 원본 주소를 지정합니다. 로컬 빌드에는 환경 변수, GitHub Actions에는 저장소 변수를 사용합니다. 기존 파일은 이전 확인 후 별도로 정리합니다.
+
+`follow`가 있는 곡은 재생 위치를 따라가는 악보를 보여 줍니다. `content/scores.json`에 MuseScore 원본 이름을 적고 `node scripts/score.mjs Band_1`을 실행하면 `static/scores`에 악보가 생깁니다. MuseScore 4가 필요하며, 음원의 템포가 악보와 다른 구간은 `sync`에 `[악보의 초, 음원의 초]`로 적습니다.
+
+## 배포
+
+GitHub Pages의 빌드 소스를 GitHub Actions로 설정하면 `master` 푸시 때 검사를 통과한 `dist/`를 배포합니다. PR에서는 검사만 실행합니다. 실제 도메인은 `https://leesj.me`입니다.

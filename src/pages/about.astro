@@ -1,0 +1,82 @@
+---
+import { Image } from 'astro:assets';
+import Site from '../layouts/Site.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Social from '../components/Social.astro';
+import profile from '../assets/profile.jpg';
+---
+
+<Site title="About">
+  <div class="flex items-end justify-between gap-6">
+    <PageHeader title="About" />
+    <Image
+      src={profile}
+      width={208}
+      densities={[1, 2, 3]}
+      alt="거울 앞에서 카메라를 든 모습"
+      loading="eager"
+      class="photo mt-6 mb-10 md:mt-12 md:mb-14 size-28 md:size-52"
+    />
+  </div>
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <clipPath id="squircle" clipPathUnits="objectBoundingBox">
+      <path d="M0 .5C0 .0714.0714 0 .5 0S1 .0714 1 .5.9286 1 .5 1 0 .9286 0 .5"></path>
+    </clipPath>
+  </svg>
+  <dl class="border-b text-sm">
+    <div class="row">
+      <dt>활동</dt>
+      <dd>
+        개인 블로그 개발 및 운영
+        <p>
+          2022년 7월에 Gatsby로 시작했고, 지금은 Astro와 Tailwind CSS로 만듭니다.{' '}
+          <a
+            class="underline underline-offset-4 hover:text-foreground"
+            href="https://github.com/leesj-dev/leesj-dev.github.io"
+          >
+            소스 코드
+          </a>
+        </p>
+      </dd>
+    </div>
+    <div class="row items-center">
+      <dt>연락처</dt>
+      <dd class="-ml-2.5">
+        <Social />
+      </dd>
+    </div>
+  </dl>
+</Site>
+<style>
+  .photo {
+    clip-path: url('#squircle');
+  }
+  .row {
+    display: grid;
+    gap: 0.5rem 1.5rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--color-border);
+  }
+  dt {
+    color: var(--color-muted-foreground);
+  }
+  dd {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  dd p {
+    margin-top: 0.375rem;
+    max-width: 38rem;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.7;
+    color: var(--color-muted-foreground);
+  }
+  @media (min-width: 768px) {
+    .row {
+      grid-template-columns: 1fr 3fr;
+    }
+  }
+</style>

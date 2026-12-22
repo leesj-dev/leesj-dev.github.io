@@ -1,0 +1,42 @@
+media:
+  input: static/uploads
+  output: /uploads
+content:
+  - name: posts
+    label: 글
+    type: collection
+    path: content
+    filename: '/{primary}/index.md'
+    extension: md
+    format: yaml-frontmatter
+    view:
+      fields: [title, date, categories, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - { name: title, label: 제목, type: string, required: true }
+      - { name: cover, label: 표지, type: image }
+      - { name: emoji, label: 이모지, type: string, default: 📝, required: true }
+      - { name: author, label: 작성자, type: string, default: 이승준, required: true }
+      - name: date
+        label: 작성 시각 (한국 시간)
+        type: date
+        required: true
+        options:
+          time: true
+          format: yyyy-MM-dd HH:mm:ss
+      - { name: categories, label: 카테고리, type: string, required: true, description: 공백으로 구분 }
+      - { name: tags, label: 태그, type: string }
+      - { name: description, label: 목록에 표시할 요약, type: text }
+      - { name: draft, label: 초안, type: boolean, default: false }
+      - name: body
+        label: 본문
+        type: rich-text
+        description: 수식이 포함된 글은 Source 모드에서 편집하세요.
+        options:
+          preserve:
+            - { start: '$$', end: '$$' }
+            - { start: '$', end: '$' }

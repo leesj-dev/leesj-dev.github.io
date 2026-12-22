@@ -3,8 +3,9 @@ emoji: 📝
 title: Pyeon–Ahn SAT (2) 양적 관계
 date: '2023-02-05 16:00:00'
 author: 이승준
-tags: PASAT
+tags: 화학
 categories: PASAT
+description: 기체의 부피와 몰수 사이의 관계를 이용해 반응비를 구하고, 가능한 정수 조건을 따져 본다.
 ---
 
 ## 문제
@@ -217,6 +218,3 @@ $p=9,\;q=73\;\longrightarrow\;p+q=\boxed{\bm{82}}$
 * 최초 출제일: 2022.06.01.
 * 해설 작성일: 2022.06.01.
 * 웹 업로드일: 2023.02.05.
-
-```toc
-```

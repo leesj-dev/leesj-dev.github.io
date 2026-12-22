@@ -3,8 +3,9 @@ emoji: 📝
 title: Pyeon–Ahn SAT (6) 등비급수
 date: '2023-04-15 01:00:00'
 author: 이승준
-tags: PASAT
+tags: 수학
 categories: PASAT
+description: 등비급수의 합을 구하고, 부분합의 극한을 정적분으로 바꾸어 계산한다.
 ---
 
 ## 문제
@@ -27,6 +28,3 @@ $\begin{aligned}\displaystyle \sum_{n=1}^{\infty}\dfrac{1}{2n(2n-1)} &= \display
 * 최초 출제일: 2022.01.31.
 * 해설 작성일: 2022.01.31.
 * 웹 업로드일: 2023.04.15.
-
-```toc
-```

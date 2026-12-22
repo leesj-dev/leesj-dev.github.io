@@ -1,0 +1,146 @@
+@import 'tailwindcss';
+/* 토큰 이름은 shadcn/ui를 따른다. 파란색(ring)은 초점과 선택 상자에만 쓴다. */
+@theme {
+  --font-sans: Pretendard, system-ui, sans-serif;
+  --font-sans--font-feature-settings: 'ss05';
+  --font-logo: 'Funnel Display Variable', var(--font-sans);
+  --font-logo--font-feature-settings: normal;
+  --color-background: #fff;
+  --color-foreground: #000;
+  --color-copy: #2c2c2c;
+  --color-popover: #fff;
+  --color-popover-foreground: #000;
+  --color-primary: #000;
+  --color-primary-foreground: #fff;
+  --color-secondary: #f3f3f3;
+  --color-secondary-foreground: #000;
+  --color-muted: #f3f3f3;
+  --color-muted-foreground: #6b6b6b;
+  --color-accent: #f3f3f3;
+  --color-accent-foreground: #000;
+  --color-border: #e6e6e6;
+  --color-input: #e6e6e6;
+  --color-ring: #0a6fe8;
+  --container-site: 1200px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+:root {
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #1e1e1e;
+    --color-foreground: #fff;
+    --color-copy: #e0e0e0;
+    --color-popover: #252525;
+    --color-popover-foreground: #fff;
+    --color-primary: #fff;
+    --color-primary-foreground: #000;
+    --color-secondary: #303030;
+    --color-secondary-foreground: #fff;
+    --color-muted: #303030;
+    --color-muted-foreground: #adadad;
+    --color-accent: #353535;
+    --color-accent-foreground: #fff;
+    --color-border: #3a3a3a;
+    --color-input: #4a4a4a;
+    --color-ring: #3d95ff;
+  }
+}
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-border);
+  }
+  html {
+    scrollbar-gutter: stable;
+  }
+  html[data-input='pointer'] {
+    scrollbar-width: none;
+    scrollbar-gutter: auto;
+  }
+  html[data-input='pointer']::-webkit-scrollbar {
+    display: none;
+  }
+  /* 문서 안쪽의 스크롤 영역도 같은 막대로 그린다. */
+  @supports not selector(::-webkit-scrollbar) {
+    html[data-input='pointer'] * {
+      scrollbar-color: var(--color-border) transparent;
+    }
+  }
+  html[data-input='pointer'] ::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+  html[data-input='pointer'] ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background: var(--color-border) padding-box;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+/* 영문 페이지 제목. 한글 제목에는 font-display를 쓴다. */
+@utility font-title {
+  font-family: Gloock, serif;
+  font-feature-settings: normal;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+@utility font-display {
+  font-family: 'Song Myung', serif;
+  font-feature-settings: normal;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+@layer components {
+  /* 선택 상자: 선과 네 모서리 핸들을 이미지 하나로 그린다. */
+  .selection {
+    position: absolute;
+    inset: -5px;
+    border: 9px solid transparent;
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='27' fill='%23fff' stroke='%230a6fe8' stroke-width='1.5'%3E%3Cpath fill='none' d='M4.5 4.5h18v18h-18z'/%3E%3Cpath d='M1 1h7v7H1zM19 1h7v7h-7zM1 19h7v7H1zM19 19h7v7h-7z'/%3E%3C/svg%3E")
+      9 stretch;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 260ms;
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1);
+  }
+  ::view-transition-group(root) {
+    animation-duration: 150ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

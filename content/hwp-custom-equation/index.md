@@ -65,6 +65,3 @@ categories: 한글
 
 ## 5. 수식 폰트 일괄 변경하기
 수식 폰트를 일괄 변경하는 일반적인 방법은 수식을 선택하여 `개체 속성(P) > 수식 > 글꼴`에서 글꼴을 바꾼 후 `적용 범위`를 문서 전체로 하면 되는데, 문제는 이때 드롭다운 메뉴에서 선택할 수 있는 글꼴을 추가하기 위해서는 앞에서처럼 간단히 xml 파일을 고쳐서 해결할 수는 없고 `C:\Program Files (x86)\HNC\Office 2022\HOffice120\Bin\Hwp.String.ko-KR.dll` 파일을 바이너리로 뜯어서 변경해야 한다. HeX 에디터로 시도해보았으나 결과는 실패. (리버스 엔지니어링 쪽에 조예가 있는 사람은 한번 시도해보길 바란다.) 그래서 workaround를 사용할 수 밖에 없는데, 우선 문서를 `.hwpx` 확장자로 저장한 다음, `.zip`으로 변경한다. 이 파일을 압축을 풀지 말고 디폴트 Windows File Explorer로 연 다음 `Contents` 폴더의 `section0.xml`, `section1.xml` 등을 텍스트 에디터로 열어 Find & Replace 기능을 사용하여 `font="HancomEQN"`를 모두 `font="PyeonAhnTeX1"`로 바꿔주면 된다. 이 과정이 모두 끝나면 다시 `.zip` 확장자를 `.hwpx`로 바꾸어서 한/글로 열면 된다.
-
-```toc
-```

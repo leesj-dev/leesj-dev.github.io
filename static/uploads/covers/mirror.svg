@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 390">
+<defs>
+ <linearGradient id="pink" x2="0.9" y2="1"><stop stop-color="#ffc6ef"/><stop offset="1" stop-color="#fe96bc"/></linearGradient>
+ <linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#c8efff"/><stop offset=".31" stop-color="#8abbff"/><stop offset=".53" stop-color="#3957ed"/><stop offset=".72" stop-color="#152178"/><stop offset="1" stop-color="#070b3b"/></linearGradient>
+ <linearGradient id="steel"><stop stop-color="#333"/><stop offset=".14" stop-color="#ddd"/><stop offset=".42" stop-color="#555"/><stop offset=".73" stop-color="white"/><stop offset="1" stop-color="#777"/></linearGradient>
+ <linearGradient id="wave" x2="0" y2="1"><stop stop-color="white"/><stop offset=".15" stop-color="#feabfe"/><stop offset=".8" stop-color="#3044dc" stop-opacity="0"/></linearGradient>
+ <clipPath id="screen"><rect width="208" height="428" rx="30"/></clipPath>
+ <g id="phone">
+ <rect x="-11" y="-11" width="230" height="450" rx="41" fill="#111" stroke="url(#steel)" stroke-width="5"/>
+ <g clip-path="url(#screen)">
+ <rect width="208" height="428" fill="url(#glass)"/>
+ <path d="M-40 75Q40 270 260 45V340H-40Z" fill="url(#wave)"/>
+ <path d="M-35 124Q135 286 260 86V400H-40Z" fill="url(#wave)"/>
+ <path d="M-70 146Q150 321 260 136V400H-70Z" fill="url(#wave)"/>
+ <rect x="72" y="9" width="64" height="18" rx="9" fill="#111"/>
+ <circle cx="126" cy="18" r="4" fill="#22243b"/>
+ <rect x="68" y="416" width="72" height="4" rx="2" fill="white"/>
+ </g></g>
+</defs>
+<rect width="600" height="390" fill="url(#pink)"/>
+<g transform="rotate(24 300 195)">
+ <use href="#phone" x="33" y="62" opacity=".18"/>
+ <use href="#phone" x="115" y="17" opacity=".52"/>
+ <use href="#phone" x="197" y="-28"/>
+ <use href="#phone" x="279" y="-73" opacity=".52"/>
+ <use href="#phone" x="361" y="-118" opacity=".18"/>
+</g>
+</svg>

@@ -42,6 +42,3 @@ OK를 누르면 아래 창에 뜨는데, `Local File`이 체크가 된 상태에
 
 ## 3. 마무리
 언제까지나 임시적 방편에 불과하므로 실제 자신의 카메라를 켜게 될 상황이 자주 있을 경우에는 사용하지 않는 것을 추천하며, 자신의 영상을 촬영한 배경과 실제 Zoom 회의 시의 배경이 가급적 동일한 것이 좋다. Zoom 이외에도 Google Meet나 Skype 등 다른 플랫폼에서도 가능한지에 대한 여부는 [이 table](https://github.com/johnboiles/obs-mac-virtualcam/wiki/Compatibility)을 참고하면 될 것 같다.
-
-```toc
-```

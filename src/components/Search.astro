@@ -1,0 +1,138 @@
+---
+import { Search, X } from '@lucide/astro';
+import Button from './ui/Button.astro';
+import Kbd from './ui/Kbd.astro';
+import { projects } from '../projects';
+import { getPosts, getProblems } from '../posts';
+const items = [
+  ...(await getPosts()).map(({ id, data }) => [`/${id}/`, data.title, data.categories.join(' ')]),
+  ...projects.map(({ name, site, repo }) => [site ?? repo, name, 'Projects']),
+  ...(await getProblems()).map((p) => [p.href, `${p.number}. ${p.name}`, `PASAT ${p.subject}`]),
+];
+---
+
+<Button
+  id="search-open"
+  variant="ghost"
+  size="icon"
+  class="text-foreground! -mr-2 md:hidden"
+  aria-label="검색"
+  data-search
+>
+  <Search class="size-[18px]" />
+</Button>
+<Button variant="outline" size="sm" class="ml-2 w-44 max-md:hidden" aria-label="검색" data-search>
+  <Search class="text-muted-foreground" />
+  <span class="text-muted-foreground font-normal">검색</span>
+  <Kbd class="ml-auto -mr-1.5">⌘K</Kbd>
+</Button>
+<dialog
+  aria-label="검색"
+  class="mx-auto mt-[14vh] w-full max-w-[calc(100%-2rem)] sm:max-w-lg overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg backdrop:bg-black/50 transition duration-200 starting:open:opacity-0 starting:open:scale-95 backdrop:transition-opacity backdrop:duration-200 starting:open:backdrop:opacity-0"
+>
+  <div class="flex h-12 items-center gap-2 border-b pl-4 pr-2">
+    <Search class="size-4 shrink-0 text-muted-foreground" />
+    <input
+      type="text"
+      inputmode="search"
+      enterkeyhint="go"
+      autocomplete="off"
+      spellcheck="false"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="search-results"
+      aria-autocomplete="list"
+      aria-label="검색어"
+      placeholder="글, 프로젝트, 문제 검색"
+      class="h-full min-w-0 flex-1 text-base md:text-sm outline-none! placeholder:text-muted-foreground"
+      autofocus
+    />
+    <Button variant="ghost" size="icon-sm" aria-label="닫기" data-close>
+      <X />
+    </Button>
+  </div>
+  <div
+    id="search-results"
+    role="listbox"
+    aria-label="검색 결과"
+    class="max-h-[min(24rem,55dvh)] scroll-py-2 overflow-y-auto overscroll-contain p-2"
+  >
+    {items.map(([href, title, label], i) => (
+      <a
+        id={`result-${i}`}
+        role="option"
+        aria-selected="false"
+        tabindex="-1"
+        class="flex items-center justify-between gap-4 rounded-sm px-2 py-2.5 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground"
+        href={href}
+      >
+        {title}
+        <span class="shrink-0 text-xs text-muted-foreground">{label}</span>
+      </a>
+    ))}
+  </div>
+  <p hidden role="status" class="px-4 pt-4 pb-8 text-center text-sm text-muted-foreground">
+    검색 결과가 없습니다.
+  </p>
+</dialog>
+<script>
+  const dialog = document.querySelector('dialog')!;
+  const input = dialog.querySelector('input')!;
+  const empty = dialog.querySelector('p')!;
+  const options = [...dialog.querySelectorAll<HTMLAnchorElement>('[role=option]')];
+  let selected: HTMLAnchorElement | undefined;
+
+  // 초점은 입력란에 두고 선택 항목만 옮긴다(WAI-ARIA combobox).
+  function select(option?: HTMLAnchorElement) {
+    selected?.setAttribute('aria-selected', 'false');
+    selected = option;
+    option?.setAttribute('aria-selected', 'true');
+    if (option) input.setAttribute('aria-activedescendant', option.id);
+    else input.removeAttribute('aria-activedescendant');
+  }
+  function filter() {
+    const query = input.value.trim().toLowerCase();
+    for (const option of options)
+      option.hidden = !option.textContent!.toLowerCase().includes(query);
+    const first = options.find((option) => !option.hidden);
+    empty.hidden = !!first;
+    select(first);
+    first?.scrollIntoView({ block: 'nearest' });
+  }
+  function open() {
+    if (dialog.open) return;
+    input.value = '';
+    dialog.showModal();
+    filter();
+  }
+  for (const trigger of document.querySelectorAll<HTMLElement>('[data-search]'))
+    trigger.onclick = open;
+  if (!/Mac|iPhone|iPad/.test(navigator.platform))
+    document.querySelector('[data-search] kbd')!.textContent = 'Ctrl K';
+  dialog.querySelector<HTMLElement>('[data-close]')!.onclick = () => dialog.close();
+  dialog.onclick = (e) => {
+    if (e.target === dialog || (e.target as Element).closest('a')) dialog.close();
+  };
+  dialog.onpointermove = (e) => {
+    const option = (e.target as Element).closest<HTMLAnchorElement>('[role=option]');
+    if (option && option !== selected) select(option);
+  };
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      open();
+    }
+  });
+  input.oninput = filter;
+  input.onkeydown = (e) => {
+    if (e.isComposing) return;
+    if (e.key === 'Enter') selected?.click();
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const visible = options.filter((option) => !option.hidden);
+    const next = visible[visible.indexOf(selected!) + (e.key === 'ArrowDown' ? 1 : -1)];
+    if (!next) return;
+    select(next);
+    next.scrollIntoView({ block: 'nearest' });
+  };
+</script>

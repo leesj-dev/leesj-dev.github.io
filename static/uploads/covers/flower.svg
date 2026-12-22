@@ -1,0 +1,54 @@
+<svg viewBox="0 0 600 390" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="blue" x1="0" y1="0" x2=".9" y2="1">
+<stop stop-color="#172fea">
+</stop>
+<stop offset="1" stop-color="#6589ff">
+</stop>
+</linearGradient>
+<linearGradient id="petal" x1="0" y1="0" x2="1" y2=".4">
+<stop stop-color="#fff">
+</stop>
+<stop offset=".5" stop-color="#e9eeff">
+</stop>
+<stop offset="1" stop-color="#8499ff">
+</stop>
+</linearGradient>
+<path id="leaf" d="M0 0 C-99 -131 -18 -255 0 -265 C32 -246 96 -81 0 0" fill="url(#petal)">
+</path>
+</defs>
+<path d="M0 0H600V390H0Z" fill="url(#blue)">
+</path>
+<g transform="translate(293 203) rotate(6)">
+<use href="#leaf" transform="rotate(0)">
+</use>
+<use href="#leaf" transform="rotate(25.714285714285715)">
+</use>
+<use href="#leaf" transform="rotate(51.42857142857143)">
+</use>
+<use href="#leaf" transform="rotate(77.14285714285714)">
+</use>
+<use href="#leaf" transform="rotate(102.85714285714286)">
+</use>
+<use href="#leaf" transform="rotate(128.57142857142858)">
+</use>
+<use href="#leaf" transform="rotate(154.28571428571428)">
+</use>
+<use href="#leaf" transform="rotate(180)">
+</use>
+<use href="#leaf" transform="rotate(205.71428571428572)">
+</use>
+<use href="#leaf" transform="rotate(231.42857142857142)">
+</use>
+<use href="#leaf" transform="rotate(257.14285714285717)">
+</use>
+<use href="#leaf" transform="rotate(282.85714285714283)">
+</use>
+<use href="#leaf" transform="rotate(308.57142857142856)">
+</use>
+<use href="#leaf" transform="rotate(334.2857142857143)">
+</use>
+<circle r="33" fill="#f9d64c">
+</circle>
+</g>
+</svg>

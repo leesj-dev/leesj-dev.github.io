@@ -3,8 +3,9 @@ emoji: 📝
 title: Pyeon–Ahn SAT (4) 여러 개의 변수가 있는 적분
 date: '2023-02-07 14:00:00'
 author: 이승준
-tags: PASAT
+tags: 수학
 categories: PASAT
+description: 두 함수의 식을 차례로 구한 뒤 여러 변수가 포함된 정적분의 값을 계산한다.
 ---
 
 ## 문제
@@ -117,6 +118,3 @@ $\lim\limits_{t \rightarrow 0}\dfrac{(x-1) t^3}{h(t)} = 0$ 이므로 $g(x)=1$ �
 * 최초 출제일: 2022.08.14.
 * 해설 작성일: 2022.08.14.
 * 웹 업로드일: 2023.02.07.
-
-```toc
-```

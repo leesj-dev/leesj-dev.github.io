@@ -1,0 +1,44 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props {
+  headings: MarkdownHeading[];
+  class?: string;
+}
+const { headings, class: className } = Astro.props;
+---
+
+<nav
+  aria-label="목차"
+  class:list={['overflow-y-auto text-sm leading-normal text-muted-foreground', className]}
+>
+  {headings.map(({ slug, text, depth }) => (
+    <a
+      class="block py-[5px] transition-colors hover:text-foreground aria-[current]:text-foreground aria-[current]:font-medium"
+      style={{ paddingLeft: (depth - 2) * 14 + 'px' }}
+      href={`#${slug}`}
+    >
+      {text}
+    </a>
+  ))}
+</nav>
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="목차"] a')];
+  const outline = links.map((link) => {
+    const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)))!;
+    // Reuse the typeset expression instead of displaying raw LaTeX in the outline.
+    if (heading.querySelector('.katex'))
+      link.replaceChildren(...Array.from(heading.childNodes, (node) => node.cloneNode(true)));
+    return { link, heading };
+  });
+  // 화면 위쪽을 지난 마지막 제목을 목차에 표시한다.
+  function highlight() {
+    const passed = outline.findLast(({ heading }) => {
+      const { top, height } = heading.getBoundingClientRect();
+      return height > 0 && top < 120;
+    });
+    for (const { link } of outline) link.removeAttribute('aria-current');
+    passed?.link.setAttribute('aria-current', 'true');
+  }
+  addEventListener('scroll', highlight, { passive: true });
+  highlight();
+</script>

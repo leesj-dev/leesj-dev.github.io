@@ -1,0 +1,98 @@
+---
+import { render } from 'astro:content';
+import Site from '../layouts/Site.astro';
+import Cover from '../components/Cover.astro';
+import Outline from '../components/Outline.astro';
+import Comments from '../components/Comments.astro';
+import Badge from '../components/ui/Badge.astro';
+import { getPosts, formatDate, summary } from '../posts';
+import 'katex/dist/katex.min.css';
+import '../styles/article.css';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+const { post, newer, older } = Astro.props;
+const { data } = post;
+const { Content, headings } = await render(post);
+const sections = headings.filter((h) => h.depth >= 2);
+---
+
+<Site title={data.title} description={summary(post)}>
+  <article>
+    <header class="grid gap-7 mt-4 mb-12 md:mt-8 md:mb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,44%)] md:gap-12 md:items-end">
+      <div
+        class="art overflow-hidden rounded-lg md:order-1"
+        style={`view-transition-name: cover-${post.id}`}
+      >
+        <Cover post={post} eager />
+      </div>
+      <div>
+        <h1 class="text-balance font-bold tracking-[-.03em] text-[2rem] leading-[1.25] md:text-5xl md:leading-[1.2]">
+          {data.title}
+        </h1>
+        <p class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-5 text-sm text-muted-foreground">
+          {data.categories.map((category) => (
+            <Badge href={`/?category=${category}`}>{category}</Badge>
+          ))}
+          <span>{data.author}</span>
+          <time class="tabular-nums" datetime={data.date.toISOString()}>
+            {formatDate(data.date)}
+          </time>
+        </p>
+      </div>
+    </header>
+    <div class="lg:flex justify-between gap-16">
+      <div class="article min-w-0 w-full max-w-[720px]">
+        <Content />
+      </div>
+      {sections.length > 0 && (
+        <Outline
+          headings={sections}
+          class="hidden lg:block sticky top-8 self-start w-64 shrink-0 max-h-[calc(100dvh-4rem)]"
+        />
+      )}
+    </div>
+    <nav class="grid gap-4 mt-20 sm:grid-cols-2" aria-label="다른 글">
+      {(
+        [
+          ['이전 글', older],
+          ['다음 글', newer],
+        ] as const
+      ).map(
+        ([label, other]) =>
+          other && (
+            <a
+              class:list={[
+                'flex items-center gap-4 rounded-lg border p-3 pr-5 transition-colors hover:bg-accent',
+                label === '다음 글' && 'sm:col-start-2',
+              ]}
+              href={`/${other.id}/`}
+            >
+              <span class="art w-24 shrink-0 overflow-hidden rounded-sm">
+                <Cover post={other} />
+              </span>
+              <span>
+                <small class="text-sm text-muted-foreground">{label}</small>
+                <span class="block font-medium leading-snug">{other.data.title}</span>
+              </span>
+            </a>
+          ),
+      )}
+    </nav>
+    <Comments term={`${post.id}/`} />
+  </article>
+</Site>
+<style>
+  .art {
+    aspect-ratio: 3 / 2;
+  }
+  .art > :global(*) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

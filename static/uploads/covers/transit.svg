@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 390">
+<defs>
+<pattern id="dots" patternUnits="userSpaceOnUse" width="19" height="19"><circle cx="5" cy="5" r="1" fill="#11261a" opacity=".26"/></pattern>
+<circle id="station" r="8" fill="white" stroke="#16181b" stroke-width="4"/>
+<g id="transfer"><rect x="-10" y="-11" width="20" height="48" rx="10" fill="white" stroke="#16181b" stroke-width="4"/></g>
+</defs>
+<rect width="600" height="390" fill="#c3f0ce"/><rect width="600" height="390" fill="url(#dots)"/>
+<g fill="none" stroke-width="17">
+<path d="M-10 300H120 Q145 300 165 280L234 211Q252 193 278 193H343Q366 193 388 171L515 44Q534 25 555 25H630" stroke="#11674b"/>
+<path d="M-10 326H122 Q157 326 183 300L245 238Q264 219 286 219H636" stroke="#ff5324"/>
+<path d="M104 -10V72Q104 95 121 112L361 352Q378 369 401 369H625" stroke="#7826b1"/>
+<path d="M240 -20V38Q240 62 258 80L452 274Q470 292 470 317V410" stroke="#275aff"/>
+<path d="M-10 46H5Q30 46 55 71L129 145Q148 164 172 164H310Q337 164 337 137V-20" stroke="#f9af09"/>
+</g>
+<use href="#transfer" x="64" y="300"/><use href="#transfer" x="303" y="193"/>
+<use href="#station" x="104" y="41"/><use href="#station" x="163" y="154"/><use href="#station" x="240" y="32"/>
+<use href="#station" x="337" y="82"/><use href="#station" x="337" y="159"/>
+<use href="#station" x="242" y="164"/><use href="#station" x="390" y="212"/>
+<use href="#station" x="222" y="213"/><use href="#station" x="276" y="267"/><use href="#station" x="336" y="327"/>
+<use href="#station" x="470" y="369"/><use href="#station" x="470" y="317"/><use href="#station" x="538" y="219"/>
+<use href="#station" x="457" y="102"/><use href="#station" x="545" y="26"/><use href="#station" x="565" y="369"/>
+</svg>

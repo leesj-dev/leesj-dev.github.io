@@ -1,0 +1,665 @@
+---
+import { FileMusic, Pause, Play, SkipBack, SkipForward } from '@lucide/astro';
+import Button from './ui/Button.astro';
+import tracks from '../../content/music.json';
+const base = (import.meta.env.PUBLIC_MEDIA_ORIGIN ?? '').replace(/\/$/, '');
+const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
+---
+
+<div class="music">
+  <div class="dock">
+    <div id="player" role="region" aria-label="음악 재생">
+      <svg class="deck" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+        <g class="disc">
+          <circle cx="180" cy="210" r="165" fill="#17171c"></circle>
+          {Array.from({ length: 16 }, (_, i) => (
+            <circle cx="180" cy="210" r={68 + i * 5.8} stroke="#48484a" />
+          ))}
+          <circle cx="180" cy="210" r="56" fill="#ffadcd" />
+          <g fill="#17171c" text-anchor="middle">
+            <text class="font-logo" x="180" y="190" font-size="15" font-weight="700">
+              leesj.me
+            </text>
+            <text class="pressed" x="180" y="243" font-size="13" />
+          </g>
+          <circle cx="180" cy="210" r="5" fill="#17171c" />
+        </g>
+        <g class="sheen" fill="#fff" fill-opacity=".09">
+          <path d="M180 210 63 93a165 165 0 0 1 60-38Z"></path>
+          <path d="m180 210 117 117a165 165 0 0 1-60 38Z"></path>
+        </g>
+        <g class="arm">
+          <circle cx="352" cy="60" r="25" fill="#17171c"></circle>
+          <path d="M352 32v213" stroke="#f7f7f5" stroke-width="7" stroke-linecap="round"></path>
+          <rect x="342" y="236" width="20" height="33" rx="5" fill="#f7f7f5"></rect>
+          <circle cx="352" cy="60" r="9" fill="#f7f7f5"></circle>
+        </g>
+      </svg>
+      <p class="now" aria-live="polite"></p>
+      <span class="time"></span>
+      <input type="range" min="0" max="1000" step="any" value="0" aria-label="재생 위치" />
+      <div class="controls">
+        <Button variant="ghost" size="icon" data-action="previous" aria-label="이전 곡">
+          <SkipBack fill="currentColor" />
+        </Button>
+        <Button size="icon" data-action="toggle" aria-label="재생">
+          <Play fill="currentColor" />
+          <Pause fill="currentColor" />
+        </Button>
+        <Button variant="ghost" size="icon" data-action="next" aria-label="다음 곡">
+          <SkipForward fill="currentColor" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          data-action="score"
+          aria-label="악보"
+          aria-controls="score"
+          aria-pressed="false"
+          hidden
+        >
+          <FileMusic />
+        </Button>
+      </div>
+      <audio preload="none"></audio>
+    </div>
+    <div id="score" role="region" aria-label="악보" hidden>
+      <div class="sheet">
+        <div class="parts"></div>
+        <div class="view">
+          <div class="measure"></div>
+          <div class="strip" aria-hidden="true"></div>
+          <div class="cursor"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="list">
+    {[...years].map(([year, items]) => (
+      <section class="year">
+        <h2>{year}</h2>
+        <ol>
+          {items.map((track) => (
+            <li>
+              <a
+                class="track"
+                href={base + track.audio}
+                data-title={track.title}
+                data-year={year}
+                data-follow={track.follow}
+              >
+                <span class="icon">
+                  <Play fill="currentColor" />
+                  <Pause fill="currentColor" />
+                </span>
+                <span class="title">{track.title}</span>
+              </a>
+              {track.score && (
+                <Button
+                  class="score"
+                  variant="outline"
+                  size="sm"
+                  href={base + track.score}
+                  aria-label={`${track.title} 악보 PDF`}
+                >
+                  악보
+                </Button>
+              )}
+              {track.follow && (
+                <Button
+                  class="follow"
+                  variant="outline"
+                  size="sm"
+                  aria-label={`${track.title} 악보 보기`}
+                  aria-controls="score"
+                  aria-expanded="false"
+                >
+                  악보
+                </Button>
+              )}
+              <span class="note">{track.note}</span>
+              <time>{track.date.slice(5).replace(/\.$/, '')}</time>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</div>
+<script>
+  import { followScore } from '../lib/score';
+  const player = document.querySelector<HTMLElement>('#player')!;
+  const audio = player.querySelector('audio')!;
+  const range = player.querySelector('input')!;
+  const now = player.querySelector('.now')!;
+  const time = player.querySelector('.time')!;
+  const toggle = player.querySelector<HTMLButtonElement>('[data-action=toggle]')!;
+  const next = player.querySelector<HTMLButtonElement>('[data-action=next]')!;
+  const tracks = [...document.querySelectorAll<HTMLAnchorElement>('.track')];
+  const pressed = player.querySelector('.pressed')!;
+  const panel = document.querySelector<HTMLElement>('#score')!;
+  const sheet = player.querySelector<HTMLButtonElement>('[data-action=score]')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  // 악보가 목록을 밀어내도 보고 있던 곡은 제자리에 두고, 가려질 때만 옮긴다.
+  const score = followScore(panel, audio, (apply) => {
+    const change = () => {
+      const row = tracks[current].parentElement!;
+      const before = row.getBoundingClientRect();
+      const visible = before.bottom > 0 && before.top < innerHeight;
+      apply();
+      scrollBy({ top: row.getBoundingClientRect().top - before.top, behavior: 'instant' });
+      if (visible && !panel.hidden) row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    };
+    if (still.matches || !document.startViewTransition) return change();
+    const { ready, finished } = document.startViewTransition(change);
+    for (const promise of [ready, finished]) promise.catch(() => {});
+  });
+  const button = (track: Element) => track.parentElement!.querySelector<HTMLElement>('.follow');
+  let current = 0;
+
+  // 실제 LP와 같은 분당 33⅓회전. 멈추거나 시작할 때는 모터처럼 서서히 속도를 바꾼다.
+  const spin = player
+    .querySelector('.disc')!
+    .animate(
+      { transform: ['rotate(0deg)', 'rotate(360deg)'] },
+      { duration: 1800, iterations: Infinity },
+    );
+  spin.pause();
+  let speed = 0;
+  let frame = 0;
+  function rotate(target: number) {
+    cancelAnimationFrame(frame);
+    if (still.matches) target = speed = 0;
+    if (target) spin.play();
+    const step = () => {
+      speed = target > speed ? Math.min(target, speed + 0.03) : Math.max(target, speed - 0.03);
+      spin.playbackRate = speed;
+      if (speed !== target) frame = requestAnimationFrame(step);
+      else if (!speed) spin.pause();
+    };
+    step();
+  }
+
+  const clock = (s: number) =>
+    Number.isFinite(s)
+      ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+      : '–:––';
+  function progress() {
+    const ratio = audio.duration ? audio.currentTime / audio.duration : 0;
+    range.value = String(ratio * 1000);
+    player.style.setProperty('--progress', String(ratio));
+    range.setAttribute('aria-valuetext', clock(audio.currentTime));
+    time.textContent = `${clock(audio.currentTime)} / ${clock(audio.duration)}`;
+  }
+  // 불러오기가 끝나기 전에 다른 곡으로 넘어가면 play()가 AbortError를 던진다. 재생 실패는 error 이벤트에서 알린다.
+  const start = () => audio.play().catch(() => {});
+  function load(index: number) {
+    tracks[current].removeAttribute('data-state');
+    current = index;
+    const track = tracks[index];
+    score.load(player.dataset.state && track.dataset.follow);
+    sheet.hidden = !track.dataset.follow;
+    mark();
+    audio.src = track.href;
+    now.textContent = track.dataset.title!;
+    pressed.textContent = track.dataset.year!;
+    next.disabled = index === tracks.length - 1;
+    progress();
+  }
+  function play(index: number) {
+    if (!tracks[index]) return;
+    load(index);
+    start();
+  }
+  function sync() {
+    const state = audio.paused ? 'paused' : 'playing';
+    tracks[current].setAttribute('data-state', state);
+    player.dataset.state = state;
+    if (!audio.paused) score.load(tracks[current].dataset.follow);
+    rotate(audio.paused ? 0 : 1);
+    toggle.setAttribute('aria-label', audio.paused ? '재생' : '일시정지');
+  }
+  const flip = () => (audio.paused ? start() : audio.pause());
+
+  tracks.forEach((track, index) => {
+    track.onclick = (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (index === current) flip();
+      else play(index);
+    };
+  });
+  tracks.forEach((track, index) => {
+    const follow = button(track);
+    if (!follow) return;
+    follow.onclick = () => {
+      const started = index === current && player.dataset.state;
+      score.open = !started || panel.hidden;
+      if (index !== current) play(index);
+      else if (!started) start();
+    };
+  });
+  // 악보를 펴고 접거나 곡이 바뀔 때마다 버튼 상태를 맞춘다.
+  function mark() {
+    tracks.forEach((track, index) =>
+      button(track)?.setAttribute('aria-expanded', String(index === current && !panel.hidden)),
+    );
+    sheet.setAttribute('aria-pressed', String(!panel.hidden));
+  }
+  new MutationObserver(mark).observe(panel, { attributeFilter: ['hidden'] });
+  sheet.onclick = () => button(tracks[current])?.click();
+  toggle.onclick = flip;
+  player.querySelector<HTMLButtonElement>('[data-action=previous]')!.onclick = () => {
+    if (audio.currentTime > 3 || !current) audio.currentTime = 0;
+    else play(current - 1);
+  };
+  next.onclick = () => play(current + 1);
+  range.oninput = () => {
+    if (audio.duration) audio.currentTime = (Number(range.value) / 1000) * audio.duration;
+  };
+  audio.onplay = audio.onpause = sync;
+  audio.ontimeupdate = audio.onloadedmetadata = progress;
+  audio.onended = () => play(current + 1);
+  audio.onerror = () => {
+    now.textContent = `${tracks[current].dataset.title} 파일을 재생할 수 없습니다.`;
+    sync();
+  };
+  load(0);
+</script>
+<style>
+  .year {
+    border-top: 1px solid var(--color-border);
+    padding: 1.5rem 0 2.5rem;
+  }
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 0.75rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 3.25rem 3rem;
+    align-items: center;
+    gap: 0.75rem;
+    margin-inline: -0.625rem;
+    padding-right: 0.625rem;
+    border-radius: var(--radius-md);
+    scroll-margin-block: 1rem 26rem;
+  }
+  li:hover,
+  li:has([data-state]) {
+    background: var(--color-accent);
+  }
+  .track {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: var(--radius-md);
+  }
+  .track:focus-visible {
+    outline-offset: -2px;
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+  li:hover .icon {
+    background: var(--color-border);
+  }
+  [data-state] .icon {
+    background: var(--color-primary) !important;
+    color: var(--color-primary-foreground);
+  }
+  .icon :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .icon :global(.lucide-pause),
+  #player :global(.lucide-pause),
+  [data-state='playing'] .icon :global(.lucide-play),
+  #player[data-state='playing'] :global(.lucide-play) {
+    display: none;
+  }
+  [data-state='playing'] .icon :global(.lucide-pause),
+  #player[data-state='playing'] :global(.lucide-pause) {
+    display: block;
+  }
+  .title {
+    font-weight: 500;
+  }
+  .note,
+  time,
+  .time {
+    font-size: 0.875rem;
+    color: var(--color-muted-foreground);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .note {
+    grid-column: 3;
+  }
+  time {
+    grid-column: 4;
+  }
+
+  :global(.follow[aria-expanded='true']) {
+    background: var(--color-primary) !important;
+    color: var(--color-primary-foreground) !important;
+  }
+
+  /* 좁은 화면: 재생을 시작하면 화면 아래에 작은 LP가 있는 막대로 나타난다. 악보는 그 위에 쌓인다. */
+  .dock {
+    position: fixed;
+    z-index: 10;
+    left: 50%;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column-reverse;
+    width: min(32rem, calc(100vw - 2rem));
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-popover);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .sheet {
+    --height: min(16rem, var(--units, 0) * 0.085px);
+    display: flex;
+    height: var(--height);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .parts {
+    position: relative;
+    flex: none;
+    width: 3.25rem;
+  }
+  .parts :global(span) {
+    position: absolute;
+    right: 0.25rem;
+    translate: 0 -50%;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--color-muted-foreground);
+  }
+  .view {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    mask-image: linear-gradient(to right, transparent, #000 0.75rem calc(100% - 3rem), transparent);
+  }
+  .view:active {
+    cursor: grabbing;
+  }
+  .measure {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: #f56941;
+    opacity: 0.1;
+  }
+  .strip {
+    position: relative;
+    width: max-content;
+    height: 100%;
+    will-change: transform;
+  }
+  .strip :global(svg) {
+    display: block;
+    height: 100%;
+    max-width: none;
+  }
+  .strip :global(.on) {
+    color: #f56941;
+    fill: currentColor;
+  }
+  .cursor {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background: #f56941;
+    pointer-events: none;
+  }
+  #player {
+    display: grid;
+    grid-template: 'deck now controls' 'range range time' / auto 1fr auto;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.625rem 0.75rem;
+  }
+  .deck {
+    grid-area: deck;
+    width: 3.5rem;
+    /* 판만 보이도록 원 모양으로 자르고, 잘린 여백만큼 당긴다. */
+    clip-path: circle(41.25% at 45% 52.5%);
+    margin: -0.4rem -0.55rem -0.3rem -0.2rem;
+  }
+  .disc {
+    transform-box: view-box;
+    transform-origin: 180px 210px;
+  }
+  .arm {
+    display: none;
+  }
+  .now {
+    grid-area: now;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .time {
+    grid-area: time;
+  }
+  .controls :global([hidden]) {
+    display: none;
+  }
+  .controls {
+    grid-area: controls;
+    display: flex;
+    gap: 0.25rem;
+  }
+  /* shadcn/ui slider: 6px 트랙과 16px 손잡이 */
+  input {
+    --filled: calc(8px + (100% - 16px) * var(--progress, 0));
+    --track: linear-gradient(
+      to right,
+      var(--color-primary) var(--filled),
+      var(--color-border) var(--filled)
+    );
+    grid-area: range;
+    width: 100%;
+    height: 1rem;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+    outline: none;
+  }
+  input::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--track);
+  }
+  input::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--track);
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -5px;
+    border: 1px solid var(--color-primary);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+    transition: box-shadow 0.15s;
+  }
+  input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--color-primary);
+    border-radius: 50%;
+    background: #fff;
+    transition: box-shadow 0.15s;
+  }
+  input:is(:hover, :focus-visible)::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-ring) 50%, transparent);
+  }
+  input:is(:hover, :focus-visible)::-moz-range-thumb {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-ring) 50%, transparent);
+  }
+  @media (max-width: 639px) {
+    li {
+      grid-template-columns: minmax(0, 1fr) auto 3rem;
+    }
+    .note {
+      display: none;
+    }
+    time {
+      grid-column: 3;
+    }
+  }
+  @media (max-width: 1023px) {
+    .dock:has(#player:not([data-state])) {
+      display: none;
+    }
+  }
+  /* 넓은 화면: 목록 왼쪽에 턴테이블을 고정한다. */
+  @media (min-width: 1024px) {
+    .music {
+      display: grid;
+      grid-template-columns: 23.5rem minmax(0, 1fr);
+      gap: 4rem;
+    }
+    .dock {
+      display: contents;
+    }
+    #player,
+    .list {
+      grid-row: 1;
+    }
+    /* 악보는 턴테이블과 나란히 고정되고, 목록은 그 아래로 지나간다. */
+    .music {
+      --sheet: min(23.5rem, 50dvh, var(--units, 0) * 0.125px);
+      overflow-anchor: none;
+    }
+    #score {
+      position: sticky;
+      z-index: 5;
+      top: 0;
+      grid-area: 1 / 2;
+      align-self: start;
+      min-width: 0;
+      margin: -2rem -0.625rem 0;
+      padding: 2rem 0.625rem 1.25rem;
+      background: var(--color-background);
+    }
+    .sheet {
+      --height: var(--sheet);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-popover);
+      overflow: hidden;
+    }
+    .parts {
+      width: 4.5rem;
+    }
+    .parts :global(span) {
+      right: 0.5rem;
+      font-size: 0.8125rem;
+    }
+    .music:has(#score:not([hidden])) {
+      .list {
+        padding-top: calc(var(--sheet) + 2.5rem);
+      }
+      h2 {
+        top: calc(var(--sheet) + 4.5rem);
+      }
+      li {
+        scroll-margin-block: calc(var(--sheet) + 4.5rem) 1rem;
+      }
+    }
+    #player {
+      view-transition-name: player;
+    }
+    #score {
+      view-transition-name: score;
+    }
+    #player {
+      position: sticky;
+      top: 2rem;
+      grid-column: 1;
+      align-self: start;
+      justify-self: center;
+      grid-template: 'deck deck' 'now time' 'range range' 'controls controls' / minmax(0, 1fr) auto;
+      gap: 0.5rem 1rem;
+      width: min(100%, 100dvh - 14rem);
+      padding: 0;
+    }
+    .deck {
+      width: 100%;
+      margin: 0 0 0.75rem;
+      clip-path: none;
+      border-radius: var(--radius-lg);
+      background: #f56941;
+    }
+    /* 바늘은 첫 홈(8.8°)에서 안쪽 홈(32.4°)까지 재생 위치를 따라간다. */
+    .arm {
+      display: block;
+      transform-box: view-box;
+      transform-origin: 352px 60px;
+      transform: rotate(-3deg);
+      transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.1, 1);
+    }
+    #player[data-state] .arm {
+      transform: rotate(calc(8.8deg + 23.6deg * var(--progress, 0)));
+    }
+    .controls :global([data-action='score']) {
+      position: absolute;
+      right: 0;
+    }
+    .now {
+      font-size: 1.125rem;
+    }
+    .controls {
+      position: relative;
+      justify-content: center;
+      margin-top: 0.25rem;
+    }
+    .list {
+      grid-column: 2;
+    }
+    .year {
+      display: grid;
+      grid-template-columns: 5rem minmax(0, 1fr);
+      gap: 1.5rem;
+      padding: 1.75rem 0;
+    }
+    .year:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+    h2 {
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+      margin-top: 0.375rem;
+    }
+  }
+</style>

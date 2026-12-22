@@ -1,4 +1,5 @@
 ---
+cover: /uploads/covers/trace.svg
 emoji: 📱
 title: iOS 앱 네트워크 트래킹
 date: '2024-06-07 14:51:00'
@@ -38,6 +39,3 @@ Charles를 실행하고 `Proxy > SSL Proxying Settings`에 들어가서 `Enable 
 이제 아래 사진과 같이 앱에서 특정 동작을 수행하면 발생하는 JSON Request의 내용을 볼 수 있다. 이러한 네트워크 트래킹은 외부에 공개 시 문제의 소지가 발생할 가능성이 크므로, 대부분의 정보를 블러 처리하고 올리는 점 양해 바란다. 이처럼 상업적으로 운용되는 앱에 대해서 네트워크 패킷 분석은 개인적인 용도로만 사용하는 것이 바람직하다.
 
 ![ios-tracking-4.png](ios-tracking-4.png)
-
-```toc
-```

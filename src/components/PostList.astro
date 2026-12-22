@@ -1,0 +1,277 @@
+---
+import Cover from './Cover.astro';
+import Button from './ui/Button.astro';
+import { LayoutGrid, List } from '@lucide/astro';
+import { categories, formatDate, getPosts, summary } from '../posts';
+const posts = await getPosts();
+const path = (name: string) => (name === 'All' ? '/' : `/?category=${name}`);
+const inCategory = (name: string) =>
+  posts.filter((p) => name === 'All' || p.data.categories.includes(name));
+---
+
+<div class="flex items-center gap-4 mb-7 md:mb-9">
+  <nav
+    aria-label="카테고리"
+    id="categories"
+    class="flex gap-1 flex-1 overflow-x-auto whitespace-nowrap"
+  >
+    {['All', ...categories(posts)].map((name) => (
+      <Button
+        variant="ghost"
+        size="sm"
+        class="aria-[current]:bg-accent focus-visible:-outline-offset-2"
+        href={path(name)}
+        data-name={name}
+        aria-current={name === 'All' ? 'page' : undefined}
+      >
+        {name === 'All' ? '전체' : name}
+        <span class="text-xs font-normal text-muted-foreground tabular-nums">
+          {inCategory(name).length}
+        </span>
+      </Button>
+    ))}
+  </nav>
+  <div class="flex rounded-md shadow-xs" role="group" aria-label="글 보기 방식">
+    {(
+      [
+        ['grid', '표지', LayoutGrid],
+        ['list', '목록', List],
+      ] as const
+    ).map(([mode, label, Icon]) => (
+      <button
+        type="button"
+        data-view={mode}
+        aria-label={label + ' 보기'}
+        aria-pressed={mode === 'grid'}
+        class="grid h-8 w-9 place-items-center border border-input text-muted-foreground transition-colors first:rounded-l-md last:rounded-r-md not-first:border-l-0 hover:bg-accent hover:text-accent-foreground focus-visible:z-10 aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+      >
+        <Icon class="size-4" />
+      </button>
+    ))}
+  </div>
+</div>
+<ul id="posts">
+  {posts.map((post, i) => (
+    <li data-category={post.data.categories.join(' ')}>
+      <a href={`/${post.id}/`}>
+        <span class="label">
+          <span>{post.data.categories.join(', ')}</span>
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        </span>
+        <span class="cover">
+          <span class="art" style={`view-transition-name: cover-${post.id}`}>
+            <Cover post={post} eager={i < 3} />
+          </span>
+          <span class="selection" />
+        </span>
+        <span class="text">
+          <h2>{post.data.title}</h2>
+          <p>{summary(post)}</p>
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+<script>
+  const posts = document.querySelector<HTMLElement>('#posts')!;
+  const nav = document.querySelector<HTMLElement>('#categories')!;
+  const modes = document.querySelectorAll<HTMLButtonElement>('[data-view]');
+  function setMode(mode: string) {
+    posts.classList.toggle('list', mode === 'list');
+    for (const button of modes)
+      button.setAttribute('aria-pressed', String(mode === button.dataset.view));
+  }
+  for (const button of modes)
+    button.onclick = () => {
+      const mode = button.dataset.view!;
+      setMode(mode);
+      try {
+        sessionStorage.setItem('view', mode);
+      } catch {}
+    };
+  try {
+    setMode(sessionStorage.getItem('view') ?? 'grid');
+  } catch {}
+  function reveal() {
+    const selected = nav.querySelector<HTMLAnchorElement>('[aria-current]')!;
+    nav.scrollLeft = selected.offsetLeft - (nav.clientWidth - selected.offsetWidth) / 2;
+  }
+  document.fonts.ready.then(reveal);
+  // 카테고리는 페이지를 옮기지 않고 바로 거르고, 주소에 남겨 공유할 수 있게 한다.
+  const links = [...nav.querySelectorAll('a')];
+  function filter(link: HTMLAnchorElement) {
+    nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    link.setAttribute('aria-current', 'page');
+    reveal();
+    const name = link.dataset.name!;
+    for (const post of posts.querySelectorAll('li'))
+      post.hidden = name !== 'All' && !post.dataset.category!.split(' ').includes(name);
+  }
+  for (const link of links)
+    link.onclick = (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      history.replaceState(null, '', link.href);
+      filter(link);
+    };
+  const initial = new URLSearchParams(location.search).get('category');
+  const match = links.find((link) => link.dataset.name === initial);
+  if (match) filter(match);
+</script>
+<style>
+  #categories {
+    position: relative;
+    scrollbar-width: none;
+  }
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  li > a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    outline: none;
+  }
+  .label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--color-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 2;
+  }
+  .art {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+  .art > :global(*) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .selection {
+    opacity: 0;
+  }
+  li > a:is(:hover, :focus-visible) .selection {
+    opacity: 1;
+  }
+  li > a:is(:hover, :focus-visible) .label {
+    color: var(--color-ring);
+  }
+  .text {
+    display: block;
+    margin-top: 1rem;
+  }
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p {
+    display: none;
+    color: var(--color-muted-foreground);
+    line-height: 1.6;
+  }
+
+  #posts:not(.list) {
+    display: grid;
+    gap: 2.5rem 1.5rem;
+  }
+  @media (min-width: 640px) {
+    #posts:not(.list) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 3rem;
+    }
+  }
+  @media (min-width: 960px) {
+    #posts:not(.list) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    /* 가장 최근 글 한 편을 크게 싣는다. */
+    #posts:not(.list) > li:nth-child(1 of :not([hidden])) {
+      grid-area: span 2 / span 2;
+    }
+    #posts:not(.list) > li:nth-child(1 of :not([hidden])) .cover {
+      flex: 1;
+    }
+    #posts:not(.list) > li:nth-child(1 of :not([hidden])) h2 {
+      font-size: 2rem;
+      line-height: 1.3;
+      letter-spacing: -0.025em;
+    }
+    #posts:not(.list) > li:nth-child(1 of :not([hidden])) .text {
+      margin-top: 1.25rem;
+    }
+  }
+
+  .list li {
+    border-top: 1px solid var(--color-border);
+  }
+  .list li:last-child {
+    border-bottom: 1px solid var(--color-border);
+  }
+  .list li > a {
+    display: grid;
+    grid-template-columns: 6.75rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1.25rem;
+    padding: 1rem 0;
+  }
+  .list .cover {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .list .art {
+    border-radius: var(--radius-sm);
+  }
+  .list .label {
+    grid-area: 1 / 2;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    margin: 0;
+    align-self: end;
+  }
+  .list .text {
+    grid-area: 2 / 2;
+    align-self: start;
+    margin-top: 0.125rem;
+  }
+  .list h2 {
+    font-size: 1rem;
+  }
+  @media (min-width: 768px) {
+    .list li > a {
+      grid-template-columns: 6.75rem minmax(0, 1fr) 11rem;
+      column-gap: 1.75rem;
+    }
+    .list .cover {
+      grid-area: 1 / 1;
+    }
+    .list .text {
+      grid-area: 1 / 2;
+      align-self: center;
+    }
+    .list .label {
+      grid-area: 1 / 3;
+      align-self: center;
+      justify-content: space-between;
+    }
+    .list p {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
+      overflow: hidden;
+      font-size: 0.875rem;
+      margin-top: 0.125rem;
+    }
+  }
+</style>

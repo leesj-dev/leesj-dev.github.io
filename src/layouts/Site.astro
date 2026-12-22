@@ -1,0 +1,109 @@
+---
+import '@fontsource-variable/funnel-display';
+import '@fontsource/gloock/latin-400.css';
+import '@fontsource/song-myung/400.css';
+import '../styles/global.css';
+import Social from '../components/Social.astro';
+import Scrollbar from '../components/Scrollbar.astro';
+import Search from '../components/Search.astro';
+import Button from '../components/ui/Button.astro';
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = '이승준의 블로그.' } = Astro.props;
+const label = title ? `${title} · leesj-dev` : 'leesj-dev';
+const links = [
+  ['/', 'Posts'],
+  ['/projects/', 'Projects'],
+  ['/pasat/', 'PASAT'],
+  ['/music/', 'Music'],
+  ['/about/', 'About'],
+];
+const { pathname } = Astro.url;
+const section =
+  links.find(([href]) => href !== '/' && pathname.startsWith(href))?.[0] ??
+  (pathname.startsWith('/404') ? undefined : '/');
+const canonical = new URL(pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{label}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={label} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/og-image.png', Astro.site)} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="leesj-dev" />
+    <script is:inline>
+      // 마우스에서는 직접 그린 스크롤바를, 터치에서는 브라우저 기본 스크롤을 쓴다.
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches)
+        document.documentElement.dataset.input = 'pointer';
+    </script>
+    <script is:inline>
+      if (location.hostname === 'leesj.me') {
+        const analytics = document.createElement('script');
+        analytics.src = 'https://www.googletagmanager.com/gtag/js?id=G-NZR06N68FF';
+        document.head.append(analytics);
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          window.dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+        gtag('config', 'G-NZR06N68FF');
+      }
+    </script>
+  </head>
+  <body class="px-5 md:px-8">
+    <div class="max-w-site mx-auto flex min-h-dvh flex-col">
+      <header class="flex flex-wrap items-center gap-x-2 pt-3.5 pb-2 md:h-[72px] md:py-0">
+        <a
+          href="/"
+          aria-label="leesj.me 홈"
+          class="whitespace-nowrap mr-auto font-logo text-[23px] leading-none tracking-[-0.04em] font-bold"
+        >
+          leesj.me
+        </a>
+        <nav
+          aria-label="메인"
+          class="flex items-center max-md:order-last max-md:w-full max-md:mt-2 max-md:-ml-2 min-[360px]:max-md:gap-0.5 md:gap-1"
+        >
+          {links.map(([href, name]) => (
+            <Button
+              variant="ghost"
+              size="sm"
+              class="max-md:px-2! max-[359px]:px-1.5!"
+              href={href}
+              aria-current={href === pathname ? 'page' : href === section ? 'true' : undefined}
+            >
+              {name}
+            </Button>
+          ))}
+        </nav>
+        <Search />
+      </header>
+      <main class="flex-1">
+        <slot />
+      </main>
+      <footer class="mt-24 border-t py-6 text-sm text-muted-foreground flex items-center justify-between">
+        <span>
+          © {new Date().getFullYear()} 이승준{' '}
+          <a class="ml-3 transition-colors hover:text-foreground" href="/rss.xml">
+            RSS
+          </a>
+        </span>
+        <div class="-mr-2.5">
+          <Social />
+        </div>
+      </footer>
+    </div>
+    <Scrollbar />
+  </body>
+</html>

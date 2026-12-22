@@ -1,0 +1,107 @@
+---
+// 기존 Markdown의 ‘문제·해설·정답·Comment·History’ 제목을 기준으로 본문을 나눈다.
+import type { Problem } from '../posts';
+import Outline from './Outline.astro';
+import Button from './ui/Button.astro';
+import type { MarkdownHeading } from 'astro';
+interface Props {
+  problem: Problem;
+  headings: MarkdownHeading[];
+}
+const { problem, headings } = Astro.props;
+const html = await Astro.slots.render('default');
+const titles = ['문제', '해설', '정답', 'Comment', 'History'];
+const parts = Object.fromEntries(
+  html.split(/(?=<h2\b)/).reduce<[string, string][]>((all, chunk) => {
+    const title = chunk.match(/^<h2\b[^>]*>([^<]*)<\/h2>/)?.[1].trim() ?? '';
+    // 해설 안에도 h2가 있으므로 정해진 제목이 아니면 앞부분에 잇는다.
+    if (titles.includes(title)) all.push([title, chunk]);
+    else if (all.length) all[all.length - 1][1] += chunk;
+    return all;
+  }, []),
+);
+for (const title of titles) {
+  if (parts[title]) parts[title] = parts[title].replace(/(\s*<hr\s*\/?>\s*)+$/, '');
+  else if (title !== 'Comment') throw new Error(`${problem.post.id}: ‘${title}’ 제목이 없습니다.`);
+}
+const question = parts['문제'].replace(/^<h2\b.*?<\/h2>/s, '').trim();
+const history = [...parts.History.matchAll(/<li>\s*([^:<]+):\s*([\d.]+\d)/g)];
+// 해설의 하위 제목은 단계가 글마다 다르므로 목차에서는 ‘해설’ 바로 아래로 맞춘다.
+const position = (title: string) => headings.findIndex(({ text }) => text === title);
+const steps = headings.slice(position('해설') + 1, position('정답'));
+const top = Math.min(...steps.map(({ depth }) => depth));
+const outline = [
+  headings[position('해설')],
+  ...steps.map((heading) => ({ ...heading, depth: heading.depth - top + 3 })),
+  headings[position('정답')],
+  ...headings.filter(({ text }) => text === 'Comment'),
+];
+---
+
+<div class="lg:flex justify-between gap-16">
+  <div class="min-w-0 w-full max-w-[720px]">
+    <div class="article question" set:html={question} />
+    <div class="article mt-14">
+      <Fragment set:html={parts['해설'] + parts['정답'] + (parts.Comment ?? '')} />
+    </div>
+    <p class="flex flex-wrap gap-x-5 gap-y-1 mt-10 text-sm text-muted-foreground tabular-nums">
+      {history.map(([, label, date]) => (
+        <span>
+          {label} {date}
+        </span>
+      ))}
+    </p>
+  </div>
+  <aside
+    id="aside"
+    class="hidden lg:block sticky top-8 self-start w-64 data-[view=question]:w-2/5 data-[view=question]:max-w-[416px] shrink-0"
+  >
+    <div role="group" aria-label="옆에 둘 내용" class="flex gap-1 mb-4 -ml-3">
+      <Button variant="ghost" size="sm" data-view="outline" aria-pressed="true">
+        목차
+      </Button>
+      <Button variant="ghost" size="sm" data-view="question" aria-pressed="false">
+        문제
+      </Button>
+    </div>
+    <Outline class="max-h-[calc(100dvh-7rem)]" headings={outline} />
+    <div
+      id="pinned"
+      class="article question max-h-[calc(100dvh-7rem)] overflow-y-auto"
+      hidden
+    ></div>
+  </aside>
+</div>
+<style>
+  /* 문제는 검은 글자의 이미지이므로 다크 모드에서도 흰 종이 위에 둔다. */
+  .question :global(img) {
+    width: 100%;
+    max-width: 40rem;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+  }
+  @media (prefers-color-scheme: dark) {
+    .question :global(img) {
+      max-width: none;
+      padding: 1.5rem;
+    }
+  }
+</style>
+<script>
+  const aside = document.querySelector<HTMLElement>('#aside')!;
+  const outline = aside.querySelector<HTMLElement>('nav')!;
+  const pinned = document.querySelector<HTMLElement>('#pinned')!;
+  const views = aside.querySelectorAll<HTMLButtonElement>('button[data-view]');
+  // 문제를 해설 옆에 고정해 두고 읽을 수 있게 한다.
+  for (const button of views)
+    button.onclick = () => {
+      const question = button.dataset.view === 'question';
+      if (question && !pinned.childElementCount)
+        pinned.append(document.querySelector('.question img')!.cloneNode());
+      aside.dataset.view = button.dataset.view;
+      outline.hidden = question;
+      pinned.hidden = !question;
+      for (const view of views) view.setAttribute('aria-pressed', String(view === button));
+    };
+</script>

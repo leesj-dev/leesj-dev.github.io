@@ -1,4 +1,5 @@
 ---
+cover: /uploads/covers/transit.svg
 emoji: 🚇
 title: subway-live 작업기 3부. 데이터 전처리
 date: '2024-06-21 20:00:00'
@@ -108,6 +109,3 @@ iPhone 카카오맵 앱에서 출발지점을 바꿔가며 역 ID를 찾아내�
 * [`4-save_timetable.py`](https://github.com/leesj-dev/subway-live/blob/master/preprocessing/scripts/4-save_timetable.py) 실행 →
   1. `timetable` 폴더에 역별 시간표 생성
   2. `arrival.json` 중 부산교통공사(BTC)의 출발·도착시간 부분을 hh:mm에서 hh:mm:ss으로 업데이트
-
-```toc
-```

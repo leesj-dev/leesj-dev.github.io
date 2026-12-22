@@ -1,4 +1,5 @@
 ---
+cover: /uploads/covers/signal.svg
 emoji: 🚇
 title: subway-live 작업기 2부. API 작업
 date: '2024-06-21 19:00:00'
@@ -123,7 +124,4 @@ Heroku에서 기본적으로 제공하는 도메인명은 너무 길고 예쁘�
 SSL 인증 활성화는 Terminal에서 Heroku CLI를 통해 간단하게 할 수 있다.
 ```sh
 heroku certs:auto:enable -a subway-live-proxy
-```
-
-```toc
 ```

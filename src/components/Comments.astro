@@ -1,0 +1,37 @@
+---
+/** term은 Utterances 이슈 제목이다. 주소가 바뀌어도 댓글이 이어지도록 콘텐츠 폴더 이름을 쓴다. */
+interface Props {
+  term: string;
+}
+---
+
+<div id="comments" class="mt-10" data-term={Astro.props.term}></div>
+<script>
+  const comments = document.querySelector<HTMLElement>('#comments')!;
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const script = document.createElement('script');
+      script.src = 'https://utteranc.es/client.js';
+      script.setAttribute('repo', 'leesj-dev/leesj-dev.github.io');
+      script.setAttribute('issue-term', comments.dataset.term!);
+      script.setAttribute('label', 'comment');
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const theme = () => (system.matches ? 'github-dark' : 'github-light');
+      script.setAttribute('theme', theme());
+      system.addEventListener('change', () => {
+        comments
+          .querySelector('iframe')
+          ?.contentWindow?.postMessage(
+            { type: 'set-theme', theme: theme() },
+            'https://utteranc.es',
+          );
+      });
+      script.crossOrigin = 'anonymous';
+      comments.append(script);
+    },
+    { rootMargin: '400px' },
+  );
+  observer.observe(comments);
+</script>

@@ -1,0 +1,95 @@
+.article {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: var(--color-copy);
+  word-break: normal;
+}
+.article :is(h1, h2, h3, h4) {
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  color: var(--color-foreground);
+  margin: 1.8em 0 0.65em;
+  scroll-margin-top: 2rem;
+  word-break: keep-all;
+}
+.article > :first-child {
+  margin-top: 0;
+}
+.article h1 {
+  font-size: 1.8em;
+}
+.article h2 {
+  font-size: 1.55em;
+}
+.article h3 {
+  font-size: 1.23em;
+}
+.article :is(p, ul, ol, pre, blockquote, table, iframe) {
+  margin-block: 1.1em;
+}
+.article :is(ul, ol) {
+  padding-left: 1.6em;
+  list-style: revert;
+}
+.article a {
+  text-decoration: underline;
+  font-weight: 500;
+  text-underline-offset: 4px;
+}
+.article blockquote {
+  border-left: 2px solid var(--color-border);
+  padding-left: 1.5em;
+  color: var(--color-muted-foreground);
+}
+.article hr {
+  margin: 2em 0;
+  border-color: var(--color-border);
+}
+.article img {
+  margin: 1.5rem auto;
+  max-height: 38rem;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+}
+.article img[src$='.svg'] {
+  background: white;
+  padding: 0.6rem;
+}
+.article :not(pre) > code {
+  font-size: 0.9em;
+  padding: 0.12em 0.3em;
+  background: var(--color-muted);
+  border-radius: 0.375rem;
+}
+.article pre {
+  font-size: 0.87em;
+  line-height: 1.65;
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  overflow: auto;
+}
+.article table {
+  display: block;
+  overflow: auto;
+}
+.article :is(td, th) {
+  border: 1px solid var(--color-border);
+  padding: 0.5rem 1rem;
+}
+.article .katex {
+  font-size: 1.08em;
+}
+.article .katex-display,
+.article p:has(> .katex:only-child) {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.4em;
+}
+.article .katex-display > .katex {
+  width: max-content;
+  min-width: 100%;
+}
+.article .katex-display .katex-html {
+  white-space: nowrap;
+}

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://leesj.me/sitemap-index.xml

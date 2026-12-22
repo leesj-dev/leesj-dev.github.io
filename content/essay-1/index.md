@@ -1,4 +1,5 @@
 ---
+cover: /uploads/covers/flower.svg
 emoji: ✍️
 title: 자연의 마디를 따라 자른다는 것
 date: '2026-04-17 18:25:00'

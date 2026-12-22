@@ -3,8 +3,9 @@ emoji: 📝
 title: Pyeon–Ahn SAT (7) 다인자 유전
 date: '2023-04-15 20:00:00'
 author: 이승준
-tags: PASAT
+tags: 생명과학
 categories: PASAT
+description: 유전자가 염색체에 연관되는 경우를 나누고 각 경우에 나타날 수 있는 표현형의 확률을 구한다.
 ---
 
 ## 문제
@@ -201,6 +202,3 @@ print('m =', i, 'a_m =', a_n[i], 'S =', sum(c_n))
 * 최초 출제일: 2022.10.30.
 * 해설 작성일: 2023.04.15.
 * 웹 업로드일:
-
-```toc
-```

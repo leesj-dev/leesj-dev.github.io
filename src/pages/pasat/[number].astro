@@ -1,0 +1,86 @@
+---
+import { render } from 'astro:content';
+import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import Site from '../../layouts/Site.astro';
+import Problem from '../../components/Problem.astro';
+import Comments from '../../components/Comments.astro';
+import Badge from '../../components/ui/Badge.astro';
+import Button from '../../components/ui/Button.astro';
+import { getProblems } from '../../posts';
+import 'katex/dist/katex.min.css';
+import '../../styles/article.css';
+export async function getStaticPaths() {
+  const problems = await getProblems();
+  return problems.map((problem, i) => ({
+    params: { number: String(problem.number) },
+    props: { problem, problems, previous: problems[i - 1], next: problems[i + 1] },
+  }));
+}
+const { problem, problems, previous, next } = Astro.props;
+const { Content, headings } = await render(problem.post);
+---
+
+<Site
+  title={`${problem.number}. ${problem.name}`}
+  description={`Pyeon–Ahn SAT ${problem.number}번 문제: ${problem.name}`}
+>
+  <article>
+    <nav aria-label="문제 번호" class="flex flex-wrap items-center gap-1 mt-2 md:mt-6 -ml-3">
+      <Button variant="ghost" size="sm" href="/pasat/">
+        Pyeon–Ahn SAT
+      </Button>
+      <span class="flex gap-0.5">
+        {problems.map(({ number, name, href }) => (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            class="tabular-nums aria-[current]:bg-accent"
+            href={href}
+            aria-label={`${number}번 ${name}`}
+            aria-current={number === problem.number ? 'page' : undefined}
+          >
+            {number}
+          </Button>
+        ))}
+      </span>
+    </nav>
+    <header class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-6 mb-8 md:mt-8 md:mb-10">
+      <h1 class="text-[2rem] md:text-5xl leading-tight font-bold tracking-[-.03em]">
+        {problem.number}. {problem.name}
+      </h1>
+      <Badge>{problem.subject}</Badge>
+    </header>
+    <Problem problem={problem} headings={headings}>
+      <Content />
+    </Problem>
+    <nav aria-label="다른 문제" class="flex justify-between gap-3 mt-16 border-t pt-6">
+      {previous && (
+        <Button
+          variant="outline"
+          size="lg"
+          class="shrink! min-w-0 max-w-[calc(50%-6px)] max-sm:px-4!"
+          href={previous.href}
+        >
+          <ArrowLeft />
+          <span class="truncate">
+            {previous.number}. {previous.name}
+          </span>
+        </Button>
+      )}
+      {next && (
+        <Button
+          variant="outline"
+          size="lg"
+          class="ml-auto shrink! min-w-0 max-w-[calc(50%-6px)] max-sm:px-4!"
+          href={next.href}
+        >
+          <span class="truncate">
+            {next.number}. {next.name}
+          </span>
+          <ArrowRight />
+        </Button>
+      )}
+    </nav>
+    <Comments term={`${problem.post.id}/`} />
+  </article>
+</Site>

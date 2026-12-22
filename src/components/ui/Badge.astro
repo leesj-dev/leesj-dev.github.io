@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'a'>;
+const { class: className, ...props } = Astro.props;
+const Tag = props.href ? 'a' : 'span';
+---
+
+<Tag
+  class:list={[
+    'inline-flex w-fit shrink-0 items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-secondary-foreground transition-colors [a&]:hover:bg-secondary/70',
+    className,
+  ]}
+  {...props}
+>
+  <slot />
+</Tag>

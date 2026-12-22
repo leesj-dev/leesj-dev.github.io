@@ -1,0 +1,94 @@
+---
+// lina.sameer.sh의 ScrollArea(JBL에서 쓰는 형태)를 문서 스크롤바로 옮겼다.
+// 스크롤 자체는 브라우저에 맡기고 막대만 그린다.
+---
+
+<div id="scrollbar" aria-hidden="true">
+  <div></div>
+</div>
+<style>
+  #scrollbar {
+    display: none;
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 30;
+    width: 13px;
+    padding: 1px;
+    opacity: 0;
+    touch-action: none;
+    user-select: none;
+    transition: opacity 150ms ease-out;
+  }
+  :global(html[data-input='pointer']) #scrollbar[data-overflow] {
+    display: block;
+  }
+  :global(html:hover) #scrollbar,
+  #scrollbar:is([data-scrolling], [data-dragging]) {
+    opacity: 1;
+  }
+  #scrollbar div {
+    width: 8px;
+    margin-left: auto;
+    border-radius: 9999px;
+    background: var(--color-border);
+    transition: width 150ms ease-out;
+  }
+  #scrollbar:is(:hover, [data-dragging]) div {
+    width: 10px;
+  }
+  @media print {
+    #scrollbar {
+      display: none !important;
+    }
+  }
+</style>
+<script>
+  const root = document.documentElement;
+  if (root.dataset.input === 'pointer') {
+    const bar = document.querySelector<HTMLElement>('#scrollbar')!;
+    const thumb = bar.firstElementChild as HTMLElement;
+    const inset = 3;
+    let height = 0;
+    let timer = 0;
+    // 막대가 움직일 수 있는 거리와 문서가 스크롤되는 거리
+    const travel = () => innerHeight - inset * 2 - height;
+    const range = () => root.scrollHeight - innerHeight;
+
+    function update() {
+      bar.toggleAttribute('data-overflow', range() > 0);
+      height = Math.max(16, ((innerHeight - inset * 2) * innerHeight) / root.scrollHeight);
+      thumb.style.height = `${height}px`;
+      const ratio = range() > 0 ? Math.min(1, Math.max(0, scrollY / range())) : 0;
+      thumb.style.transform = `translateY(${inset - 1 + ratio * travel()}px)`;
+    }
+    addEventListener(
+      'scroll',
+      () => {
+        update();
+        bar.dataset.scrolling = '';
+        clearTimeout(timer);
+        timer = window.setTimeout(() => delete bar.dataset.scrolling, 500);
+      },
+      { passive: true },
+    );
+    addEventListener('resize', update);
+    new ResizeObserver(update).observe(document.body);
+
+    // 막대를 잡으면 그 지점부터, 빈 곳을 누르면 막대 가운데가 포인터에 오도록 옮긴 뒤 끈다.
+    let grip = 0;
+    const move = (e: PointerEvent) =>
+      scrollTo({ top: ((e.clientY - grip - inset) / travel()) * range(), behavior: 'instant' });
+    bar.onpointerdown = (e) => {
+      if (e.button) return;
+      e.preventDefault();
+      grip = e.target === thumb ? e.clientY - thumb.getBoundingClientRect().top : height / 2;
+      bar.setPointerCapture(e.pointerId);
+      bar.dataset.dragging = '';
+      move(e);
+    };
+    bar.onpointermove = (e) => {
+      if (bar.hasPointerCapture(e.pointerId)) move(e);
+    };
+    bar.onlostpointercapture = () => delete bar.dataset.dragging;
+  }
+</script>

@@ -1,0 +1,51 @@
+---
+import type { Post } from '../posts';
+interface Props {
+  post: Post;
+  eager?: boolean;
+}
+const {
+  post: { data, id },
+  eager = false,
+} = Astro.props;
+const number = Number(id.match(/^pasat-q(\d+)$/)?.[1] ?? 0);
+const palette = [
+  '#d4c3ff',
+  '#ffd69e',
+  '#b7edf1',
+  '#ffb8d8',
+  '#b2d2ff',
+  '#f8ed9e',
+  '#c5ecca',
+  '#e4c5ff',
+];
+const variant = number || id.length;
+---
+
+{data.cover ? (
+  <img alt="" width="600" height="390" src={data.cover} loading={eager ? 'eager' : 'lazy'} />
+) : (
+  <svg viewBox="0 0 600 390" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+    <rect width="600" height="390" fill={palette[variant % palette.length]} />
+    <g transform="translate(300 195)" stroke="#252032" stroke-width="2.4">
+      {Array.from({ length: 25 }, (_, i) => (
+        <ellipse
+          rx={105 + (variant % 8) * 7}
+          ry={205 - (variant % 8) * 6}
+          transform={`rotate(${i * 7.2}) translate(${(variant % 8) * 6} 0)`}
+        />
+      ))}
+    </g>
+    <text
+      x="300"
+      y="215"
+      text-anchor="middle"
+      font-family="serif"
+      font-style="italic"
+      font-size="76"
+      fill="#252032"
+    >
+      {number || data.emoji}
+    </text>
+  </svg>
+)}

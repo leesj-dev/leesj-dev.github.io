@@ -1,82 +1,48 @@
 {
   "name": "leesj.me",
-  "private": false,
-  "description": "이승준의 블로그",
-  "version": "3.0.0",
-  "author": "leesj-dev",
-  "dependencies": {
-    "@gatsbyjs/reach-router": "^2.0.1",
-    "@mui/icons-material": "^5.14.19",
-    "@mui/material": "^5.14.19",
-    "gatsby": "^5.12.11",
-    "gatsby-link": "^5.12.1",
-    "gatsby-plugin-advanced-sitemap": "^2.1.0",
-    "gatsby-plugin-feed": "^5.12.3",
-    "gatsby-plugin-google-adsense": "^1.1.3",
-    "gatsby-plugin-google-analytics": "^5.12.0",
-    "gatsby-plugin-gtag": "^1.0.13",
-    "gatsby-plugin-image": "^3.12.3",
-    "gatsby-plugin-manifest": "^5.12.3",
-    "gatsby-plugin-material-ui": "^4.1.0",
-    "gatsby-plugin-offline": "^6.12.3",
-    "gatsby-plugin-react-helmet": "^6.12.0",
-    "gatsby-plugin-robots-txt": "^1.8.0",
-    "gatsby-plugin-sass": "^6.12.3",
-    "gatsby-plugin-sharp": "^5.12.3",
-    "gatsby-plugin-sitemap": "^6.12.3",
-    "gatsby-react-router-scroll": "^6.12.0",
-    "gatsby-remark-autolink-headers": "^6.12.3",
-    "gatsby-remark-copy-linked-files": "^6.12.0",
-    "gatsby-remark-images": "^7.12.3",
-    "gatsby-remark-katex": "^7.12.0",
-    "gatsby-remark-prismjs": "^7.12.0",
-    "gatsby-remark-responsive-iframe": "^6.12.0",
-    "gatsby-remark-smartypants": "^6.12.0",
-    "gatsby-remark-table-of-contents": "^2.0.0",
-    "gatsby-script": "^2.12.0",
-    "gatsby-source-filesystem": "^5.12.1",
-    "gatsby-theme-material-ui": "^5.3.0",
-    "gatsby-theme-material-ui-top-layout": "^5.2.0",
-    "gatsby-transformer-remark": "^6.12.3",
-    "gatsby-transformer-sharp": "^5.12.3",
-    "katex": "^0.16.9",
-    "npm-check": "^6.0.1",
-    "prismjs": "^1.29.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-rotating-text": "^1.4.1",
-    "sass": "^1.69.5",
-    "typeface-montserrat": "^1.1.13"
-  },
-  "devDependencies": {
-    "gh-pages": "^6.1.0",
-    "prettier": "3.1.0"
-  },
-  "keywords": [
-    "gatsby",
-    "gatsby-plugin",
-    "gatsby-theme"
-  ],
-  "license": "0BSD",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "check-node": "node -e \"const major = Number(process.versions.node.split('.')[0]); if (major >= 24) { console.error('Node 24+ is currently unstable for this Gatsby stack. Please use Node 20 LTS.'); process.exit(1); }\"",
-    "build": "npm run check-node && gatsby clean && gatsby build",
-    "develop": "gatsby develop",
-    "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md}\"",
-    "deploy": "npm run check-node && gatsby build && cp CNAME public && gh-pages -d public",
-    "start": "npm run develop",
-    "serve": "gatsby serve",
-    "clean": "gatsby clean",
-    "test": "echo \"Write tests! -> https://gatsby.dev/unit-testing\" && exit 1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/leesj-dev/leesj-dev.github.io"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "npm run check && npm run build && node --test tests/*.test.mjs",
+    "format": "prettier --write src astro.config.mjs tests"
   },
   "engines": {
-    "node": ">=18 <24"
+    "node": ">=24"
   },
-  "bugs": {
-    "url": "https://github.com/leesj-dev/leesj-dev.github.io/issues"
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/funnel-display": "^5.3.1",
+    "@fontsource/gloock": "^5.3.1",
+    "@fontsource/song-myung": "^5.3.2",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "@lucide/astro": "^1.94.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "class-variance-authority": "^0.7.1",
+    "katex": "^0.19.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.5",
+    "cheerio": "^1.2.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "remark-parse": "^11.0.0",
+    "typescript": "^5.9.3",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0"
+  },
+  "overrides": {
+    "katex": "$katex",
+    "css-what": "^8.1.0"
   }
 }
