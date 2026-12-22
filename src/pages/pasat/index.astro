@@ -11,7 +11,7 @@ const problems = await getProblems();
     {problems.map(({ number, name, subject, href, written }) => (
       <li class="reveal-rule" data-reveal style={`--i:${number - 1}`}>
         <a
-          class="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] md:grid-cols-[25%_minmax(0,1fr)_6rem_6rem] items-center gap-x-4 py-4 md:py-5 transition-colors hover:bg-accent focus-visible:-outline-offset-2"
+          class="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] md:grid-cols-[25%_minmax(0,1fr)_6rem_6rem] items-center gap-x-4 px-3 py-4 md:px-6 md:py-5 transition-colors hover:bg-accent focus-visible:-outline-offset-2"
           href={href}
         >
           <span class="reveal-rise font-title text-4xl md:text-5xl leading-none">

@@ -3,6 +3,8 @@ import '@fontsource-variable/funnel-display';
 import '@fontsource/gloock/latin-400.css';
 import '@fontsource/song-myung/400.css';
 import '../styles/global.css';
+import logoFont from '@fontsource-variable/funnel-display/files/funnel-display-latin-wght-normal.woff2?url';
+import titleFont from '@fontsource/gloock/files/gloock-latin-400-normal.woff2?url';
 import Social from '../components/Social.astro';
 import Scrollbar from '../components/Scrollbar.astro';
 import Header from '../components/Header.astro';
@@ -14,6 +16,14 @@ const { title, description = '이승준의 블로그.' } = Astro.props;
 const label = title ? `${title} · leesj-dev` : 'leesj-dev';
 const { pathname } = Astro.url;
 const intro = Astro.slots.has('intro');
+// 페이지를 옮길 때 다른 글꼴이 잠깐 보이지 않도록, 화면을 그리기 전에 글꼴부터 받는다.
+const fonts = [
+  logoFont,
+  titleFont,
+  ...['Regular', 'Medium', 'SemiBold', 'Bold'].map(
+    (weight) => `/fonts/Pretendard-${weight}.subset.woff2`,
+  ),
+];
 const canonical = new URL(pathname, Astro.site);
 ---
 
@@ -42,6 +52,9 @@ const canonical = new URL(pathname, Astro.site);
     <link rel="icon" href="/favicon.png" sizes="96x96" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {fonts.map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
     <link rel="stylesheet" href="/fonts/fonts.css" />
     <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="leesj-dev" />
     <script is:inline>
