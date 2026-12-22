@@ -1,10 +1,8 @@
 ---
-emoji: 📝
-title: Pyeon–Ahn SAT (3) 3차 반응 적분 속도식
+number: 3
+title: 3차 반응 적분 속도식
 date: '2023-02-06 23:00:00'
-author: 이승준
-tags: 화학
-categories: PASAT
+subject: 화학
 description: 시간에 따른 반응물의 양을 변수로 두고 3차 반응의 속도식을 적분한다.
 ---
 

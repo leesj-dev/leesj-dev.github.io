@@ -1,10 +1,8 @@
 ---
-emoji: 📝
-title: Pyeon–Ahn SAT (6) 등비급수
+number: 6
+title: 등비급수
 date: '2023-04-15 01:00:00'
-author: 이승준
-tags: 수학
-categories: PASAT
+subject: 수학
 description: 등비급수의 합을 구하고, 부분합의 극한을 정적분으로 바꾸어 계산한다.
 ---
 

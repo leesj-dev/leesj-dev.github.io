@@ -1,7 +1,22 @@
 ---
 import { FileMusic, Pause, Play, SkipBack, SkipForward } from '@lucide/astro';
 import Button from './ui/Button.astro';
-import tracks from '../../content/music.json';
+import { z } from 'astro/zod';
+import data from '../../content/music.json';
+import { optional, parse } from '../lib/data';
+const tracks = parse(
+  'content/music.json',
+  z.array(
+    z.object({
+      date: z.string().regex(/^\d{4}\.\d{2}\.\d{2}\.$/),
+      title: z.string().min(1),
+      audio: z.string().min(1),
+      follow: optional(z.string()),
+      note: z.string().nullish(),
+    }),
+  ),
+  data,
+);
 const base = (import.meta.env.PUBLIC_MEDIA_ORIGIN ?? '').replace(/\/$/, '');
 const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
 // 폭이 다른 부채꼴을 겹쳐 경계가 부드러운 빛 반사를 만든다. 라벨(반지름 56)은 비워 둔다.
@@ -143,18 +158,6 @@ const glints = [45, 225].flatMap((axis) =>
                 </span>
                 <span class="title">{track.title}</span>
               </a>
-              {track.follow && (
-                <Button
-                  class="follow"
-                  variant="outline"
-                  size="sm"
-                  aria-label={`${track.title} 악보 보기`}
-                  aria-controls="score"
-                  aria-expanded="false"
-                >
-                  악보
-                </Button>
-              )}
               <span class="note">{track.note}</span>
               <time>{track.date.slice(5).replace(/\.$/, '')}</time>
             </li>
@@ -176,23 +179,30 @@ const glints = [45, 225].flatMap((axis) =>
   const tracks = [...document.querySelectorAll<HTMLAnchorElement>('.track')];
   const pressed = player.querySelector('.pressed')!;
   const panel = document.querySelector<HTMLElement>('#score')!;
+  const list = document.querySelector<HTMLElement>('.list')!;
   const sheet = player.querySelector<HTMLButtonElement>('[data-action=score]')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   // 악보가 목록을 밀어내도 보고 있던 곡은 제자리에 두고, 가려질 때만 옮긴다.
+  // 화면 전체를 찍어 겹치는 View Transition은 재생 중인 LP와 악보를 멈추므로, 움직인 요소만 옮긴다.
   const score = followScore(panel, audio, (apply) => {
-    const change = () => {
-      const row = tracks[current].parentElement!;
-      const before = row.getBoundingClientRect();
-      const visible = before.bottom > 0 && before.top < innerHeight;
-      apply();
-      scrollBy({ top: row.getBoundingClientRect().top - before.top, behavior: 'instant' });
-      if (visible && !panel.hidden) row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    };
-    if (still.matches || !document.startViewTransition) return change();
-    const { ready, finished } = document.startViewTransition(change);
-    for (const promise of [ready, finished]) promise.catch(() => {});
+    const row = tracks[current].parentElement!;
+    const moving = [...list.querySelectorAll<HTMLElement>('h2, ol')];
+    const before = row.getBoundingClientRect();
+    const tops = moving.map((element) => element.getBoundingClientRect().top);
+    const visible = before.bottom > 0 && before.top < innerHeight;
+    apply();
+    scrollBy({ top: row.getBoundingClientRect().top - before.top, behavior: 'instant' });
+    if (visible && !panel.hidden) row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    if (still.matches) return;
+    const offsets = moving.map((element, i) => tops[i] - element.getBoundingClientRect().top);
+    moving.forEach((element, i) => {
+      if (Math.abs(offsets[i]) < 1) return;
+      element.animate(
+        { transform: [`translateY(${offsets[i]}px)`, 'none'] },
+        { duration: 350, easing: 'cubic-bezier(0.3, 0.7, 0.1, 1)' },
+      );
+    });
   });
-  const button = (track: Element) => track.parentElement!.querySelector<HTMLElement>('.follow');
   let current = 0;
 
   // 실제 LP와 같은 분당 33⅓회전. 멈추거나 시작할 때는 모터처럼 서서히 속도를 바꾼다.
@@ -308,25 +318,15 @@ const glints = [45, 225].flatMap((axis) =>
       else play(index);
     };
   });
-  tracks.forEach((track, index) => {
-    const follow = button(track);
-    if (!follow) return;
-    follow.onclick = () => {
-      const started = index === current && player.dataset.state;
-      score.open = !started || panel.hidden;
-      if (index !== current) play(index);
-      else if (!started) start();
-    };
-  });
   // 악보를 펴고 접거나 곡이 바뀔 때마다 버튼 상태를 맞춘다.
   function mark() {
-    tracks.forEach((track, index) =>
-      button(track)?.setAttribute('aria-expanded', String(index === current && !panel.hidden)),
-    );
     sheet.setAttribute('aria-pressed', String(!panel.hidden));
   }
   new MutationObserver(mark).observe(panel, { attributeFilter: ['hidden'] });
-  sheet.onclick = () => button(tracks[current])?.click();
+  sheet.onclick = () => {
+    score.open = !player.dataset.state || panel.hidden;
+    if (!player.dataset.state) start();
+  };
   toggle.onclick = flip;
   player.querySelector<HTMLButtonElement>('[data-action=previous]')!.onclick = () => {
     if (audio.currentTime > 3 || !current) audio.currentTime = 0;
@@ -360,7 +360,7 @@ const glints = [45, 225].flatMap((axis) =>
   }
   li {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto 3.25rem 3rem;
+    grid-template-columns: minmax(0, 1fr) 3.25rem 3rem;
     align-items: center;
     gap: 0.75rem;
     margin-inline: -0.625rem;
@@ -423,17 +423,6 @@ const glints = [45, 225].flatMap((axis) =>
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
-  .note {
-    grid-column: 3;
-  }
-  time {
-    grid-column: 4;
-  }
-
-  :global(.follow[aria-expanded='true']) {
-    background: var(--color-primary) !important;
-    color: var(--color-primary-foreground) !important;
-  }
 
   /* 좁은 화면: 재생을 시작하면 화면 아래에 작은 LP가 있는 막대로 나타난다. 악보는 그 위에 쌓인다. */
   .dock {
@@ -451,8 +440,35 @@ const glints = [45, 225].flatMap((axis) =>
     box-shadow: var(--shadow-lg);
     overflow: hidden;
   }
+  /* 보표가 적은 악보는 작게 그려 여러 마디를 보여 주고, 악기가 많은 합주는 읽을 수 있게 크게 그린다. */
+  .music {
+    --zoom: 0.085px;
+  }
+  .music[data-ensemble] {
+    --zoom: 0.115px;
+  }
+  #score {
+    --height: min(21rem, 44dvh, var(--units, 0) * var(--zoom));
+    height: var(--height);
+    overflow: hidden;
+    transition:
+      height 0.35s cubic-bezier(0.3, 0.7, 0.1, 1),
+      opacity 0.25s,
+      translate 0.35s cubic-bezier(0.3, 0.7, 0.1, 1),
+      display 0.35s allow-discrete;
+  }
+  #score[hidden] {
+    height: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  @starting-style {
+    #score:not([hidden]) {
+      height: 0;
+      opacity: 0;
+    }
+  }
   .sheet {
-    --height: min(21rem, 44dvh, var(--units, 0) * 0.115px);
     display: flex;
     height: var(--height);
     border-bottom: 1px solid var(--color-border);
@@ -633,13 +649,15 @@ const glints = [45, 225].flatMap((axis) =>
   }
   @media (max-width: 639px) {
     li {
-      grid-template-columns: minmax(0, 1fr) auto 3rem;
+      grid-template-columns: minmax(0, 1fr) 3rem;
     }
     .note {
       display: none;
     }
-    time {
-      grid-column: 3;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #score {
+      transition: none;
     }
   }
   @media (max-width: 1023px) {
@@ -663,8 +681,12 @@ const glints = [45, 225].flatMap((axis) =>
     }
     /* 악보는 턴테이블과 나란히 고정되고, 목록은 그 아래로 지나간다. */
     .music {
-      --sheet: min(33rem, 60dvh, var(--units, 0) * 0.165px);
+      --zoom: 0.11px;
+      --sheet: min(33rem, 60dvh, var(--units, 0) * var(--zoom));
       overflow-anchor: none;
+    }
+    .music[data-ensemble] {
+      --zoom: 0.165px;
     }
     #score {
       position: sticky;
@@ -676,9 +698,21 @@ const glints = [45, 225].flatMap((axis) =>
       margin: -2rem -0.625rem 0;
       padding: 2rem 0.625rem 1.25rem;
       background: var(--color-background);
+      --height: var(--sheet);
+      height: auto;
+      overflow: visible;
+    }
+    #score[hidden] {
+      height: auto;
+      translate: 0 -1rem;
+    }
+    @starting-style {
+      #score:not([hidden]) {
+        height: auto;
+        translate: 0 -1rem;
+      }
     }
     .sheet {
-      --height: var(--sheet);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
       background: var(--color-popover);
@@ -701,12 +735,6 @@ const glints = [45, 225].flatMap((axis) =>
       li {
         scroll-margin-block: calc(var(--sheet) + 4.5rem) 1rem;
       }
-    }
-    #player {
-      view-transition-name: player;
-    }
-    #score {
-      view-transition-name: score;
     }
     #player {
       position: sticky;

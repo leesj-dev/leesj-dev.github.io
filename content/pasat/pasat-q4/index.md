@@ -1,10 +1,8 @@
 ---
-emoji: 📝
-title: Pyeon–Ahn SAT (4) 여러 개의 변수가 있는 적분
+number: 4
+title: 여러 개의 변수가 있는 적분
 date: '2023-02-07 14:00:00'
-author: 이승준
-tags: 수학
-categories: PASAT
+subject: 수학
 description: 두 함수의 식을 차례로 구한 뒤 여러 변수가 포함된 정적분의 값을 계산한다.
 ---
 

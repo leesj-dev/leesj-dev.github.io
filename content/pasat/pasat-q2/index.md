@@ -1,10 +1,8 @@
 ---
-emoji: 📝
-title: Pyeon–Ahn SAT (2) 양적 관계
+number: 2
+title: 양적 관계
 date: '2023-02-05 16:00:00'
-author: 이승준
-tags: 화학
-categories: PASAT
+subject: 화학
 description: 기체의 부피와 몰수 사이의 관계를 이용해 반응비를 구하고, 가능한 정수 조건을 따져 본다.
 ---
 

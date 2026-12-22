@@ -7,9 +7,21 @@ Astro와 Tailwind CSS로 빌드하는 정적 블로그. Node 24와 npm을 사용
 - `npm test`로 타입 검사, 정적 빌드, 생성된 페이지 검사를 실행합니다.
 - `npm run preview`로 빌드 결과를 확인합니다.
 
+## 웹에서 편집
+
+[Pages CMS](https://app.pagescms.org)에서 글, Projects, PASAT, Music, About을 편집합니다. 저장하면 `master`에 커밋되고, 검사를 통과하면 배포됩니다. 형식이 맞지 않으면 배포가 멈추고 기존 사이트가 유지됩니다. 편집 화면은 `.pages.yml`에서 정합니다.
+
+| 메뉴     | 파일                                   |
+| -------- | -------------------------------------- |
+| 글       | `content/posts/<주소>/index.md`        |
+| Projects | `content/projects.json`                |
+| PASAT    | `content/pasat/pasat-q<번호>/index.md` |
+| Music    | `content/music.json`                   |
+| About    | `content/about.json`                   |
+
 ## 글 작성
 
-Pages CMS의 글 컬렉션은 `content/<slug>/index.md`를 편집합니다. 폴더 이름은 글 주소와 Utterances 댓글에 사용합니다. 카테고리는 공백으로 구분합니다. 작성 시각은 한국 시간입니다. `draft: true`인 글은 빌드에서 제외되지만 Git에는 남습니다.
+새 글은 `주소`에 적은 이름으로 폴더가 생깁니다. 폴더 이름은 글 주소와 Utterances 댓글, 조회수에 사용합니다. 카테고리는 공백으로 구분합니다. 작성 시각은 한국 시간입니다. `draft: true`인 글은 빌드에서 제외되지만 Git에는 남습니다.
 
 수식이 있는 글은 Source 모드에서 편집합니다. 인라인은 `$x$`, 블록은 별도 줄의 `$$`로 감쌉니다. 통화 기호는 `\$`로 이스케이프합니다. 수식, 상대 경로 이미지, HTML이 포함된 글은 시각 편집기에서 저장하기 전에 별도 브랜치에서 변경 내용을 확인합니다.
 
@@ -31,11 +43,11 @@ uv run --no-project --with pillow --with numpy --with scipy python encode.py ../
 
 ## PASAT
 
-카테고리가 `PASAT`인 글은 글 목록 대신 `/pasat/<번호>/`에 문제 화면으로 실립니다. 제목은 `Pyeon–Ahn SAT (번호) 이름` 형식으로 쓰고, 과목은 `tags`에 적습니다. 본문에는 `문제`, `해설`, `정답`, `History` 제목(`##`)이 있어야 하며, 빠지면 빌드가 실패합니다. `Comment`는 없어도 됩니다.
+`content/pasat`의 글은 `/pasat/<번호>/`에 문제 화면으로 실립니다. 본문에는 `문제`, `해설`, `정답`, `History` 제목(`##`)이 있어야 하며, 빠지면 빌드가 실패합니다. `Comment`는 없어도 됩니다.
 
 ## 프로젝트
 
-`src/projects.ts`에서 순서, 설명, 링크를 관리하고 이미지는 `src/assets/projects`에 둡니다.
+`content/projects.json`에서 순서, 설명, 링크를 관리하고 이미지는 `src/assets/projects`에 둡니다. 비공개 저장소는 `repo`를 비우고 `site`를 적습니다.
 
 ## 음악
 

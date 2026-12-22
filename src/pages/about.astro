@@ -2,10 +2,29 @@
 import { Image } from 'astro:assets';
 import Site from '../layouts/Site.astro';
 import PageHeader from '../components/PageHeader.astro';
-import profile from '../assets/profile.jpg';
+import { z } from 'astro/zod';
+import data from '../../content/about.json';
+import { optional, parse } from '../lib/data';
+import { asset } from '../lib/images';
 import { projects } from '../projects';
 
-// 프로젝트는 src/projects.ts에서 가져오고, 그 밖의 일은 여기에 적는다.
+const about = parse(
+  'content/about.json',
+  z.object({
+    photo: z.string().min(1),
+    photoAlt: z.string(),
+    events: z.array(
+      z.object({
+        year: z.coerce.number().int(),
+        name: z.string().min(1),
+        note: z.string().nullish(),
+        href: optional(z.string()),
+      }),
+    ),
+  }),
+  data,
+);
+// 프로젝트는 content/projects.json에서 가져오고, 그 밖의 일은 content/about.json에 적는다.
 const events = [
   ...projects.map(({ name, year, kind, site, repo }) => ({
     year,
@@ -13,14 +32,7 @@ const events = [
     note: kind,
     href: site ?? repo,
   })),
-  {
-    year: 2022,
-    name: '블로그 시작',
-    note: '7월부터 운영',
-    href: 'https://github.com/leesj-dev/leesj-dev.github.io',
-  },
-  { year: 2020, name: 'Pyeon–Ahn SAT 첫 문제', note: '공 넣기', href: '/pasat/5/' },
-  { year: 2019, name: '첫 곡', note: 'Fade Remake', href: '/music/' },
+  ...about.events,
 ];
 const years = [...Map.groupBy(events, ({ year }) => year)].sort(([a], [b]) => b - a);
 ---
@@ -29,10 +41,10 @@ const years = [...Map.groupBy(events, ({ year }) => year)].sort(([a], [b]) => b 
   <div class="flex items-end justify-between gap-6">
     <PageHeader title="About" />
     <Image
-      src={profile}
+      src={asset(about.photo)}
       width={208}
       densities={[1, 2, 3]}
-      alt="거울 앞에서 카메라를 든 모습"
+      alt={about.photoAlt}
       loading="eager"
       data-reveal
       class="photo mt-6 mb-10 md:mt-12 md:mb-14 size-28 md:size-52"
@@ -113,18 +125,14 @@ const years = [...Map.groupBy(events, ({ year }) => year)].sort(([a], [b]) => b 
     transition:
       transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1),
       background 0.2s;
-    transition-delay:
-      var(--wait, 0ms),
-      0s;
+    transition-delay: var(--wait, 0ms), 0s;
   }
   /* 점, 연도, 항목이 위에서부터 한 줄씩 나타난다. */
   .timeline h2 > span {
     transition-delay: var(--wait, 0ms);
   }
   .timeline ul li {
-    transition-delay:
-      calc(var(--wait, 0ms) + (var(--i) - 1) * 90ms + 60ms),
-      0s;
+    transition-delay: calc(var(--wait, 0ms) + (var(--i) - 1) * 90ms + 60ms), 0s;
   }
   .timeline > li:has(a:hover)::after {
     background: var(--color-foreground);

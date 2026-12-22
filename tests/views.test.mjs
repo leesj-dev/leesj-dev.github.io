@@ -74,8 +74,12 @@ const call = (id, method = 'GET', headers = {}) =>
   });
 const count = async (...args) => (await (await call(...args)).json()).count;
 
-test('공개된 모든 글에 초기 조회수가 있다', async () => {
-  for (const id of published.slice(0, -1)) assert.ok((await count(id)) > 0, id);
+test('기존 글에 초기 조회수가 있다', async () => {
+  // 조회수 기능을 붙인 뒤에 쓴 글은 0부터 센다.
+  const seeded = readFileSync('worker/migrations/0001_views.sql', 'utf8').matchAll(
+    /\('([\w-]+)', \d+\)/g,
+  );
+  for (const [, id] of seeded) assert.ok((await count(id)) > 0, id);
 });
 test('GET은 읽기만 하고 POST는 1을 더한다', async () => {
   const start = await count('essay-1');

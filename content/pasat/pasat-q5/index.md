@@ -1,10 +1,8 @@
 ---
-emoji: 📝
-title: Pyeon–Ahn SAT (5) 공 넣기
+number: 5
+title: 공 넣기
 date: '2023-03-07 14:00:00'
-author: 이승준
-tags: 수학
-categories: PASAT
+subject: 수학
 description: 색과 종류가 다른 공을 상자에 넣는 경우의 수를 구한다. 같은 공을 중복해 세지 않도록 경우를 나눈다.
 ---
 

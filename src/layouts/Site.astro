@@ -27,9 +27,21 @@ const canonical = new URL(pathname, Astro.site);
     <meta property="og:title" content={label} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/og-image.png', Astro.site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="leesj.me" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="밤하늘과 설산 위에 적힌 ‘이승준의 블로그’, 호수 다리를 건너는 열차"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.png" />
+    <link rel="icon" href="/favicon.png" sizes="96x96" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="stylesheet" href="/fonts/fonts.css" />
     <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="leesj-dev" />
     <script is:inline>

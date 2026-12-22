@@ -15,6 +15,15 @@ const links = (path, selector) =>
     .map((a) => a.attribs.href);
 const posts = links('/posts/', '#posts a');
 const problems = links('/pasat/', 'main ol a');
+/** 공개된 원본. Pages CMS로 내용을 바꿔도 통과하도록 기대값은 여기에서 구한다. */
+const sources = (folder) =>
+  readdirSync(`content/${folder}`, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => {
+      const file = `content/${folder}/${name}/index.md`;
+      return { id: name, file, ...parseFrontmatter(readFileSync(file, 'utf8')) };
+    })
+    .filter(({ frontmatter }) => !frontmatter.draft);
 const pages = [
   '/',
   '/posts/',
@@ -27,19 +36,19 @@ const pages = [
 ];
 
 test('모든 페이지와 내부 링크가 존재한다', () => {
-  const published = readdirSync('content', { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('pasat-'))
-    .filter(({ name }) => {
-      const file = `content/${name}/index.md`;
-      return (
-        existsSync(file) && !/^draft: true$/m.test(readFileSync(file, 'utf8').split('\n---')[0])
-      );
-    })
-    .map(({ name }) => `/${name}/`);
-  assert.deepEqual([...posts].sort(), published.sort());
+  const ids = (folder) => sources(folder).map(({ id }) => id);
+  assert.deepEqual(
+    [...posts].sort(),
+    ids('posts')
+      .map((id) => `/${id}/`)
+      .sort(),
+  );
   assert.deepEqual(
     problems,
-    Array.from({ length: 7 }, (_, i) => `/pasat/${i + 1}/`),
+    sources('pasat')
+      .map(({ frontmatter }) => frontmatter.number)
+      .sort((a, b) => a - b)
+      .map((number) => `/pasat/${number}/`),
   );
   for (const path of pages) {
     const $ = page(path);
@@ -59,25 +68,20 @@ test('수식과 코드 블록이 정상 렌더링된다', () => {
     const $ = page(path);
     assert.equal($('.katex-error, .language-toc').length, 0, path);
   }
-  const $ = page('/pasat/1/');
-  assert.ok($('.article').text().includes('Only $'));
-  assert.ok($('.katex-display').length > 0);
-  assert.ok(page('/pasat/6/')('annotation').text().includes('aligned'));
 });
 test('모든 수식의 종류, 원문, 순서를 유지한다', () => {
   const parser = unified().use(remarkParse).use(remarkMath);
-  for (const folder of readdirSync('content', { withFileTypes: true })) {
-    if (!folder.isDirectory()) continue;
-    const file = 'content/' + folder.name + '/index.md';
-    if (!existsSync(file)) continue;
-    const { content, frontmatter } = parseFrontmatter(readFileSync(file, 'utf8'));
-    if (frontmatter.draft) continue;
+  const all = [
+    ...sources('posts').map((post) => ({ ...post, path: `/${post.id}/` })),
+    ...sources('pasat').map((post) => ({ ...post, path: `/pasat/${post.frontmatter.number}/` })),
+  ];
+  for (const { file, content, path } of all) {
     const expected = [];
     visit(parser.parse(content), ['math', 'inlineMath'], (node) => {
       expected.push([node.type, node.value]);
     });
     if (!expected.length) continue;
-    const $ = page(folder.name.replace(/^pasat-q(\d)$/, '/pasat/$1').replace(/^(?!\/)/, '/') + '/');
+    const $ = page(path);
     const actual = $('.article annotation')
       .toArray()
       .map((el) => [$(el).closest('.katex-display').length ? 'math' : 'inlineMath', $(el).text()]);
@@ -86,13 +90,14 @@ test('모든 수식의 종류, 원문, 순서를 유지한다', () => {
 });
 test('음원과 악보가 연결된다', () => {
   const $ = page('/music/');
-  assert.ok($('a.track').length >= 55);
+  const tracks = JSON.parse(readFileSync('content/music.json', 'utf8'));
+  assert.equal($('a.track').length, tracks.length);
   for (const el of $('a.track')) {
     const url = el.attribs.href;
     if (url.startsWith('/')) assert.ok(existsSync('dist' + decodeURI(url)), url);
     else assert.equal(new URL(url).protocol, 'https:');
   }
-  assert.equal($('[data-follow]').length, 13);
+  assert.equal($('[data-follow]').length, tracks.filter(({ follow }) => follow).length);
   assert.equal($('a[href$=".pdf"]').length, 0);
   for (const el of $('[data-follow]')) {
     const svg = load(readFileSync('dist' + el.attribs['data-follow']), { xml: true })('svg');
@@ -109,24 +114,30 @@ test('음원과 악보가 연결된다', () => {
 });
 
 test('오른쪽 목차는 하위 제목과 수식 앵커를 보존한다', () => {
-  const $ = page('/pasat/2/');
-  const links = $('nav[aria-label="목차"] a');
-  assert.equal(links.length, 9);
-  assert.equal(links.eq(4).attr('href'), '#step-4-alycn-찾기');
-  for (const link of links) assert.equal($(link.attribs.href).length, 1);
+  for (const path of problems) {
+    const $ = page(path);
+    const links = $('nav[aria-label="목차"] a').toArray();
+    assert.ok(links.length > 0, path);
+    for (const { attribs } of links)
+      assert.equal(
+        $('[id]').filter((_, el) => el.attribs.id === decodeURI(attribs.href.slice(1))).length,
+        1,
+        path + attribs.href,
+      );
+  }
 });
 
 test('문제 화면은 해설, 정답, 코멘트 순서로 보인다', () => {
-  const answers = ['52', '82', '28', '60', '156', '1', '(미완성)'];
-  problems.forEach((path, i) => {
+  problems.forEach((path) => {
     const $ = page(path);
-    assert.equal($('.question img').length, 1, path);
+    assert.ok($('.question').children().length > 0, path);
     const order = $('.article h2')
       .toArray()
       .map((h2) => $(h2).text())
       .filter((text) => ['해설', '정답', 'Comment'].includes(text));
-    assert.deepEqual(order, ['해설', '정답', 'Comment'], path);
-    assert.equal($('#정답').next().text(), answers[i], path);
+    assert.deepEqual(order.slice(0, 2), ['해설', '정답'], path);
+    assert.ok(order.length === 2 || order[2] === 'Comment', path);
+    assert.ok($('#정답').next().text(), path);
     assert.equal($('#해설').closest('[hidden]').length, 0, path);
   });
 });
@@ -143,7 +154,7 @@ test('첫 화면은 도입 장면 150장과 글 목록을 싣는다', () => {
 test('글 목록의 표지와 본문 링크가 연결된다', () => {
   const $ = page('/posts/');
   assert.equal($('#posts .cover').length, posts.length);
-  assert.equal($('#posts .cover svg.motion').length, posts.length);
+  assert.equal($('#posts .cover').has('svg, img').length, posts.length);
   for (const image of $('#posts .cover img[src^="/"]')) {
     const path = decodeURI(image.attribs.src);
     assert.ok(existsSync('dist' + path), path);

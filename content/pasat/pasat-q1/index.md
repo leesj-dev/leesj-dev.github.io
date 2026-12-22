@@ -1,10 +1,8 @@
 ---
-emoji: 📝
-title: Pyeon–Ahn SAT (1) 가격 계산
+number: 1
+title: 가격 계산
 date: '2023-02-05 14:00:00'
-author: 이승준
-tags: 영어
-categories: PASAT
+subject: 영어
 description: 티셔츠 가격에 쿠폰과 추가 할인을 적용하고, 카드와 현금으로 나누어 지불할 금액을 계산한다.
 ---
 

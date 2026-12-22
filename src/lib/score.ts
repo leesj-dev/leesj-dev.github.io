@@ -160,6 +160,7 @@ export function followScore(
       lit = [];
       positions = events.map(([at, i]) => [at, data.notes.xs[i]]);
       strip.replaceChildren(svg);
+      if (!panel.hidden && !still.matches) strip.animate({ opacity: [0, 1] }, 250);
       labels.replaceChildren(
         ...data.parts.map(([name, y]) => {
           const label = document.createElement('span');
@@ -169,7 +170,9 @@ export function followScore(
         }),
       );
       // 보표가 적은 악보는 지나치게 커지지 않도록 CSS에서 높이를 줄인다.
-      panel.parentElement!.parentElement!.style.setProperty('--units', String(height));
+      const root = panel.parentElement!.parentElement!;
+      root.style.setProperty('--units', String(height));
+      root.toggleAttribute('data-ensemble', data.parts.length >= 4);
       ready = true;
       panel.hidden = !open;
       target = lag = 0;

@@ -71,7 +71,7 @@ import { projects } from '../projects';
                 GitHub
               </Button>
             )}
-            {posts.map(([label, href]) => (
+            {posts.map(({ label, href }) => (
               <Button variant="outline" size="sm" href={href}>
                 {label}
               </Button>
