@@ -21,7 +21,6 @@ node_modules/
 .wrangler/
 
 # Astro
-.cache/
 .astro/
 dist/
 
@@ -33,11 +32,3 @@ __pycache__/
 # Mac files
 .DS_Store
 
-
-# 작업중인 파일
-content/pasat-q7/*.py
-content/biostatistics-1/image-1.png
-content/biostatistics-1/index.md
-content/deep-learning-1/index.md
-content/deep-learning-1/main.py
-content/biostatistics-1/image.png
