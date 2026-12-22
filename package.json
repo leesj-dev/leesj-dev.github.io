@@ -11,7 +11,7 @@
     "format": "prettier --write src astro.config.mjs tests"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@types/node": "^24.19.5",
+    "@types/node": "^26.6.12",
     "cheerio": "^1.2.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",

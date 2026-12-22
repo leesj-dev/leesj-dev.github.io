@@ -1,6 +1,6 @@
 # leesj.me
 
-Astro와 Tailwind CSS로 빌드하는 정적 블로그. Node 24와 npm을 사용합니다.
+Astro와 Tailwind CSS로 빌드하는 정적 블로그. Node 26과 npm을 사용합니다.
 
 - `npm ci`로 의존성을 설치합니다.
 - `npm run dev`로 개발 서버를 엽니다.
