@@ -13,7 +13,8 @@ media:
     label: 음원
     input: static/music
     output: /music
-    categories: [audio]
+    # Pages CMS의 audio 분류에는 m4a가 없어서 확장자를 직접 적는다.
+    extensions: [mp3, wav, m4a, aac, ogg, flac]
     maxsize: 100MB
   - name: scores
     label: 따라가는 악보
