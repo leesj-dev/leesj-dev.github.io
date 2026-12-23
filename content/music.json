@@ -2,23 +2,26 @@
   {
     "title": "Wings for Dream (Remix)",
     "date": "2026.11.29.",
-    "audio": "/music/261129.wav"
+    "audio": "/music/261129.wav",
+    "note": "데모"
   },
   {
     "title": "Piano 10",
     "date": "2026.07.29.",
-    "audio": "/music/260729.wav"
+    "audio": "/music/260729.wav",
+    "note": "데모"
+  },
+  {
+    "title": "Beats 5 (Alt)",
+    "date": "2026.07.29.",
+    "audio": "/music/260723_alt.wav",
+    "note": "데모"
   },
   {
     "title": "Beats 5",
     "date": "2026.07.23.",
     "audio": "/music/260723.wav",
     "note": "데모"
-  },
-  {
-    "title": "Beats 5 (Alt)",
-    "date": "2026.07.29.",
-    "audio": "/music/260723_alt.wav"
   },
   {
     "title": "Beats 4",
