@@ -43,7 +43,6 @@ blender -b --factory-startup -P webgl_export.py -- near 4096 48
 blender -b --factory-startup -P webgl_export.py -- room
 blender -b --factory-startup -P webgl_export.py -- door
 uv run --no-project --with pillow --with numpy --with scipy --with imagecodecs python webgl_encode.py ../../static/intro/gl
-blender -b --factory-startup -P scene.py -- 1920 1200 64 f000
 blender -b --factory-startup -P scene.py -- 2880 1800 128 final
 blender -b --factory-startup -P scene.py -- 2880 1800 24 ridge
 uv run --no-project --with pillow --with numpy --with scipy --with imagecodecs python encode.py ../../static/intro

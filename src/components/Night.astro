@@ -7,7 +7,6 @@ const letters = [...'이승준의 블로그'];
 
 <section id="night" aria-label="첫 화면">
   <div class="stage">
-    <img class="first" src="/intro/first.avif" alt="" fetchpriority="high" />
     <canvas aria-hidden="true"></canvas>
     <picture>
       <source media="(max-aspect-ratio: 4/5)" srcset="/intro/final-m.avif" />
@@ -56,7 +55,6 @@ const letters = [...'이승준의 블로그'];
     overflow: hidden;
   }
   .stage canvas,
-  .first,
   .final {
     position: absolute;
     inset: 0;
@@ -64,8 +62,7 @@ const letters = [...'이승준의 블로그'];
     height: 100%;
     object-fit: cover;
   }
-  .stage canvas,
-  .first {
+  .stage canvas {
     display: none;
   }
   .grain,
@@ -152,7 +149,6 @@ const letters = [...'이승준의 블로그'];
       height: 420svh;
     }
     :global(html[data-motion]) .stage canvas,
-    :global(html[data-motion]) .first,
     :global(html[data-motion]) .cue {
       display: block;
     }
@@ -160,7 +156,7 @@ const letters = [...'이승준의 블로그'];
     :global(html[data-motion]) .grain {
       display: none;
     }
-    /* 준비될 때까지는 첫 장 그림을 보여 준다. */
+    /* 화질이 바뀌는 순간이 보이지 않도록, 준비될 때까지는 어두운 바탕만 두었다가 장면을 띄운다. */
     :global(html[data-motion]) .stage canvas {
       opacity: 0;
       transition: opacity 0.4s;
