@@ -324,7 +324,7 @@ const glints = [45, 225].flatMap((axis) =>
   }
   new MutationObserver(mark).observe(panel, { attributeFilter: ['hidden'] });
   sheet.onclick = () => {
-    score.open = !player.dataset.state || panel.hidden;
+    score.open = !player.dataset.state || !!panel.hidden;
     if (!player.dataset.state) start();
   };
   toggle.onclick = flip;
