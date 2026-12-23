@@ -29,11 +29,21 @@ Astro와 Tailwind CSS로 빌드하는 정적 블로그. Node 26과 npm을 사용
 
 ## 첫 화면
 
-`/`는 스크롤하면 문이 열리는 도입 장면(`src/components/Night.astro`)과 글 목록을, `/posts/`는 글 목록만 보여 줍니다. 장면은 Blender로 미리 그려 `static/intro`에 둔 150장이며, 가로 화면은 `d`, 세로 화면은 `m`을 씁니다. 다시 그리려면 `scripts/intro/scene.py`를 고친 뒤 실행합니다. Apple Silicon Mac에서 2시간 반쯤 걸립니다.
+`/`는 스크롤하면 문이 열리는 도입 장면(`src/components/Night.astro`)과 글 목록을, `/posts/`는 글 목록만 보여 줍니다. 장면은 `src/lib/night.ts`가 `src/lib/night`의 GLSL 셰이더를 엮어 WebGL2로 그립니다. 하늘, 호수, 열차, 풀, 꽃은 그때그때 계산하고, 먼 산과 방의 조명은 Blender로 미리 구해 `static/intro/gl`에 둡니다. 화면 주사율을 따라가지 못하면 해상도를 낮춥니다.
+
+동작 줄이기를 켰거나 WebGL2를 쓸 수 없으면 마지막 장면 그림(`final`, `ridge`)만 보여 줍니다. 세로 화면은 `-m`을 씁니다.
+
+장면의 원본은 `scripts/intro/scene.py`입니다. 배치나 재질을 바꾸면 `night.ts`와 셰이더의 값도 맞추고 아래 명령으로 자산을 다시 만듭니다.
 
 ```bash
 cd scripts/intro
-blender -b --factory-startup -P scene.py -- 1920 1200 64 $(python3 -c "for i in range(150): print(f'f{i:03d}')")
+blender -b --factory-startup -P webgl_export.py -- data
+blender -b --factory-startup -P webgl_export.py -- far 4096 48
+blender -b --factory-startup -P webgl_export.py -- near 4096 48
+blender -b --factory-startup -P webgl_export.py -- room
+blender -b --factory-startup -P webgl_export.py -- door
+uv run --no-project --with pillow --with numpy --with scipy --with imagecodecs python webgl_encode.py ../../static/intro/gl
+blender -b --factory-startup -P scene.py -- 1920 1200 64 f000
 blender -b --factory-startup -P scene.py -- 2880 1800 128 final
 blender -b --factory-startup -P scene.py -- 2880 1800 24 ridge
 uv run --no-project --with pillow --with numpy --with scipy --with imagecodecs python encode.py ../../static/intro

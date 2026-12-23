@@ -142,13 +142,18 @@ test('문제 화면은 해설, 정답, 코멘트 순서로 보인다', () => {
   });
 });
 
-test('첫 화면은 도입 장면 150장과 글 목록을 싣는다', () => {
+test('첫 화면은 도입 장면과 글 목록을 싣는다', () => {
   assert.deepEqual(links('/', '#posts a'), posts);
   assert.equal(page('/')('#night').length, 1);
   assert.equal(page('/posts/')('#night').length, 0);
-  for (const folder of ['d', 'm'])
-    for (let i = 0; i < 150; i++)
-      assert.ok(existsSync(`dist/intro/${folder}/${String(i).padStart(3, '0')}.avif`));
+  for (const { attribs } of page('/')('#night img, #night source')) {
+    const src = attribs.src ?? attribs.srcset;
+    assert.ok(existsSync('dist' + src), src);
+  }
+  const scene = readFileSync('src/lib/night.ts', 'utf8');
+  const files = [...scene.matchAll(/(?:load|picture)\('([^']+)'\)/g)].map(([, name]) => name);
+  assert.equal(files.length, 6);
+  for (const name of files) assert.ok(existsSync(`dist/intro/gl/${name}`), name);
 });
 
 test('글 목록의 표지와 본문 링크가 연결된다', () => {
