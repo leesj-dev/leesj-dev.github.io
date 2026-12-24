@@ -64,6 +64,20 @@ uv run --no-project --with pillow --with numpy --with scipy --with imagecodecs p
 
 `follow`가 있는 곡은 재생 위치를 따라가는 악보를 보여 줍니다. `content/scores.json`에 MuseScore 원본 이름을 적고 `node scripts/score.mjs Band_1`을 실행하면 `static/scores`에 악보가 생깁니다. MuseScore 4가 필요하며, 음원의 템포가 악보와 다른 구간은 `sync`에 `[악보의 초, 음원의 초]`로 적습니다.
 
+## 사진
+
+- `content/photos.json`: 사진마다 설명(`alt`), 지역(`region`), 세부 장소(`spot`), 촬영 정보를 적습니다. 설명이 비어 있으면 빌드가 멈춥니다.
+- `content/regions.json`: 여러 지역을 `"도쿄": "일본"`처럼 한 이름으로 묶습니다. 적지 않은 지역은 지역 이름으로 묶입니다.
+- `static/photos`: 긴 변 640, 1280, 2560px의 AVIF입니다. 위치를 비롯한 메타데이터는 옮기지 않으며, Git에는 넣지 않습니다.
+
+사진 처리에는 exiftool을 씁니다. 추가한 사진은 R2에도 올립니다.
+
+```bash
+node scripts/photos.mjs ~/Pictures/DSC06474.jpg
+node scripts/photos.mjs kyoto=~/Pictures/DSC06474.jpg
+node scripts/photos.mjs --remove dsc06474
+```
+
 ## 조회수
 
 `worker`의 Cloudflare Worker가 `https://leesj.me/api/views/<글 폴더 이름>`에서 조회수를 세고 D1에 저장합니다. 음악 페이지의 이름은 `music`입니다. 새 글은 따로 등록하지 않아도 배포된 `/views.json`에 있으면 처음 읽힐 때부터 셉니다. 글 폴더 이름을 바꾸면 조회수가 이어지지 않습니다.

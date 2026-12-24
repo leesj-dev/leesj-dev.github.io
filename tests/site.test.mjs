@@ -30,6 +30,7 @@ const pages = [
   '/projects/',
   '/pasat/',
   '/music/',
+  '/photos/',
   '/about/',
   ...posts,
   ...problems,
@@ -115,6 +116,27 @@ test('음원과 악보가 연결된다', () => {
   }
 });
 
+test('사진을 빠짐없이 최신순으로 보여 준다', () => {
+  const document = page('/photos/');
+  const photos = JSON.parse(readFileSync('content/photos.json', 'utf8'));
+  const ids = all(document, '.photos a').map((a) => a.getAttribute('data-id'));
+  assert.equal(new Set(ids).size, photos.length);
+  const dates = ids.map((id) => photos.find((photo) => photo.id === id).date);
+  assert.deepEqual(dates, dates.toSorted().reverse());
+  // 목록과 크게 보기의 순서가 같아야 누른 사진이 열린다.
+  const alts = (selector) => all(document, selector).map((img) => img.getAttribute('alt'));
+  assert.deepEqual(alts('#viewer img'), alts('.photos img'));
+  // 지역 선택에는 사진에 적은 모든 지역이 있고, 적힌 수가 사진 수와 같다.
+  const groups = JSON.parse(readFileSync('content/regions.json', 'utf8'));
+  const group = ({ region }) => groups[region] ?? region;
+  for (const link of all(document, '#regions a')) {
+    const name = link.getAttribute('data-name');
+    const kept = photos.filter((photo) => !name || group(photo) === name);
+    assert.equal(Number(link.querySelector('span').textContent), kept.length, name);
+  }
+  const regions = new Set(photos.flatMap((photo) => group(photo) ?? []));
+  assert.equal(all(document, '#regions a').length, regions.size + 1);
+});
 test('오른쪽 목차는 하위 제목과 수식 앵커를 보존한다', () => {
   for (const path of problems) {
     const document = page(path);

@@ -1,0 +1,18 @@
+---
+import Site from '../layouts/Site.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Photos from '../components/Photos.astro';
+import Button from '../components/ui/Button.astro';
+---
+
+<Site title="Photos" description="직접 찍은 사진을 골라 모았습니다.">
+  <div class="relative">
+    <PageHeader title="Photos" />
+    {import.meta.env.DEV && (
+      <Button variant="outline" size="sm" class="absolute right-0 bottom-0" href="/photos/edit/">
+        사진 관리
+      </Button>
+    )}
+  </div>
+  <Photos />
+</Site>

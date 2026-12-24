@@ -32,3 +32,6 @@ __pycache__/
 # Mac files
 .DS_Store
 
+
+# R2에 올릴 사진 (scripts/photos.mjs)
+static/photos/

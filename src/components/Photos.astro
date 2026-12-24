@@ -1,0 +1,477 @@
+---
+import { ChevronLeft, ChevronRight, X } from '@lucide/astro';
+import { z } from 'astro/zod';
+import Button from './ui/Button.astro';
+import data from '../../content/photos.json';
+import groups from '../../content/regions.json';
+import { optional, parse } from '../lib/data';
+import { css, mosaic } from '../lib/mosaic';
+
+const photos = parse(
+  'content/photos.json',
+  z.array(
+    z.object({
+      id: z.string().regex(/^[a-z0-9-]+$/),
+      alt: z.string().min(1),
+      region: optional(z.string().min(1)),
+      // 지역 안의 세부 장소
+      spot: optional(z.string().min(1)),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/),
+      camera: optional(z.string()),
+      lens: optional(z.string()),
+      aperture: optional(z.string()),
+      shutter: optional(z.string()),
+      iso: optional(z.string()),
+      src: z.string().min(1),
+      width: z.number().positive(),
+      height: z.number().positive(),
+      color: z.string().regex(/^#[0-9a-f]{6}$/),
+    }),
+  ),
+  data,
+).sort((a, b) => b.date.localeCompare(a.date));
+type Photo = (typeof photos)[number];
+const base = (import.meta.env.PUBLIC_MEDIA_ORIGIN ?? '').replace(/\/$/, '');
+const file = ({ src }: Photo, size: number) => `${base}${src}-${size}.avif`;
+// 파일은 긴 변이 640, 1280, 2560px이다(scripts/photos.mjs).
+const files = (photo: Photo) =>
+  [640, 1280, 2560]
+    .map((size) => {
+      const width = Math.round(size * Math.min(1, photo.width / photo.height));
+      return `${file(photo, size)} ${width}w`;
+    })
+    .join(', ');
+const ratio = ({ width, height }: Photo) => +(width / height).toFixed(4);
+const { tiles, height } = mosaic(photos.map(ratio));
+// 지역으로 사진을 묶는다. content/regions.json에 적은 지역은 그 이름으로 합친다.
+const names = new Map(Object.entries(groups));
+const group = ({ region }: Photo) => region && (names.get(region) ?? region);
+const counts = new Map<string, number>();
+for (const name of photos.map(group)) if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+// 사진이 많은 지역부터, 수가 같으면 최근에 찍은 지역부터 놓는다.
+const regions = [...counts].sort(([, a], [, b]) => b - a);
+---
+
+<nav
+  aria-label="지역"
+  id="regions"
+  class="flex gap-1 mb-7 md:mb-9 overflow-x-auto whitespace-nowrap"
+>
+  {[['', photos.length] as const, ...regions].map(([name, count]) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      class="aria-[current]:bg-accent focus-visible:-outline-offset-2"
+      href={name ? `/photos/?region=${encodeURIComponent(name)}` : '/photos/'}
+      data-name={name}
+      aria-current={name ? undefined : 'page'}
+    >
+      {name || '전체'}
+      <span class="text-xs font-normal text-muted-foreground tabular-nums">{count}</span>
+    </Button>
+  ))}
+</nav>
+<div class="frame">
+  <div class="photos" style={`--height:${css(height)}`}>
+    {photos.map((photo, i) => {
+      const { x, y, width } = tiles[i];
+      return (
+        <a
+          class="group"
+          href={file(photo, 2560)}
+          data-id={photo.id}
+          data-region={group(photo)}
+          data-ratio={ratio(photo)}
+          style={`--r:${ratio(photo)};--c:${photo.color};--x:${css(x)};--y:${css(y)};--w:${css(width)}`}
+        >
+          <img
+            src={file(photo, 1280)}
+            srcset={files(photo)}
+            sizes={`(min-width: 1264px) ${Math.ceil(width[0] * 1200 + width[1])}px, (min-width: 640px) ${Math.ceil(width[0] * 100)}vw, ${ratio(photo) < 1 ? 50 : 100}vw`}
+            width={photo.width}
+            height={photo.height}
+            alt={photo.alt}
+            loading={i < 3 ? 'eager' : 'lazy'}
+            fetchpriority={i ? undefined : 'high'}
+            decoding="async"
+          />
+          <span class="selection opacity-0 group-hover:opacity-100" />
+        </a>
+      );
+    })}
+  </div>
+</div>
+<dialog id="viewer" aria-label="사진 크게 보기">
+  <ol>
+    {photos.map((photo) => {
+      const { region, spot } = photo;
+      return (
+        <li style={`--r:${ratio(photo)};--c:${photo.color}`}>
+          <figure>
+            <img
+              srcset={files(photo)}
+              sizes={`min(100vw, ${Math.round(ratio(photo) * 100)}vh)`}
+              width={photo.width}
+              height={photo.height}
+              alt={photo.alt}
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>
+              <span>
+                {region && (
+                  <span>
+                    <strong>{region}</strong>
+                    {spot && ` ${spot}`}
+                  </span>
+                )}
+                <time datetime={photo.date.slice(0, 10)}>
+                  {photo.date.slice(0, 10).replaceAll('-', '.')}.
+                </time>
+              </span>
+              <span>
+                {[photo.camera, photo.lens, photo.aperture, photo.shutter, photo.iso].map(
+                  (fact) => fact && <span>{fact}</span>,
+                )}
+              </span>
+            </figcaption>
+          </figure>
+        </li>
+      );
+    })}
+  </ol>
+  <Button variant="ghost" size="icon" class="close" aria-label="닫기">
+    <X class="size-5" />
+  </Button>
+  <Button variant="ghost" size="icon" class="previous" aria-label="이전 사진">
+    <ChevronLeft class="size-5" />
+  </Button>
+  <Button variant="ghost" size="icon" class="next" aria-label="다음 사진">
+    <ChevronRight class="size-5" />
+  </Button>
+</dialog>
+
+<style>
+  #regions {
+    position: relative;
+    scrollbar-width: none;
+  }
+  .frame {
+    container-type: inline-size;
+  }
+  .photos a {
+    position: relative;
+    aspect-ratio: var(--r);
+    background: var(--c);
+  }
+  .photos img {
+    width: 100%;
+    height: 100%;
+  }
+  /*
+   * 좁은 화면에서는 가로 사진은 한 장씩, 이어진 세로 사진은 두 장씩 놓는다.
+   * 너비의 기준과 늘어나는 몫이 모두 가로세로비(--r)에 비례하므로 나란히 놓인 사진은 높이가 같아진다.
+   * 몫의 합이 1보다 작으면 줄을 다 채우지 않아 100을 곱한다.
+   */
+  @media (max-width: 639px) {
+    .photos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .photos a {
+      flex: calc(var(--r) * 100) 1 calc(var(--r) * 50vw);
+    }
+  }
+  /* 넓은 화면에서는 src/lib/mosaic.ts가 정한 자리에 놓는다. */
+  @media (min-width: 640px) {
+    .photos {
+      position: relative;
+      height: var(--height);
+    }
+    .photos a {
+      position: absolute;
+      top: var(--y);
+      left: var(--x);
+      width: var(--w);
+    }
+  }
+
+  dialog {
+    --side: 0px;
+    --above: 3.75rem;
+    --below: 6rem;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    outline: none;
+  }
+  dialog::backdrop {
+    display: none;
+  }
+  ol {
+    display: flex;
+    height: 100%;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  ol::-webkit-scrollbar {
+    display: none;
+  }
+  ol li {
+    flex: 0 0 100%;
+    display: grid;
+    place-items: center;
+    padding: var(--above) 0 var(--below);
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+  figure {
+    position: relative;
+    width: min(100vw - var(--side) * 2, (100dvh - var(--above) - var(--below)) * var(--r));
+  }
+  figure img {
+    width: 100%;
+    aspect-ratio: var(--r);
+    background: var(--c) center / 100% 100%;
+  }
+  /* 사진 아래에 붙인 이름표. 좁은 세로 사진에서는 사진보다 넓어질 수 있다. */
+  figcaption {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    left: 50%;
+    translate: -50%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.125rem 1.5rem;
+    width: min(max(100%, 20rem), 100vw - 2.5rem);
+    color: var(--color-muted-foreground);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  figcaption > span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.625rem;
+  }
+  strong {
+    color: var(--color-foreground);
+    font-weight: 500;
+  }
+  dialog :global(button) {
+    position: absolute;
+  }
+  dialog :global(.close) {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+  dialog :global(.previous),
+  dialog :global(.next) {
+    top: calc(50% - 1.125rem);
+  }
+  dialog :global(.previous) {
+    left: 0.75rem;
+  }
+  dialog :global(.next) {
+    right: 0.75rem;
+  }
+  @media (hover: hover) and (min-width: 768px) {
+    dialog {
+      --side: 4.5rem;
+      --above: 3.5rem;
+      --below: 4.5rem;
+    }
+  }
+  /* 손가락으로 넘기는 화면에서는 사진에 자리를 내준다. */
+  @media (hover: none), (max-width: 767px) {
+    dialog :global(.previous),
+    dialog :global(.next) {
+      display: none;
+    }
+  }
+  /* 사진만 옮긴다. 이름이 남아 있으면 메뉴 밑줄이 사진 위에 그려진다. */
+  :global(html[data-viewing] .tab::after) {
+    view-transition-name: none !important;
+  }
+</style>
+
+<script>
+  import { css, mosaic } from '../lib/mosaic';
+
+  const root = document.documentElement;
+  const dialog = document.querySelector<HTMLDialogElement>('#viewer')!;
+  const track = dialog.querySelector('ol')!;
+  const grid = document.querySelector<HTMLElement>('.photos')!;
+  const all = [...grid.querySelectorAll<HTMLAnchorElement>('a')];
+  const items = [...track.querySelectorAll('li')];
+  // 고른 지역의 사진만 담는다. 셋의 순서는 늘 같다.
+  let links = all;
+  let thumbs = all.map((link) => link.querySelector('img')!);
+  let slides = items.map((item) => item.querySelector('img')!);
+  const [close, previous, next] = dialog.querySelectorAll<HTMLButtonElement>(':scope > button');
+  let index = 0;
+  let timer = 0;
+
+  const wanted = () => links.findIndex(({ dataset }) => `#${dataset.id}` === location.hash);
+
+  function show(i: number) {
+    index = i;
+    previous.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    // 큰 사진을 받는 동안에는 목록에서 이미 받은 사진을 보여 준다.
+    for (const near of [i, i + 1, i - 1]) {
+      const [slide, thumb] = [slides[near], thumbs[near]];
+      if (!slide) continue;
+      slide.loading = 'eager';
+      if (thumb.complete && thumb.currentSrc)
+        slide.style.backgroundImage = `url("${thumb.currentSrc}")`;
+    }
+  }
+  function go(i: number) {
+    if (slides[i]) track.scrollTo({ left: i * track.clientWidth, behavior: 'instant' });
+  }
+
+  /** 목록의 사진과 크게 본 사진을 같은 것으로 이어 움직인다. */
+  function morph(from: HTMLElement, to: () => HTMLElement, update: () => void) {
+    if (!document.startViewTransition || root.dataset.motion === undefined) return update();
+    root.dataset.viewing = '';
+    from.style.viewTransitionName = 'photo';
+    let target: HTMLElement;
+    const { ready, finished } = document.startViewTransition(() => {
+      from.style.viewTransitionName = '';
+      update();
+      target = to();
+      target.style.viewTransitionName = 'photo';
+    });
+    ready.catch(() => {});
+    finished.finally(() => {
+      target.style.viewTransitionName = '';
+      delete root.dataset.viewing;
+    });
+  }
+  function open(i: number, animate = true) {
+    const update = () => {
+      dialog.showModal();
+      go(i);
+      show(i);
+    };
+    if (animate) morph(thumbs[i], () => slides[i], update);
+    else update();
+  }
+  function shut() {
+    clearTimeout(timer);
+    const i = index;
+    morph(
+      slides[i],
+      () => thumbs[i],
+      () => {
+        dialog.close();
+        const { top, bottom } = links[i].getBoundingClientRect();
+        if (top < 0 || bottom > innerHeight) links[i].scrollIntoView({ block: 'center' });
+        links[i].focus({ preventScroll: true });
+      },
+    );
+  }
+  /** 목록에서 열었으면 뒤로 가고, 주소로 바로 들어왔으면 주소만 지운다. */
+  function leave() {
+    if (history.state?.photo) return history.back();
+    history.replaceState(null, '', location.pathname + location.search);
+    shut();
+  }
+
+  for (const link of all)
+    link.onclick = (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      // 뒤로 갈 때 마지막에 본 사진의 자리를 지키도록 브라우저의 스크롤 복원을 끈다.
+      history.scrollRestoration = 'manual';
+      history.pushState({ photo: true }, '', `#${link.dataset.id}`);
+      open(links.indexOf(link));
+    };
+  addEventListener('popstate', () => {
+    const i = wanted();
+    if (i < 0) {
+      if (dialog.open) shut();
+      history.scrollRestoration = 'auto';
+    } else if (dialog.open) go(i);
+    else open(i);
+  });
+  track.onscroll = () => {
+    const i = Math.round(track.scrollLeft / track.clientWidth);
+    if (!dialog.open || i === index || !slides[i]) return;
+    show(i);
+    // 빠르게 넘길 때 Safari의 주소 변경 횟수 제한에 걸리지 않게 멈춘 뒤에 적는다.
+    clearTimeout(timer);
+    timer = window.setTimeout(
+      () => history.replaceState(history.state, '', `#${links[index].dataset.id}`),
+      200,
+    );
+  };
+  close.onclick = leave;
+  previous.onclick = () => go(index - 1);
+  next.onclick = () => go(index + 1);
+  dialog.oncancel = (e) => {
+    e.preventDefault();
+    leave();
+  };
+  dialog.onkeydown = (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    go(index + (e.key === 'ArrowRight' ? 1 : -1));
+  };
+  track.onclick = (e) => {
+    if (!(e.target as Element).closest('figure')) leave();
+  };
+
+  const nav = document.querySelector<HTMLElement>('#regions')!;
+  const tabs = [...nav.querySelectorAll('a')];
+  function reveal() {
+    const selected = nav.querySelector<HTMLAnchorElement>('[aria-current]')!;
+    nav.scrollLeft = selected.offsetLeft - (nav.clientWidth - selected.offsetWidth) / 2;
+  }
+  document.fonts.ready.then(reveal);
+  /** 고른 지역의 사진만 남기고, 빈자리가 없도록 다시 맞춘다. */
+  function filter(tab: HTMLAnchorElement) {
+    nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+    tab.setAttribute('aria-current', 'page');
+    reveal();
+    const { name } = tab.dataset;
+    const kept = all.filter(({ dataset }) => !name || dataset.region === name);
+    all.forEach((link, i) => {
+      link.hidden = items[i].hidden = !kept.includes(link);
+    });
+    links = kept;
+    thumbs = kept.map((link) => link.querySelector('img')!);
+    slides = kept.map((link) => items[all.indexOf(link)].querySelector('img')!);
+    const { tiles, height } = mosaic(kept.map(({ dataset }) => Number(dataset.ratio)));
+    grid.style.setProperty('--height', css(height));
+    // 한두 장만 남으면 화면보다 커지므로 전체 높이가 700px을 넘지 않게 너비를 줄인다.
+    const wide = kept.length < 4 ? Math.round((700 - height[1]) / height[0]) : 1200;
+    grid.parentElement!.style.maxWidth = `${wide}px`;
+    tiles.forEach(({ x, y, width }, i) => {
+      kept[i].style.setProperty('--x', css(x));
+      kept[i].style.setProperty('--y', css(y));
+      kept[i].style.setProperty('--w', css(width));
+      const size = Math.ceil(width[0] * Math.min(1200, wide) + width[1]);
+      thumbs[i].sizes = `(min-width: 640px) ${size}px, 100vw`;
+    });
+  }
+  for (const tab of tabs)
+    tab.onclick = (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      history.replaceState(null, '', tab.href);
+      if (!document.startViewTransition || root.dataset.motion === undefined) return filter(tab);
+      document.startViewTransition(() => filter(tab)).ready.catch(() => {});
+    };
+  const initial = new URLSearchParams(location.search).get('region');
+  const match = initial && tabs.find(({ dataset }) => dataset.name === initial);
+  if (match) filter(match);
+  if (wanted() >= 0) open(wanted(), false);
+</script>

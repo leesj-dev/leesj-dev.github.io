@@ -5,6 +5,7 @@ const links = [
   ['/posts/', 'Posts'],
   ['/projects/', 'Projects'],
   ['/pasat/', 'PASAT'],
+  ['/photos/', 'Photos'],
   ['/music/', 'Music'],
   ['/about/', 'About'],
 ];
@@ -24,13 +25,13 @@ const section =
   </a>
   <nav
     aria-label="메인"
-    class="flex items-center max-md:order-last max-md:w-full max-md:mt-2 max-md:-ml-2 min-[360px]:max-md:gap-0.5 md:gap-1"
+    class="flex items-center max-md:order-last max-md:w-full max-md:mt-2 max-md:-ml-2 min-[25rem]:max-md:gap-0.5 md:gap-1"
   >
     {links.map(([href, name]) => (
       <Button
         variant="ghost"
         size="sm"
-        class="tab relative max-md:px-2! max-[359px]:px-1.5!"
+        class="tab relative max-md:px-2! max-[25rem]:px-1.5! max-[22.5rem]:px-1!"
         href={href}
         aria-current={href === pathname ? 'page' : href === section ? 'true' : undefined}
       >
