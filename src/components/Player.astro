@@ -1,0 +1,293 @@
+---
+// 턴테이블 모양의 플레이어. 동작은 src/lib/player.ts가 맡고, 자리는 쓰는 쪽에서 정한다.
+// 1024px보다 좁으면 작은 LP가 있는 막대가 된다. slot에는 단추를 더 넣는다.
+import { Pause, Play, SkipBack, SkipForward } from '@lucide/astro';
+import Button from './ui/Button.astro';
+interface Props {
+  /** LP 판을 보인다. */
+  deck?: boolean;
+}
+const { deck = true } = Astro.props;
+// 폭이 다른 부채꼴을 겹쳐 경계가 부드러운 빛 반사를 만든다. 라벨(반지름 56)은 비워 둔다.
+const glints = [45, 225].flatMap((axis) =>
+  [30, 26, 22, 18, 14, 10, 6, 3].map((half) => {
+    const at = (radius: number, degree: number) => {
+      const angle = (degree * Math.PI) / 180;
+      return `${(180 + radius * Math.cos(angle)).toFixed(1)} ${(210 + radius * Math.sin(angle)).toFixed(1)}`;
+    };
+    const [from, to] = [axis - half, axis + half];
+    return `M${at(57, from)}L${at(164, from)}A164 164 0 0 1 ${at(164, to)}L${at(57, to)}A57 57 0 0 0 ${at(57, from)}Z`;
+  }),
+);
+---
+
+<div id="player" role="region" aria-label="음악 재생">
+  {deck && (
+    <svg class="deck" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="deck-bg" x2="1" y2="1">
+          <stop class="from"></stop>
+          <stop class="to" offset="1"></stop>
+        </linearGradient>
+        <linearGradient id="deck-arm" x2="1">
+          <stop stop-color="#fff"></stop>
+          <stop class="tint" offset="1"></stop>
+        </linearGradient>
+        <radialGradient id="deck-light">
+          <stop stop-color="#fff" stop-opacity=".35"></stop>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+        </radialGradient>
+      </defs>
+      <g class="base">
+        <rect width="400" height="400" fill="url(#deck-bg)"></rect>
+      </g>
+      <g class="platter">
+        <g class="disc">
+          <circle class="vinyl" cx="180" cy="210" r="165" />
+          <g class="groove" fill="none" stroke-opacity=".16" stroke-width=".8">
+            {Array.from({ length: 16 }, (_, i) => (
+              <circle cx="180" cy="210" r={64 + i * 6} />
+            ))}
+          </g>
+          <circle class="label" cx="180" cy="210" r="56" />
+          <circle cx="180" cy="210" r="56" fill="url(#deck-light)" />
+          <text
+            class="font-logo"
+            x="180"
+            y="190"
+            font-size="15"
+            font-weight="700"
+            text-anchor="middle"
+            fill="#241c2e"
+          >
+            leesj.me
+          </text>
+          <text
+            class="pressed"
+            x="180"
+            y="243"
+            font-size="13"
+            text-anchor="middle"
+            fill="#241c2e"
+          />
+          <circle cx="180" cy="210" r="3.5" fill="#242027" />
+        </g>
+        <g class="sheen" fill="#fff1e4" fill-opacity=".022">
+          {glints.map((d) => (
+            <path d={d} />
+          ))}
+        </g>
+      </g>
+      <g class="arm" fill="url(#deck-arm)">
+        <circle cx="352" cy="60" r="25"></circle>
+        <rect x="347.5" y="60" width="9" height="180" rx="4.5"></rect>
+        <rect x="341" y="222" width="22" height="42" rx="7"></rect>
+        <circle class="pivot" cx="352" cy="60" r="9"></circle>
+      </g>
+    </svg>
+  )}
+  <p class="now" aria-live="polite"></p>
+  <span class="time"></span>
+  <input type="range" min="0" max="1000" step="any" value="0" aria-label="재생 위치" />
+  <div class="controls">
+    <Button variant="ghost" size="icon" data-action="previous" aria-label="이전 곡">
+      <SkipBack fill="currentColor" />
+    </Button>
+    <Button size="icon" data-action="toggle" aria-label="재생">
+      <Play fill="currentColor" />
+      <Pause fill="currentColor" />
+    </Button>
+    <Button variant="ghost" size="icon" data-action="next" aria-label="다음 곡">
+      <SkipForward fill="currentColor" />
+    </Button>
+    <slot />
+  </div>
+  <audio preload="none"></audio>
+</div>
+
+<style>
+  #player :global(.lucide-pause),
+  #player[data-state='playing'] :global(.lucide-play) {
+    display: none;
+  }
+  #player[data-state='playing'] :global(.lucide-pause) {
+    display: block;
+  }
+  .time {
+    font-size: 0.875rem;
+    color: var(--color-muted-foreground);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  #player {
+    display: grid;
+    grid-template: 'deck now controls' 'range range time' / auto 1fr auto;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.625rem 0.75rem;
+  }
+  .deck {
+    grid-area: deck;
+    width: 3.5rem;
+    /* 판만 보이도록 원 모양으로 자르고, 잘린 여백만큼 당긴다. */
+    clip-path: circle(41.25% at 45% 52.5%);
+    margin: -0.4rem -0.55rem -0.3rem -0.2rem;
+  }
+  .from {
+    stop-color: var(--from, #ff8a4f);
+  }
+  .to {
+    stop-color: var(--to, #ee4f35);
+  }
+  .tint {
+    stop-color: color-mix(in srgb, var(--to, #ee4f35) 30%, #fff);
+  }
+  .pivot {
+    fill: var(--to, #ee4f35);
+  }
+  stop,
+  .pivot {
+    transition:
+      stop-color 0.7s,
+      fill 0.7s;
+  }
+  .vinyl {
+    fill: var(--vinyl, #17171c);
+  }
+  .groove {
+    stroke: var(--groove, #fff);
+  }
+  .label {
+    fill: var(--label, #ffb0cf);
+  }
+  .disc {
+    transform-box: view-box;
+    transform-origin: 180px 210px;
+  }
+  .base,
+  .arm {
+    display: none;
+  }
+  .now {
+    grid-area: now;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .time {
+    grid-area: time;
+  }
+  .controls :global([hidden]) {
+    display: none;
+  }
+  .controls {
+    grid-area: controls;
+    display: flex;
+    gap: 0.25rem;
+  }
+  /* shadcn/ui slider: 6px 트랙과 16px 손잡이 */
+  input {
+    --filled: calc(8px + (100% - 16px) * var(--progress, 0));
+    --track: linear-gradient(
+      to right,
+      var(--color-primary) var(--filled),
+      var(--color-border) var(--filled)
+    );
+    grid-area: range;
+    width: 100%;
+    height: 1rem;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+    outline: none;
+  }
+  input::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--track);
+  }
+  input::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--track);
+  }
+  input::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -5px;
+    border: 1px solid var(--color-primary);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+    transition: box-shadow 0.15s;
+  }
+  input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--color-primary);
+    border-radius: 50%;
+    background: #fff;
+    transition: box-shadow 0.15s;
+  }
+  input:is(:hover, :focus-visible)::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-ring) 50%, transparent);
+  }
+  input:is(:hover, :focus-visible)::-moz-range-thumb {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-ring) 50%, transparent);
+  }
+  @media (min-width: 1024px) {
+    #player {
+      grid-template: 'deck deck' 'now time' 'range range' 'controls controls' / minmax(0, 1fr) auto;
+      gap: 0.5rem 1rem;
+      padding: 0;
+    }
+    .deck {
+      width: 100%;
+      margin: 0 0 0.75rem;
+      clip-path: none;
+      border-radius: var(--radius-lg);
+    }
+    .base {
+      display: block;
+    }
+    /* 바늘은 첫 홈(8.8°)에서 안쪽 홈(32.4°)까지 재생 위치를 따라간다. */
+    .arm {
+      display: block;
+      transform-box: view-box;
+      transform-origin: 352px 60px;
+      transform: rotate(-3deg);
+      transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.1, 1);
+    }
+    #player[data-state] .arm {
+      transform: rotate(calc(8.8deg + 23.6deg * var(--progress, 0)));
+    }
+    /* 디스크를 바꾸는 동안에는 바늘을 치워 둔다. */
+    #player[data-changing] .arm {
+      transform: rotate(-3deg);
+    }
+    .controls :global([data-action='score']) {
+      position: absolute;
+      right: 0;
+    }
+    .now {
+      font-size: 1.125rem;
+    }
+    .controls {
+      position: relative;
+      justify-content: center;
+      margin-top: 0.25rem;
+    }
+  }
+  #player:not(:has(.deck)) {
+    grid-template: 'now time' 'range range' 'controls controls' / minmax(0, 1fr) auto;
+    gap: 0.5rem 1rem;
+    padding: 0;
+  }
+  #player:not(:has(.deck)) .controls {
+    justify-content: center;
+  }
+</style>

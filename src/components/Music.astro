@@ -1,5 +1,6 @@
 ---
-import { FileMusic, Pause, Play, SkipBack, SkipForward } from '@lucide/astro';
+import { FileMusic, Pause, Play } from '@lucide/astro';
+import Player from './Player.astro';
 import Button from './ui/Button.astro';
 import { z } from 'astro/zod';
 import data from '../../content/music.json';
@@ -19,112 +20,23 @@ const tracks = parse(
 );
 const base = (import.meta.env.PUBLIC_MEDIA_ORIGIN ?? '').replace(/\/$/, '');
 const years = Map.groupBy(tracks, (track) => track.date.slice(0, 4));
-// 폭이 다른 부채꼴을 겹쳐 경계가 부드러운 빛 반사를 만든다. 라벨(반지름 56)은 비워 둔다.
-const glints = [45, 225].flatMap((axis) =>
-  [30, 26, 22, 18, 14, 10, 6, 3].map((half) => {
-    const at = (radius: number, degree: number) => {
-      const angle = (degree * Math.PI) / 180;
-      return `${(180 + radius * Math.cos(angle)).toFixed(1)} ${(210 + radius * Math.sin(angle)).toFixed(1)}`;
-    };
-    const [from, to] = [axis - half, axis + half];
-    return `M${at(57, from)}L${at(164, from)}A164 164 0 0 1 ${at(164, to)}L${at(57, to)}A57 57 0 0 0 ${at(57, from)}Z`;
-  }),
-);
 ---
 
 <div class="music">
   <div class="dock">
-    <div id="player" role="region" aria-label="음악 재생">
-      <svg class="deck" viewBox="0 0 400 400" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="deck-bg" x2="1" y2="1">
-            <stop class="from"></stop>
-            <stop class="to" offset="1"></stop>
-          </linearGradient>
-          <linearGradient id="deck-arm" x2="1">
-            <stop stop-color="#fff"></stop>
-            <stop class="tint" offset="1"></stop>
-          </linearGradient>
-          <radialGradient id="deck-light">
-            <stop stop-color="#fff" stop-opacity=".35"></stop>
-            <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
-          </radialGradient>
-        </defs>
-        <g class="base">
-          <rect width="400" height="400" fill="url(#deck-bg)"></rect>
-        </g>
-        <g class="platter">
-          <g class="disc">
-            <circle class="vinyl" cx="180" cy="210" r="165" />
-            <g class="groove" fill="none" stroke-opacity=".16" stroke-width=".8">
-              {Array.from({ length: 16 }, (_, i) => (
-                <circle cx="180" cy="210" r={64 + i * 6} />
-              ))}
-            </g>
-            <circle class="label" cx="180" cy="210" r="56" />
-            <circle cx="180" cy="210" r="56" fill="url(#deck-light)" />
-            <text
-              class="font-logo"
-              x="180"
-              y="190"
-              font-size="15"
-              font-weight="700"
-              text-anchor="middle"
-              fill="#241c2e"
-            >
-              leesj.me
-            </text>
-            <text
-              class="pressed"
-              x="180"
-              y="243"
-              font-size="13"
-              text-anchor="middle"
-              fill="#241c2e"
-            />
-            <circle cx="180" cy="210" r="3.5" fill="#242027" />
-          </g>
-          <g class="sheen" fill="#fff1e4" fill-opacity=".022">
-            {glints.map((d) => (
-              <path d={d} />
-            ))}
-          </g>
-        </g>
-        <g class="arm" fill="url(#deck-arm)">
-          <circle cx="352" cy="60" r="25"></circle>
-          <rect x="347.5" y="60" width="9" height="180" rx="4.5"></rect>
-          <rect x="341" y="222" width="22" height="42" rx="7"></rect>
-          <circle class="pivot" cx="352" cy="60" r="9"></circle>
-        </g>
-      </svg>
-      <p class="now" aria-live="polite"></p>
-      <span class="time"></span>
-      <input type="range" min="0" max="1000" step="any" value="0" aria-label="재생 위치" />
-      <div class="controls">
-        <Button variant="ghost" size="icon" data-action="previous" aria-label="이전 곡">
-          <SkipBack fill="currentColor" />
-        </Button>
-        <Button size="icon" data-action="toggle" aria-label="재생">
-          <Play fill="currentColor" />
-          <Pause fill="currentColor" />
-        </Button>
-        <Button variant="ghost" size="icon" data-action="next" aria-label="다음 곡">
-          <SkipForward fill="currentColor" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          data-action="score"
-          aria-label="악보"
-          aria-controls="score"
-          aria-pressed="false"
-          hidden
-        >
-          <FileMusic />
-        </Button>
-      </div>
-      <audio preload="none"></audio>
-    </div>
+    <Player>
+      <Button
+        variant="ghost"
+        size="icon"
+        data-action="score"
+        aria-label="악보"
+        aria-controls="score"
+        aria-pressed="false"
+        hidden
+      >
+        <FileMusic />
+      </Button>
+    </Player>
     <div id="score" role="region" aria-label="악보" hidden>
       <div class="sheet">
         <div class="parts"></div>
@@ -168,23 +80,18 @@ const glints = [45, 225].flatMap((axis) =>
   </div>
 </div>
 <script>
+  import { createPlayer } from '../lib/player';
   import { followScore } from '../lib/score';
   const player = document.querySelector<HTMLElement>('#player')!;
-  const audio = player.querySelector('audio')!;
-  const range = player.querySelector('input')!;
-  const now = player.querySelector('.now')!;
-  const time = player.querySelector('.time')!;
-  const toggle = player.querySelector<HTMLButtonElement>('[data-action=toggle]')!;
-  const next = player.querySelector<HTMLButtonElement>('[data-action=next]')!;
   const tracks = [...document.querySelectorAll<HTMLAnchorElement>('.track')];
-  const pressed = player.querySelector('.pressed')!;
   const panel = document.querySelector<HTMLElement>('#score')!;
   const list = document.querySelector<HTMLElement>('.list')!;
   const sheet = player.querySelector<HTMLButtonElement>('[data-action=score]')!;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
   // 악보가 목록을 밀어내도 보고 있던 곡은 제자리에 두고, 가려질 때만 옮긴다.
   // 화면 전체를 찍어 겹치는 View Transition은 재생 중인 LP와 악보를 멈추므로, 움직인 요소만 옮긴다.
-  const score = followScore(panel, audio, (apply) => {
+  const score = followScore(panel, player.querySelector('audio')!, (apply) => {
     const row = tracks[current].parentElement!;
     const moving = [...list.querySelectorAll<HTMLElement>('h2, ol')];
     const before = row.getBoundingClientRect();
@@ -203,112 +110,30 @@ const glints = [45, 225].flatMap((axis) =>
       );
     });
   });
-  let current = 0;
-
-  // 실제 LP와 같은 분당 33⅓회전. 멈추거나 시작할 때는 모터처럼 서서히 속도를 바꾼다.
-  const spin = player
-    .querySelector('.disc')!
-    .animate(
-      { transform: ['rotate(0deg)', 'rotate(360deg)'] },
-      { duration: 1800, iterations: Infinity },
-    );
-  spin.pause();
-  let speed = 0;
-  let frame = 0;
-  function rotate(target: number) {
-    cancelAnimationFrame(frame);
-    if (still.matches) target = speed = 0;
-    if (target) spin.play();
-    const step = () => {
-      speed = target > speed ? Math.min(target, speed + 0.03) : Math.max(target, speed - 0.03);
-      spin.playbackRate = speed;
-      if (speed !== target) frame = requestAnimationFrame(step);
-      else if (!speed) spin.pause();
-    };
-    step();
-  }
-
-  // 곡마다 [배경 두 색, 판, 홈, 라벨]이 다른 디스크를 올린다.
-  const pressings = [
-    ['#ff8a4f', '#ee4f35', '#17171c', '#fff', '#ffb0cf'],
-    ['#1f38ec', '#6a8cff', '#f4f6ff', '#1f38ec', '#f9d64c'],
-    ['#ffb300', '#ffdf4f', '#2f55f0', '#fff', '#fff3d6'],
-    ['#04874a', '#57d481', '#17171c', '#fff', '#f9d64c'],
-    ['#4a1fd0', '#9a6bff', '#ff9fc6', '#7a1f4f', '#fff'],
-    ['#ffc6ef', '#fe96bc', '#e5304a', '#fff', '#ffe3ea'],
-    ['#00798a', '#35c3b7', '#ff7a45', '#7a2508', '#fff0dc'],
-  ];
-  const deck = player.querySelector<SVGElement>('.deck')!;
-  const platter = player.querySelector<SVGElement>('.platter')!;
-  let change = 0;
-  function press(index: number) {
-    if (index !== current && !still.matches) {
-      // 쓰던 디스크는 밀려 나가고, 다음 디스크가 반대쪽에서 들어온다.
-      const way = index > current ? 1 : -1;
-      const id = ++change;
-      const timing = { duration: 700, easing: 'cubic-bezier(0.6, 0, 0.1, 1)' };
-      for (const old of deck.querySelectorAll('.old')) old.remove();
-      const old = platter.cloneNode(true) as SVGElement;
-      old.classList.add('old');
-      const angle = getComputedStyle(platter.querySelector('.disc')!).transform;
-      old.querySelector<SVGElement>('.disc')!.style.transform = angle;
-      platter.before(old);
-      player.dataset.changing = '';
-      old.animate({ transform: ['none', `translateX(${-400 * way}px)`] }, timing).onfinish = () =>
-        old.remove();
-      platter.animate({ transform: [`translateX(${400 * way}px)`, 'none'] }, timing).onfinish =
-        () => {
-          if (id === change) delete player.dataset.changing;
-        };
-    }
-    const [from, to, vinyl, groove, label] = pressings[index % pressings.length];
-    for (const [name, value] of Object.entries({ from, to }))
-      deck.style.setProperty(`--${name}`, value);
-    for (const [name, value] of Object.entries({ vinyl, groove, label }))
-      platter.style.setProperty(`--${name}`, value);
-  }
-
-  const clock = (s: number) =>
-    Number.isFinite(s)
-      ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
-      : '–:––';
-  function progress() {
-    const ratio = audio.duration ? audio.currentTime / audio.duration : 0;
-    range.value = String(ratio * 1000);
-    player.style.setProperty('--progress', String(ratio));
-    range.setAttribute('aria-valuetext', clock(audio.currentTime));
-    time.textContent = `${clock(audio.currentTime)} / ${clock(audio.duration)}`;
-  }
-  // 불러오기가 끝나기 전에 다른 곡으로 넘어가면 play()가 AbortError를 던진다. 재생 실패는 error 이벤트에서 알린다.
-  const start = () => audio.play().catch(() => {});
-  function load(index: number) {
-    tracks[current].removeAttribute('data-state');
-    press(index);
-    current = index;
-    const track = tracks[index];
-    score.load(player.dataset.state && track.dataset.follow);
-    sheet.hidden = !track.dataset.follow;
-    mark();
-    audio.src = track.href;
-    now.textContent = track.dataset.title!;
-    pressed.textContent = track.dataset.year!;
-    next.disabled = index === tracks.length - 1;
-    progress();
-  }
-  function play(index: number) {
-    if (!tracks[index]) return;
-    load(index);
-    start();
-  }
-  function sync() {
-    const state = audio.paused ? 'paused' : 'playing';
-    tracks[current].setAttribute('data-state', state);
-    player.dataset.state = state;
-    if (!audio.paused) score.load(tracks[current].dataset.follow);
-    rotate(audio.paused ? 0 : 1);
-    toggle.setAttribute('aria-label', audio.paused ? '재생' : '일시정지');
-  }
-  const flip = () => (audio.paused ? start() : audio.pause());
+  const { start, flip, play, load } = createPlayer(player, {
+    count: () => tracks.length,
+    song: (index) => {
+      const { href, dataset } = tracks[index];
+      return { href, title: dataset.title!, year: dataset.year! };
+    },
+    load(index) {
+      tracks[current].removeAttribute('data-state');
+      current = index;
+      const track = tracks[index];
+      score.load(player.dataset.state && track.dataset.follow);
+      sheet.hidden = !track.dataset.follow;
+      mark();
+      // 잠금 화면과 알림에 페이지 제목 대신 곡 제목을 보여 준다.
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.dataset.title!,
+        artist: 'leesj-dev',
+      });
+    },
+    sync(state) {
+      tracks[current].setAttribute('data-state', state);
+      if (state === 'playing') score.load(tracks[current].dataset.follow);
+    },
+  });
 
   tracks.forEach((track, index) => {
     track.onclick = (e) => {
@@ -326,22 +151,6 @@ const glints = [45, 225].flatMap((axis) =>
   sheet.onclick = () => {
     score.open = !player.dataset.state || !!panel.hidden;
     if (!player.dataset.state) start();
-  };
-  toggle.onclick = flip;
-  player.querySelector<HTMLButtonElement>('[data-action=previous]')!.onclick = () => {
-    if (audio.currentTime > 3 || !current) audio.currentTime = 0;
-    else play(current - 1);
-  };
-  next.onclick = () => play(current + 1);
-  range.oninput = () => {
-    if (audio.duration) audio.currentTime = (Number(range.value) / 1000) * audio.duration;
-  };
-  audio.onplay = audio.onpause = sync;
-  audio.ontimeupdate = audio.onloadedmetadata = progress;
-  audio.onended = () => play(current + 1);
-  audio.onerror = () => {
-    now.textContent = `${tracks[current].dataset.title} 파일을 재생할 수 없습니다.`;
-    sync();
   };
   load(0);
 </script>
@@ -403,21 +212,17 @@ const glints = [45, 225].flatMap((axis) =>
     height: 1rem;
   }
   .icon :global(.lucide-pause),
-  #player :global(.lucide-pause),
-  [data-state='playing'] .icon :global(.lucide-play),
-  #player[data-state='playing'] :global(.lucide-play) {
+  [data-state='playing'] .icon :global(.lucide-play) {
     display: none;
   }
-  [data-state='playing'] .icon :global(.lucide-pause),
-  #player[data-state='playing'] :global(.lucide-pause) {
+  [data-state='playing'] .icon :global(.lucide-pause) {
     display: block;
   }
   .title {
     font-weight: 500;
   }
   .note,
-  time,
-  .time {
+  time {
     font-size: 0.875rem;
     color: var(--color-muted-foreground);
     text-align: right;
@@ -527,126 +332,6 @@ const glints = [45, 225].flatMap((axis) =>
     background: #f56941;
     pointer-events: none;
   }
-  #player {
-    display: grid;
-    grid-template: 'deck now controls' 'range range time' / auto 1fr auto;
-    align-items: center;
-    gap: 0.25rem 0.75rem;
-    padding: 0.625rem 0.75rem;
-  }
-  .deck {
-    grid-area: deck;
-    width: 3.5rem;
-    /* 판만 보이도록 원 모양으로 자르고, 잘린 여백만큼 당긴다. */
-    clip-path: circle(41.25% at 45% 52.5%);
-    margin: -0.4rem -0.55rem -0.3rem -0.2rem;
-  }
-  .from {
-    stop-color: var(--from, #ff8a4f);
-  }
-  .to {
-    stop-color: var(--to, #ee4f35);
-  }
-  .tint {
-    stop-color: color-mix(in srgb, var(--to, #ee4f35) 30%, #fff);
-  }
-  .pivot {
-    fill: var(--to, #ee4f35);
-  }
-  stop,
-  .pivot {
-    transition:
-      stop-color 0.7s,
-      fill 0.7s;
-  }
-  .vinyl {
-    fill: var(--vinyl, #17171c);
-  }
-  .groove {
-    stroke: var(--groove, #fff);
-  }
-  .label {
-    fill: var(--label, #ffb0cf);
-  }
-  .disc {
-    transform-box: view-box;
-    transform-origin: 180px 210px;
-  }
-  .base,
-  .arm {
-    display: none;
-  }
-  .now {
-    grid-area: now;
-    font-size: 0.875rem;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .time {
-    grid-area: time;
-  }
-  .controls :global([hidden]) {
-    display: none;
-  }
-  .controls {
-    grid-area: controls;
-    display: flex;
-    gap: 0.25rem;
-  }
-  /* shadcn/ui slider: 6px 트랙과 16px 손잡이 */
-  input {
-    --filled: calc(8px + (100% - 16px) * var(--progress, 0));
-    --track: linear-gradient(
-      to right,
-      var(--color-primary) var(--filled),
-      var(--color-border) var(--filled)
-    );
-    grid-area: range;
-    width: 100%;
-    height: 1rem;
-    appearance: none;
-    background: none;
-    cursor: pointer;
-    outline: none;
-  }
-  input::-webkit-slider-runnable-track {
-    height: 6px;
-    border-radius: 3px;
-    background: var(--track);
-  }
-  input::-moz-range-track {
-    height: 6px;
-    border-radius: 3px;
-    background: var(--track);
-  }
-  input::-webkit-slider-thumb {
-    appearance: none;
-    width: 16px;
-    height: 16px;
-    margin-top: -5px;
-    border: 1px solid var(--color-primary);
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
-    transition: box-shadow 0.15s;
-  }
-  input::-moz-range-thumb {
-    box-sizing: border-box;
-    width: 16px;
-    height: 16px;
-    border: 1px solid var(--color-primary);
-    border-radius: 50%;
-    background: #fff;
-    transition: box-shadow 0.15s;
-  }
-  input:is(:hover, :focus-visible)::-webkit-slider-thumb {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-ring) 50%, transparent);
-  }
-  input:is(:hover, :focus-visible)::-moz-range-thumb {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-ring) 50%, transparent);
-  }
   @media (max-width: 639px) {
     li {
       grid-template-columns: minmax(0, 1fr) 3rem;
@@ -661,7 +346,7 @@ const glints = [45, 225].flatMap((axis) =>
     }
   }
   @media (max-width: 1023px) {
-    .dock:has(#player:not([data-state])) {
+    .dock:has(:global(#player:not([data-state]))) {
       display: none;
     }
   }
@@ -675,7 +360,7 @@ const glints = [45, 225].flatMap((axis) =>
     .dock {
       display: contents;
     }
-    #player,
+    .dock > :global(#player),
     .list {
       grid-row: 1;
     }
@@ -736,52 +421,13 @@ const glints = [45, 225].flatMap((axis) =>
         scroll-margin-block: calc(var(--sheet) + 4.5rem) 1rem;
       }
     }
-    #player {
+    .dock > :global(#player) {
       position: sticky;
       top: 2rem;
       grid-column: 1;
       align-self: start;
       justify-self: center;
-      grid-template: 'deck deck' 'now time' 'range range' 'controls controls' / minmax(0, 1fr) auto;
-      gap: 0.5rem 1rem;
       width: min(100%, 100dvh - 14rem);
-      padding: 0;
-    }
-    .deck {
-      width: 100%;
-      margin: 0 0 0.75rem;
-      clip-path: none;
-      border-radius: var(--radius-lg);
-    }
-    .base {
-      display: block;
-    }
-    /* 바늘은 첫 홈(8.8°)에서 안쪽 홈(32.4°)까지 재생 위치를 따라간다. */
-    .arm {
-      display: block;
-      transform-box: view-box;
-      transform-origin: 352px 60px;
-      transform: rotate(-3deg);
-      transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.1, 1);
-    }
-    #player[data-state] .arm {
-      transform: rotate(calc(8.8deg + 23.6deg * var(--progress, 0)));
-    }
-    /* 디스크를 바꾸는 동안에는 바늘을 치워 둔다. */
-    #player[data-changing] .arm {
-      transform: rotate(-3deg);
-    }
-    .controls :global([data-action='score']) {
-      position: absolute;
-      right: 0;
-    }
-    .now {
-      font-size: 1.125rem;
-    }
-    .controls {
-      position: relative;
-      justify-content: center;
-      margin-top: 0.25rem;
     }
     .list {
       grid-column: 2;
