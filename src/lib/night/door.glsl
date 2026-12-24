@@ -5,13 +5,13 @@ struct Lamp {
   vec3 front, right, left, up, down;
 };
 Lamp lampAt(vec2 p) {
-  vec2 at = vec2(p.x / WIDE, (p.y - .008) / 2.262), size = vec2(16, 24);
+  vec2 at = vec2(p.x / WIDE, (p.y - .008) / 2.262), size = vec2(16., 24.);
   Lamp l;
-  l.front = fine(at * vec2(96, 224), vec2(0), vec2(96, 224));
-  l.right = low(vec2(0, 45) + at * size, vec2(0, 45), vec2(16, 69));
-  l.left = low(vec2(16, 45) + at * size, vec2(16, 45), vec2(32, 69));
-  l.up = low(vec2(0, 69) + at * size, vec2(0, 69), vec2(16, 93));
-  l.down = low(vec2(16, 69) + at * size, vec2(16, 69), vec2(32, 93));
+  l.front = fine(at * vec2(96., 224.), vec2(0.), vec2(96., 224.));
+  l.right = low(vec2(0., 45.) + at * size, vec2(0., 45.), vec2(16., 69.));
+  l.left = low(vec2(16., 45.) + at * size, vec2(16., 45.), vec2(32., 69.));
+  l.up = low(vec2(0., 69.) + at * size, vec2(0., 69.), vec2(16., 93.));
+  l.down = low(vec2(16., 69.) + at * size, vec2(16., 69.), vec2(32., 93.));
   return l;
 }
 // n 쪽에서 오는 빛. 옆으로 기울어진 방향은 60도 기울여 잰 값과 섞는다.
@@ -39,7 +39,7 @@ float inset(vec2 p, out vec2 way) {
   bool up = p.y > 1.05;
   vec2 q = p - vec2(p.x > .483 ? .682 : .284, up ? 1.6 : .6),
        s = vec2(.154, up ? .48 : .38) - abs(q);
-  way = s.x < s.y ? vec2(-sign(q.x), 0) : vec2(0, -sign(q.y));
+  way = s.x < s.y ? vec2(-sign(q.x), 0.) : vec2(0., -sign(q.y));
   return min(s.x, s.y);
 }
 float height(vec2 p) {
@@ -75,11 +75,11 @@ vec3 panel(Lamp l, vec2 p, vec3 v, vec2 foot, float turn, bool plain) {
   }
   vec2 way;
   float s = inset(p, way), e = max(.0004, .6 * (way.x != 0. ? foot.x : foot.y));
-  vec3 n = vec3(0, 0, 1);
+  vec3 n = vec3(0., 0., 1.);
   if (!plain) {
-    n = normalize(vec3(-way * (profile(s + e) - profile(s - e)) / (2. * e), 1));
+    n = normalize(vec3(-way * (profile(s + e) - profile(s - e)) / (2. * e), 1.));
     // 시선 반대쪽을 향한 면은 보이지 않는다.
-    n = mix(vec3(0, 0, 1), n, smoothstep(-.05, .25, dot(n, v)));
+    n = mix(vec3(0., 0., 1.), n, smoothstep(-.05, .25, dot(n, v)));
   }
   // 붓으로 칠한 결
   float fade = 1. - smoothstep(.3, 1.2, foot.x * 320.);

@@ -193,6 +193,22 @@ test('첫 화면은 도입 장면과 글 목록을 싣는다', () => {
   for (const name of files) assert.ok(existsSync(`dist/intro/gl/${name}`), name);
 });
 
+// 맥에서는 통과하지만 Windows의 Direct3D 11에서는 "ambiguous function call"로 실패해 방이 까맣게 나온다.
+test('방 셰이더의 벡터에는 소수만 적는다', () => {
+  for (const name of ['room.frag', 'door.glsl']) {
+    const code = readFileSync(`src/lib/night/${name}`, 'utf8').replace(/\/\/.*/g, '');
+    for (const { index } of code.matchAll(/\b(?:vec|mat)[234]\(/g)) {
+      const [start, parts] = [code.indexOf('(', index) + 1, ['']];
+      for (let i = start, depth = 1; depth; i++) {
+        depth += code[i] === '(' ? 1 : code[i] === ')' ? -1 : 0;
+        if (depth === 1 && code[i] === ',') parts.push('');
+        else if (depth) parts[parts.length - 1] += code[i];
+      }
+      for (const part of parts) assert.doesNotMatch(part.trim(), /^-?\d+$/, `${name}: ${parts}`);
+    }
+  }
+});
+
 test('글 목록의 표지와 본문 링크가 연결된다', () => {
   const document = page('/posts/');
   const covers = all(document, '#posts .cover');

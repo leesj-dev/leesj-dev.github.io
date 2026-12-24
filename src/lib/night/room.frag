@@ -1,5 +1,6 @@
 // 방과 문. 도형을 만들지 않고 시선마다 면과 만나는 곳을 식으로 구해, 바깥 풍경 위에 앞뒤 순서대로 덮는다.
 // 가장자리는 피사계 심도만큼 부드럽게 덮으므로 가까이 다가가도 계단이나 잡티가 생기지 않는다.
+// vec2(0, x)처럼 정수와 소수를 섞으면 Windows(Direct3D 11)에서 컴파일에 실패하므로, 벡터에는 소수만 적는다.
 #include "view.glsl"
 #include "noise.glsl"
 
@@ -40,7 +41,7 @@ float beam(vec3 d, float w, vec2 s) {
         zb = d.z - s.y * d.y, reach = WIDE * uLeaf.y;
   float q0 = HINGE.x + s.x * HINGE.y, k = WIDE * uLeaf.x + s.x * reach, a = (qa - q0) / k,
         b = qb / k, t0 = 2.27 - s.y * HINGE.y, t1 = s.y * reach, sum = 0.;
-  vec2 r = vec2(0, w);
+  vec2 r = vec2(0., w);
   cut(r, .16 - uEye.y, -d.y);
   cut(r, qa + HALF - s.x * .16, qb);
   cut(r, HALF - qa, -qb);
@@ -51,7 +52,7 @@ float beam(vec3 d, float w, vec2 s) {
   cut(r, 1. - a, -b);
   cut(r, t0 - t1 * a - za, -t1 * b - zb);
   sum -= max(0., r.y - r.x);
-  r = vec2(0, w);
+  r = vec2(0., w);
   cut(r, uEye.y - .16, d.y);
   cut(r, 1.06 - uEye.y, -d.y);
   sum += max(0., r.y - r.x);
@@ -124,13 +125,13 @@ float gap(float x, float side) {
 vec3 floorTone(vec2 p, vec2 mirror, vec3 d, float len, float w) {
   vec3 base = wood(p, w / uScale), v = -d / len;
   vec3 c =
-      base * low(vec2((p.x + 3.6) * 5., 17. + (p.y + 2.4) / 2.56 * 16.), vec2(0, 17), vec2(36, 33));
+      base * low(vec2((p.x + 3.6) * 5., 17. + (p.y + 2.4) / 2.56 * 16.), vec2(0., 17.), vec2(36., 33.));
   vec2 q = vec2(p.x + .42 * p.y, -.46 * p.y);
   float r = .010 - .012 * p.y;
   float lit =
       max(0., within(q.x + HALF - .067, r) * within(HALF - q.x, r) * within(TOP - .074 - q.y, r) +
                   clear(q, r) - 1.);
-  c += lit * (base * SUN * .3904 / PI + shine(vec3(0, 0, 1), v, .34, .04));
+  c += lit * (base * SUN * .3904 / PI + shine(vec3(0., 0., 1.), v, .34, .04));
   // 문틈으로 보이는 바깥이 바닥에 번져 비친다.
   float far = max(.05, -p.y), side = .10 + .06 * far, high = .25 + .55 * far;
   float x = mirror.x, z = mirror.y;
@@ -149,8 +150,8 @@ vec3 floorTone(vec2 p, vec2 mirror, vec3 d, float len, float w) {
 #include "door.glsl"
 
 // 가로로도 세로로도 고르게 흩어진 여덟 점
-const vec2 SPOTS[8] = vec2[](vec2(1, -3), vec2(-1, 3), vec2(5, 1), vec2(-3, -5), vec2(-5, 5),
-                             vec2(-7, -1), vec2(3, 7), vec2(7, -7));
+const vec2 SPOTS[8] = vec2[](vec2(1., -3.), vec2(-1., 3.), vec2(5., 1.), vec2(-3., -5.), vec2(-5., 5.),
+                             vec2(-7., -1.), vec2(3., 7.), vec2(7., -7.));
 // 벽과 문틀이 만나는 이음매
 float seam(float gap, float g) {
   float w = .0022 + .5 * g;
@@ -174,7 +175,7 @@ void main() {
   float open = inside ? within((HALF - abs(x0.x)) / g0, r0) * within((TOP - x0.y) / g0, r0) *
                             (1. - within(-x0.y / g0, r0))
                       : 1.;
-  vec3 c = vec3(0);
+  vec3 c = vec3(0.);
   if (open > 0.) {
     vec4 back = texture(tScene, uv);
     // 문 앞에 난 풀은 투명도에 uMark만큼 뺀 값이 들어 있다. front는 그 풀이 픽셀을 덮은 정도다.
@@ -199,7 +200,7 @@ void main() {
       if (back.a > 0.) s *= smoothstep(.965, 1., 1. / (ws * back.a));
       if (s > 0.) {
         Lamp l = lampAt(vec2(a, zs));
-        vec3 leaf = vec3(0);
+        vec3 leaf = vec3(0.);
         // 굴곡을 하나하나 계산하다가, 많이 흐려지거나 문이 거의 옆으로 서면 몰딩 옆면의 어두운 띠만 남긴다.
         float turn = atan(uLeaf.y, uLeaf.x),
               dim = max(smoothstep(6., 10., r), smoothstep(.92, 1.1, turn));
@@ -208,17 +209,17 @@ void main() {
           vec2 p = vec2(a, zs), way,
                reach = (1. + r) * foot + RISE * abs(look.xy) / max(look.z, .05);
           float at = inset(p, way), room = max(reach.x, reach.y);
-          if (at > -room && at < .06 + room) {
-            vec2 u = vec2(dFdx(a), dFdx(zs)), w = vec2(dFdy(a), dFdy(zs));
-            float wide = max(.55, .85 * r);
-            for (int i = 0; i < 8; i++) {
-              vec2 k = SPOTS[i] / 8. * wide;
-              leaf += .125 *
-                      panel(l, p + k.x * u + k.y * w, look, foot * max(.6, .5 * wide), turn, false);
-            }
-          } else
-            leaf = panel(l, p, look, foot * max(1., r), turn, true);
-          leaf *= 1. - dim;
+          // panel을 한 곳에서만 부르고 횟수를 변수로 두어야 Direct3D가 반복을 모두 펼치느라 오래 걸리지 않는다.
+          bool rim = at > -room && at < .06 + room;
+          int count = rim ? 8 : 1;
+          vec2 u = vec2(dFdx(a), dFdx(zs)), w = vec2(dFdy(a), dFdy(zs));
+          float wide = rim ? max(.55, .85 * r) : 0.;
+          vec2 size = foot * (rim ? max(.6, .5 * wide) : max(1., r));
+          for (int i = 0; i < count; i++) {
+            vec2 k = SPOTS[i] / 8. * wide;
+            leaf += panel(l, p + k.x * u + k.y * w, look, size, turn, !rim);
+          }
+          leaf *= (1. - dim) / float(count);
         }
         if (dim > 0.) {
           // 비스듬히 보면 바깥 하늘이 비친다. 반사한 시선이 방 안으로 향하면 비칠 것이 없다.
@@ -234,7 +235,7 @@ void main() {
     // 손잡이
     vec2 mid = HINGE + uLeaf * .846 + n * .055;
     vec3 A = vec3(mid - uLeaf * .0625, 1.04) - uEye, B = vec3(mid + uLeaf * .0625, 1.04) - uEye;
-    mat3 M = mat3(1, 0, 0, 0, uTurn.x, uTurn.y, 0, -uTurn.y, uTurn.x);
+    mat3 M = mat3(1., 0., 0., 0., uTurn.x, uTurn.y, 0., -uTurn.y, uTurn.x);
     vec3 pa = A * M, pb = B * M;
     if (pa.y > .02 && pb.y > .02) {
       Lamp l = lampAt(vec2(.896, 1.04));
@@ -249,7 +250,7 @@ void main() {
               k = within(rose * (1. - far) * far / max(length(vec2(q.x / thin, q.y)), 1e-4), rr) *
                   min(1., rose / rr);
         if (k > 0.) {
-          vec3 rim = i == 0 ? vec3(q, .1) : vec3(q * smoothstep(.84, 1., far) * .8, 1);
+          vec3 rim = i == 0 ? vec3(q, .1) : vec3(q * smoothstep(.84, 1., far) * .8, 1.);
           c = mix(c, veil(brass(l, normalize(rim), look), d, len, pr.y), k);
         }
       }
@@ -265,10 +266,10 @@ void main() {
                                smoothstep(rad + rl, max(rad - rl, 0.), length(q - ab * h) * uScale)
                          : within(rad - abs(across), rl) * within(end, rl);
       if (k > 0.) {
-        vec3 eye = normalize(vec3(0, look.yz)), m = vec3(0, eye.z, -eye.y) * t + eye * arc;
+        vec3 eye = normalize(vec3(0., look.yz)), m = vec3(0., eye.z, -eye.y) * t + eye * arc;
         // 눈 쪽을 향한 끝의 둥근 단면
         if ((u < .5) == (look.x < 0.))
-          m = mix(m, vec3(sign(look.x), 0, .15), within(2. * cap * arc - end, .8));
+          m = mix(m, vec3(sign(look.x), 0., .15), within(2. * cap * arc - end, .8));
         m.x += (u < .5 ? -.7 : .2) * smoothstep(.003, 0., min(u, 1. - u) * .125);
         c = mix(c, veil(brass(l, normalize(m), look) + uLever * vec3(1.6, 1.7, 1.9), d, len, w), k);
       }
@@ -297,7 +298,7 @@ void main() {
         vec2 p = uEye.xy + d.xy * w;
         c = mix(c,
                 veil(TRIM * low(vec2((p.x + HALF) / .976 * 16., 41. + clamp(p.y, 0., .16) * 25.),
-                                vec2(0, 41), vec2(16, 45)) +
+                                vec2(0., 41.), vec2(16., 45.)) +
                          (.04 + .6 * pow(1. - abs(v.z), 5.)) * vec3(.10, .15, .22) *
                              mix(.1, 1., gap(x0.x, .15)),
                      d, len, w1),
@@ -307,8 +308,8 @@ void main() {
         float w = min((-HALF - uEye.x) / d.x, w1);
         vec2 p = uEye.yz + d.yz * w;
         c = mix(c,
-                veil(TRIM * low(vec2(p.y / TOP * 32., 37. + clamp(p.x, 0., .06) * 25.), vec2(0, 37),
-                                vec2(32, 41)),
+                veil(TRIM * low(vec2(p.y / TOP * 32., 37. + clamp(p.x, 0., .06) * 25.), vec2(0., 37.),
+                                vec2(32., 41.)),
                      d, len, w1),
                 kl);
       }
@@ -319,8 +320,8 @@ void main() {
         float lit = clear(vec2(HALF + .42 * p.x, p.y - .46 * p.x), .012 + g * r1) *
                     smoothstep(-.05, .35, p.y);
         c = mix(c,
-                veil(TRIM * low(vec2(p.y / TOP * 32., 33. + p.x * 25.), vec2(0, 33), vec2(32, 37)) +
-                         lit * (TRIM * SUN * .3564 / PI + shine(vec3(-1, 0, 0), v, .42, .04)),
+                veil(TRIM * low(vec2(p.y / TOP * 32., 33. + p.x * 25.), vec2(0., 33.), vec2(32., 37.)) +
+                         lit * (TRIM * SUN * .3564 / PI + shine(vec3(-1., 0., 0.), v, .42, .04)),
                      d, len, w1),
                 kr);
       }
@@ -333,13 +334,13 @@ void main() {
     }
   }
   if (inside && open < 1.) {
-    vec3 wall = vec3(0);
+    vec3 wall = vec3(0.);
     float under = within(-x0.y / g0, r0);
     if (under < 1.) {
       float x = abs(x0.x), trim = max(within((.605 - x) / g0, r0) * within((2.385 - x0.y) / g0, r0),
                                       within((.14 - x0.y) / g0, r0));
-      vec3 wide = low(vec2((x0.x + 3.6) * 5., x0.y * 5.), vec2(0), vec2(36, 17)),
-           tight = fine(vec2(96. + (x0.x + .75) * 64., x0.y * 64.), vec2(96, 0), vec2(192, 160));
+      vec3 wide = low(vec2((x0.x + 3.6) * 5., x0.y * 5.), vec2(0.), vec2(36., 17.)),
+           tight = fine(vec2(96. + (x0.x + .75) * 64., x0.y * 64.), vec2(96., 0.), vec2(192., 160.));
       wall = mix(PLASTER, TRIM, trim) *
              mix(wide, tight, smoothstep(.74, .64, x) * smoothstep(2.48, 2.40, x0.y));
       wall *= mix(1., .55, within((x0.y - 3.4) / g0, r0));
@@ -360,5 +361,5 @@ void main() {
     }
     c = mix(wall, c, open);
   }
-  o = vec4(max(c, 0.), 1);
+  o = vec4(max(c, 0.), 1.);
 }

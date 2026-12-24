@@ -146,7 +146,7 @@ const letters = [...'이승준의 블로그'];
       font-size: 14.6vw;
     }
   }
-  /* 동작 줄이기를 켰거나 스크립트 또는 WebGL을 쓸 수 없으면 마지막 장면만 한 화면으로 보여 준다. */
+  /* 동작 줄이기를 켰거나 스크립트를 쓸 수 없으면 마지막 장면만 한 화면으로 보여 준다. */
   @media screen {
     :global(html[data-motion]) #night {
       height: 420svh;
@@ -155,13 +155,26 @@ const letters = [...'이승준의 블로그'];
     :global(html[data-motion]) .cue {
       display: block;
     }
-    :global(html[data-motion]) .final,
-    :global(html[data-motion]) .grain {
+    :global(html[data-motion]) .ridge,
+    :global(html[data-motion]) #night:not([data-plain]) .final,
+    :global(html[data-motion]) #night:not([data-plain]) .grain {
       display: none;
     }
     /* 장면이 준비될 때까지는 첫 프레임을 그대로 옮긴 그림을 두고, 그 위에 장면을 띄운다. */
     :global(html[data-motion]) #night:not([data-title]) .first {
       display: block;
+    }
+    /* WebGL을 쓸 수 없으면 그림 두 장으로 문밖으로 나가는 장면을 대신한다. --out은 0(문 앞)에서 1(문밖)까지 간다. */
+    #night[data-plain] .first {
+      transform-origin: 50% 56%;
+      scale: calc(1 + 1.6 * var(--out, 0));
+    }
+    :global(html[data-motion]) #night[data-plain] .final {
+      opacity: var(--out, 0);
+      scale: calc(1.12 - 0.12 * var(--out, 0));
+    }
+    :global(html[data-motion]) #night[data-plain] .grain {
+      opacity: var(--out, 0);
     }
     :global(html[data-motion]) .stage canvas {
       opacity: 0;
@@ -234,13 +247,8 @@ const letters = [...'이승준의 블로그'];
   import { createNight } from '../lib/night';
   const night = document.querySelector<HTMLElement>('#night')!;
 
-  // 마지막 장면 그림만 보여 준다. 하늘의 완만한 명암이 띠처럼 끊겨 보이지 않도록, 눈에 띄지 않을 만큼 고운 입자를 얹는다.
-  function still() {
-    const [top, tall] = [scrollY, night.offsetHeight];
-    delete document.documentElement.dataset.motion;
-    night.removeAttribute('data-hold');
-    // 도입 장면이 한 화면으로 줄어든 만큼 올려, 읽던 글이 밀려나지 않게 한다.
-    if (top > 0) scrollTo({ top: top - tall + night.offsetHeight, behavior: 'instant' });
+  // 하늘의 완만한 명암이 띠처럼 끊겨 보이지 않도록, 마지막 장면 그림 위에 눈에 띄지 않을 만큼 고운 입자를 얹는다.
+  function speckle() {
     const tile = document.createElement('canvas');
     tile.width = tile.height = 256;
     const dots = new ImageData(256, 256);
@@ -257,6 +265,8 @@ const letters = [...'이승준의 블로그'];
   if ('motion' in document.documentElement.dataset) {
     const OPEN = 0.74; // 전체 스크롤에서 문이 열리고 밖으로 나가는 구간
     const PATIENCE = 15_000; // 장면이 준비되기를 기다리는 시간(ms)
+    const REST = 30 * 86_400_000; // WebGL이 끊긴 기기에서 다시 시도하기까지 쉬는 시간(ms)
+    const CRASHED = 'night-crashed';
     const LOWEST = 0.625; // 느린 기기에서 낮출 수 있는 해상도의 비율
     const canvas = night.querySelector('canvas')!;
     let scene: Awaited<ReturnType<typeof createNight>> | undefined;
@@ -270,7 +280,7 @@ const letters = [...'이승준의 블로그'];
     let played = false; // 별똥별이 온점에 내려앉는 장면을 끝까지 보여 줬는지
     let landing = 0;
     let failed = false;
-    let lost = false;
+    let ready = Infinity; // 장면을 처음 그린 시각
 
     const progress = () => Math.min(1, Math.max(0, scrollY / (night.offsetHeight - innerHeight)));
     function render(now: number) {
@@ -296,24 +306,30 @@ const letters = [...'이승준의 블로그'];
           painted = now;
         }
       }
-      running = visible || position !== target ? requestAnimationFrame(render) : 0;
+      if (failed) {
+        const out = Math.min(1, Math.max(0, (position / OPEN - 0.15) / 0.8));
+        night.style.setProperty('--out', String(out * out * (3 - 2 * out)));
+      }
+      running = (visible && !failed) || position !== target ? requestAnimationFrame(render) : 0;
     }
     function release() {
       played = true;
       night.removeAttribute('data-hold');
     }
     const wake = () => {
-      if (!failed) running ||= requestAnimationFrame(render);
+      running ||= requestAnimationFrame(render);
     };
+    // 장면 대신 그림으로 이어 간다. 스크롤 길이와 제목은 그대로 두어 어느 경우에나 문 앞에서 시작한다.
     function fail(error: unknown) {
       if (failed) return;
       console.error(error);
       failed = true;
       measuring = false;
       scene = undefined;
-      cancelAnimationFrame(running);
-      clearTimeout(landing);
-      still();
+      night.removeAttribute('data-ready');
+      night.setAttribute('data-plain', '');
+      speckle();
+      wake();
     }
 
     let quality = 1;
@@ -359,44 +375,47 @@ const letters = [...'이승준의 블로그'];
     };
     requestAnimationFrame((now) => measure(now));
 
+    // 그래픽 드라이버에 따라 장면을 준비하다가 브라우저의 GPU 프로세스가 죽어 창 전체가 깜빡인다.
+    // 그런 기기에서는 다시 방문했을 때 되풀이되지 않도록 한동안 WebGL을 쓰지 않는다.
+    function crashed() {
+      try {
+        return Date.now() - Number(localStorage.getItem(CRASHED) ?? 0) < REST;
+      } catch {
+        return false;
+      }
+    }
     async function start() {
-      if (failed) return;
-      lost = false;
+      if (crashed()) return fail('이 기기에서 WebGL이 끊긴 적이 있어 그림으로 보여 줍니다.');
       try {
         // 화면이 작은 휴대전화에서는 풀을 줄인다.
         const detail = matchMedia('(pointer: coarse)').matches ? 0.4 : 1;
-        scene = await createNight(canvas, '/intro/gl', detail, AbortSignal.timeout(PATIENCE));
+        const made = await createNight(canvas, '/intro/gl', detail, AbortSignal.timeout(PATIENCE));
+        if (failed) return;
+        scene = made;
         measuring = false;
         gaps.sort((a, b) => a - b);
         if (gaps.length > 9) refresh = 1000 / gaps[Math.floor(gaps.length / 10)];
         scrolled = performance.now();
         resize();
         scene.draw(0.6, 0); // 모든 셰이더를 미리 한 번씩 써서 처음 스크롤할 때 멈칫하지 않게 한다.
+        scene.verify();
         scene.draw(Math.min(1, position / OPEN), clock);
       } catch (error) {
-        // 불러오는 도중에 WebGL이 끊겼으면 되살아나기를 기다린다.
-        if (!lost) fail(error);
-        return;
+        return fail(error);
       }
+      ready = performance.now();
       night.setAttribute('data-ready', '');
       wake();
     }
-    canvas.addEventListener('webglcontextlost', (event) => {
-      event.preventDefault();
-      scene = undefined;
-      lost = true;
-      night.removeAttribute('data-ready');
-      expect();
+    // 되살아난 WebGL로 다시 그리면 또 끊길 수 있으므로, 한 번 끊기면 이 페이지에서는 그림으로 이어 간다.
+    canvas.addEventListener('webglcontextlost', () => {
+      // 오래 쓰다가 절전이나 그래픽 카드 전환으로 끊긴 것은 기억하지 않는다.
+      if (performance.now() - ready < 10_000)
+        try {
+          localStorage.setItem(CRASHED, String(Date.now()));
+        } catch {} // 저장할 수 없으면 다음에도 시도한다.
+      fail(new Error('WebGL이 끊겼습니다.'));
     });
-    // 끊긴 WebGL이 되살아나지 않으면 그림으로 바꾼다. 가려진 탭은 다시 보일 때부터 기다린다.
-    function expect() {
-      setTimeout(() => {
-        if (!lost) return;
-        if (document.hidden) document.addEventListener('visibilitychange', expect, { once: true });
-        else fail(new Error('WebGL이 되살아나지 않았습니다.'));
-      }, 3000);
-    }
-    canvas.addEventListener('webglcontextrestored', start);
 
     position = progress();
     played = position > OPEN;
@@ -421,5 +440,5 @@ const letters = [...'이승준의 블로그'];
       visible = entry.isIntersecting;
       wake();
     }).observe(night);
-  } else still();
+  } else speckle();
 </script>

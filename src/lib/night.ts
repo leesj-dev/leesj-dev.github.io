@@ -790,5 +790,10 @@ export async function createNight(
     });
     cover();
   }
-  return { draw, resize };
+  /** 셰이더가 그릴 때에야 컴파일에 실패하는 기기에서는 오류 없이 까만 화면만 나오므로 직접 묻는다. */
+  function verify() {
+    const code = gl.getError();
+    if (code !== gl.NO_ERROR) throw new Error(`장면을 그리지 못했습니다(${code}).`);
+  }
+  return { draw, resize, verify };
 }

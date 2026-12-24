@@ -38,7 +38,7 @@ Projects와 About은 `content/projects.json`과 `content/about.json`을 직접 �
 
 `/`는 스크롤하면 문이 열리는 도입 장면(`src/components/Night.astro`)과 글 목록을, `/posts/`는 글 목록만 보여 줍니다. 장면은 `src/lib/night.ts`가 `src/lib/night`의 GLSL 셰이더를 엮어 WebGL2로 그립니다. 하늘, 호수, 열차, 풀, 꽃은 그때그때 계산하고, 먼 산과 방의 조명은 Blender로 미리 구해 `static/intro/gl`에 둡니다. 화면 주사율을 따라가지 못하면 해상도를 낮춥니다.
 
-장면이 준비될 때까지는 첫 프레임을 옮긴 그림(`first`)을 보여 줍니다. 동작 줄이기를 켰거나, WebGL2를 쓸 수 없거나, 15초 안에 준비되지 않으면 마지막 장면 그림(`final`, `ridge`)만 보여 줍니다. 세로 화면은 `-m`을 씁니다.
+장면이 준비될 때까지는 첫 프레임을 옮긴 그림(`first`)을 보여 줍니다. WebGL2를 쓸 수 없거나, 15초 안에 준비되지 않거나, 도중에 WebGL이 끊기면 스크롤 길이는 그대로 두고 `first`에서 마지막 장면 그림(`final`)으로 넘어갑니다. 준비하다가 WebGL이 끊긴 기기는 `localStorage`의 `night-crashed`에 적어 두고 30일 동안 그림만 씁니다. 동작 줄이기를 켰으면 마지막 장면 그림(`final`, `ridge`)만 한 화면으로 보여 줍니다. 세로 화면은 `-m`을 씁니다.
 
 장면의 원본은 `scripts/intro/scene.py`입니다. 배치나 재질을 바꾸면 `night.ts`와 셰이더의 값도 맞추고 아래 명령으로 자산을 다시 만듭니다.
 
