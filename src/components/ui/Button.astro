@@ -27,7 +27,7 @@ const button = cva(
 );
 type Props = VariantProps<typeof button> &
   Omit<HTMLAttributes<'a'>, 'type'> &
-  Pick<HTMLAttributes<'button'>, 'type' | 'disabled'>;
+  Pick<HTMLAttributes<'button'>, 'type' | 'disabled' | 'popovertarget'>;
 const { variant, size, class: className, ...props } = Astro.props;
 const Tag = props.href ? 'a' : 'button';
 if (Tag === 'button') props.type ??= 'button';

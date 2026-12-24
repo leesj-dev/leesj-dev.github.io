@@ -1,0 +1,12 @@
+---
+// 적은 만큼 높이가 늘어난다.
+import type { HTMLAttributes } from 'astro/types';
+import { control } from './control';
+type Props = HTMLAttributes<'textarea'>;
+const { class: className, ...props } = Astro.props;
+---
+
+<textarea
+  class:list={[control, 'field-sizing-content min-h-9 resize-none py-[7px] leading-5', className]}
+  {...props}
+></textarea>

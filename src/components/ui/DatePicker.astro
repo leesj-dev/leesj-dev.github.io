@@ -1,0 +1,25 @@
+---
+// 직접 적거나 달력에서 고르는 날짜 칸. 달력은 화면에 하나만 두는 Calendar를 함께 쓴다.
+import type { HTMLAttributes } from 'astro/types';
+import { Calendar } from '@lucide/astro';
+import Button from './Button.astro';
+import Input from './Input.astro';
+type Props = HTMLAttributes<'input'> & {
+  /** 시각까지 `2026-01-31 09:00:00`처럼 적는다. 없으면 `2026.01.31.`처럼 적는다. */
+  time?: boolean;
+};
+const { time, class: className, ...props } = Astro.props;
+---
+
+<span class:list={['relative block', className]} data-date-picker={time ? 'time' : 'date'}>
+  <Input class="pr-8 tabular-nums" {...props} />
+  <Button
+    variant="ghost"
+    size="icon-sm"
+    class="absolute top-1/2 right-1 size-7! -translate-y-1/2 rounded-sm"
+    popovertarget="calendar"
+    aria-label="달력 열기"
+  >
+    <Calendar />
+  </Button>
+</span>

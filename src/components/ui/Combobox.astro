@@ -1,0 +1,27 @@
+---
+// 직접 적거나 목록에서 고르는 칸. 목록은 options와 id가 같은 datalist에서 읽는다.
+import type { HTMLAttributes } from 'astro/types';
+import Input from './Input.astro';
+type Props = Omit<HTMLAttributes<'input'>, 'list'> & {
+  options: string;
+  /** 띄어쓰기로 나눈 낱말마다 고른다. */
+  words?: boolean;
+};
+const { options, words, ...props } = Astro.props;
+---
+
+<span class="block" data-combobox={options} data-words={words}>
+  <Input role="combobox" aria-autocomplete="list" {...props} />
+</span>
+
+<script>
+  import { combobox } from './listbox';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-combobox]')) {
+    const options = () => {
+      const source = document.getElementById(root.dataset.combobox!) as HTMLDataListElement;
+      return [...source.options].map(({ value }) => value);
+    };
+    combobox(root.querySelector('input')!, options, root.dataset.words !== undefined);
+  }
+</script>

@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+type Props = HTMLAttributes<'label'> & { label: string };
+const { label, class: className, ...props } = Astro.props;
+---
+
+<label class:list={['grid content-start gap-2 text-sm font-medium', className]} {...props}>
+  <span class="leading-none">{label}</span>
+  <slot />
+</label>

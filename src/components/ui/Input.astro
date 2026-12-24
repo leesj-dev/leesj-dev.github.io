@@ -1,0 +1,8 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { control } from './control';
+type Props = HTMLAttributes<'input'>;
+const { class: className, ...props } = Astro.props;
+---
+
+<input class:list={[control, 'h-9', className]} autocomplete="off" {...props} />

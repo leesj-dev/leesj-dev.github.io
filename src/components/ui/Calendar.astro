@@ -1,0 +1,215 @@
+---
+// shadcn/ui calendar의 모양을 따른 달력. 화면의 모든 DatePicker가 이것 하나를 함께 쓴다.
+import { ChevronLeft, ChevronRight } from '@lucide/astro';
+import Button from './Button.astro';
+import Input from './Input.astro';
+const select =
+  'h-7 field-sizing-content cursor-pointer appearance-none rounded-sm bg-transparent px-1 text-center text-sm font-medium transition-colors hover:bg-accent';
+---
+
+<div
+  id="calendar"
+  popover
+  role="dialog"
+  aria-label="날짜 선택"
+  class="fixed inset-auto m-0 w-max rounded-md border bg-popover p-3 text-sm text-popover-foreground shadow-md"
+>
+  <div class="mb-2 flex items-center justify-between">
+    <Button variant="ghost" size="icon-sm" data-step="-1" aria-label="이전 달">
+      <ChevronLeft />
+    </Button>
+    <div class="flex items-center">
+      <select name="year" aria-label="연도" class={select}></select>
+      <select name="month" aria-label="월" class={select}>
+        {Array.from({ length: 12 }, (_, i) => (
+          <option value={i + 1}>{i + 1}월</option>
+        ))}
+      </select>
+    </div>
+    <Button variant="ghost" size="icon-sm" data-step="1" aria-label="다음 달">
+      <ChevronRight />
+    </Button>
+  </div>
+  <table role="grid" class="border-separate border-spacing-x-0 border-spacing-y-1">
+    <thead>
+      <tr>
+        {[...'일월화수목금토'].map((name) => (
+          <th scope="col" class="h-6 w-8 text-xs font-normal text-muted-foreground">
+            {name}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <label class="mt-2 flex items-center justify-between gap-3 border-t pt-3 font-medium">
+    시각
+    <Input name="time" inputmode="numeric" maxlength="8" class="w-24! text-center tabular-nums" />
+  </label>
+</div>
+
+<script>
+  import { addDays, addMonths, clock, format, parse, today, weekday, weeks } from './date';
+  import { dropdown } from './listbox';
+
+  const calendar = document.querySelector<HTMLElement>('#calendar')!;
+  const [year, month] = calendar.querySelectorAll('select');
+  const time = calendar.querySelector<HTMLInputElement>('[name=time]')!;
+  const body = calendar.querySelector('tbody')!;
+
+  let root: HTMLElement | undefined;
+  let selected = '';
+  let lastTime = '';
+  /** 방향키로 옮겨 다니는 날. 이 날이 있는 달을 보여 준다. */
+  let cursor = today();
+
+  const isOpen = () => calendar.matches(':popover-open');
+
+  function draw() {
+    const now = today();
+    const shown = Number(cursor.slice(0, 4));
+    const [from, to] = [Math.min(2000, shown), Math.max(Number(now.slice(0, 4)) + 1, shown)];
+    year.replaceChildren(
+      ...Array.from({ length: to - from + 1 }, (_, i) => new Option(`${to - i}년`, `${to - i}`)),
+    );
+    year.value = String(shown);
+    month.value = String(Number(cursor.slice(5, 7)));
+    body.replaceChildren(
+      ...weeks(cursor).map((week) => {
+        const row = document.createElement('tr');
+        row.append(
+          ...week.map((day) => {
+            const cell = document.createElement('td');
+            const button = Object.assign(document.createElement('button'), {
+              type: 'button',
+              textContent: String(Number(day.slice(8))),
+              tabIndex: day === cursor ? 0 : -1,
+              ariaLabel: `${Number(day.slice(5, 7))}월 ${Number(day.slice(8))}일`,
+              className:
+                'grid size-8 place-items-center rounded-md tabular-nums transition-colors hover:bg-accent aria-[current]:bg-accent data-outside:text-muted-foreground data-selected:bg-primary data-selected:text-primary-foreground data-selected:hover:bg-primary',
+            });
+            button.dataset.day = day;
+            button.toggleAttribute('data-outside', day.slice(0, 7) !== cursor.slice(0, 7));
+            button.toggleAttribute('data-selected', day === selected);
+            if (day === now) button.setAttribute('aria-current', 'date');
+            cell.ariaSelected = String(day === selected);
+            cell.append(button);
+            return cell;
+          }),
+        );
+        return row;
+      }),
+    );
+  }
+  function go(day: string, focus = false) {
+    // 연도는 네 자리로만 적는다.
+    if (!/^\d{4}-/.test(day)) return;
+    cursor = day;
+    draw();
+    if (focus) body.querySelector<HTMLElement>('[tabindex="0"]')!.focus();
+  }
+
+  /** 자리가 모자라면 위에 놓는다. */
+  function place() {
+    const { left, top, bottom } = root!.getBoundingClientRect();
+    const { offsetWidth: width, offsetHeight: height } = calendar;
+    const above = innerHeight - bottom < height + 8 && top > innerHeight - bottom;
+    calendar.style.left = `${Math.max(8, Math.min(left, innerWidth - width - 8))}px`;
+    calendar.style.top = `${Math.max(8, above ? top - height - 4 : Math.min(bottom + 4, innerHeight - height - 8))}px`;
+  }
+  function open(next: HTMLElement) {
+    root = next;
+    const value = parse(root.querySelector('input')!.value);
+    selected = value?.day ?? '';
+    time.value = lastTime = value?.time ?? '00:00:00';
+    time.closest('label')!.hidden = root.dataset.datePicker !== 'time';
+    draw();
+    calendar.showPopover({ source: root.querySelector('button')! });
+    place();
+    go(selected || today(), true);
+  }
+  /** 고른 날짜와 시각을 칸에 적고, 직접 적었을 때처럼 알린다. */
+  function commit() {
+    const input = root?.querySelector('input');
+    if (!input || !selected) return;
+    // 읽을 수 없는 시각을 적었으면 앞의 시각으로 되돌린다.
+    time.value = lastTime = clock(time.value) ?? lastTime;
+    const value = format(selected, root!.dataset.datePicker === 'time' ? lastTime : undefined);
+    if (value === input.value) return;
+    input.value = value;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  // 나중에 더한 칸에서도 열리도록 문서에서 받는다.
+  document.addEventListener('click', (e) => {
+    const button = (e.target as Element).closest('[popovertarget=calendar]');
+    if (!button) return;
+    e.preventDefault();
+    if (isOpen()) calendar.hidePopover();
+    else open(button.closest<HTMLElement>('[data-date-picker]')!);
+  });
+  document.addEventListener('keydown', (e) => {
+    const picker = (e.target as Element).closest<HTMLElement>('[data-date-picker]');
+    if (e.key !== 'ArrowDown' || !picker || !(e.target as Element).matches('input')) return;
+    e.preventDefault();
+    if (!isOpen()) open(picker);
+  });
+
+  body.onclick = (e) => {
+    const button = (e.target as Element).closest('button');
+    if (!button) return;
+    selected = button.dataset.day!;
+    go(selected, true);
+    commit();
+    if (root!.dataset.datePicker !== 'time') calendar.hidePopover();
+  };
+  body.onkeydown = (e) => {
+    const next = {
+      ArrowLeft: () => addDays(cursor, -1),
+      ArrowRight: () => addDays(cursor, 1),
+      ArrowUp: () => addDays(cursor, -7),
+      ArrowDown: () => addDays(cursor, 7),
+      Home: () => addDays(cursor, -weekday(cursor)),
+      End: () => addDays(cursor, 6 - weekday(cursor)),
+      PageUp: () => addMonths(cursor, e.shiftKey ? -12 : -1),
+      PageDown: () => addMonths(cursor, e.shiftKey ? 12 : 1),
+    }[e.key];
+    if (!next) return;
+    e.preventDefault();
+    go(next(), true);
+  };
+  for (const button of calendar.querySelectorAll<HTMLElement>('[data-step]'))
+    button.onclick = () => go(addMonths(cursor, Number(button.dataset.step)));
+  for (const select of [year, month]) {
+    select.onchange = () => {
+      const months = (Number(year.value) - Number(cursor.slice(0, 4))) * 12;
+      go(addMonths(cursor, months + Number(month.value) - Number(cursor.slice(5, 7))));
+    };
+    dropdown(
+      select,
+      () => [...select.options].map(({ text, selected }) => ({ text, selected })),
+      (index) => {
+        select.selectedIndex = index;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      },
+    );
+  }
+
+  // 시각은 다 적은 뒤에 옮긴다.
+  time.onfocus = () => time.select();
+  time.onblur = commit;
+  time.onkeydown = (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    calendar.hidePopover();
+  };
+  calendar.addEventListener('beforetoggle', (e) => {
+    if (e.target === calendar && e.newState === 'closed') commit();
+  });
+  addEventListener('resize', () => isOpen() && place());
+  addEventListener(
+    'scroll',
+    (e) => isOpen() && !calendar.contains(e.target as Node) && place(),
+    true,
+  );
+</script>
