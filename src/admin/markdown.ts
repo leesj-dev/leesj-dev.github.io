@@ -415,6 +415,8 @@ function reuse(source: string, node: Node, pool: Unit[]): Piece[] {
   return pieces;
 }
 
+/** GFM이 링크로 읽는 주소 */
+const address = /((?:https?:\/\/|www\.)[^\s<]+|[-.\w+]+@[-\w]+(?:\.[-\w]+)+)/i;
 const wrappers = { link: 'link', strike: 'delete', bold: 'strong', italic: 'emphasis' } as const;
 /** 글을 mdast로 바꾼다. 가장 길게 이어지는 서식을 바깥에 둔다. */
 function phrasing(pieces: Piece[], done: string[] = []): unknown[] {
@@ -459,7 +461,13 @@ function phrasing(pieces: Piece[], done: string[] = []): unknown[] {
           break;
         value += next.text;
       }
-      result.push({ type: code ? 'inlineCode' : 'text', value });
+      if (code) result.push({ type: 'inlineCode', value });
+      else if (done.some((key) => key.startsWith('link'))) result.push({ type: 'text', value });
+      // 주소에 백슬래시를 붙여도 링크가 되는 것은 막을 수 없으므로 그대로 적는다.
+      else
+        value.split(address).forEach((part, at) => {
+          if (part) result.push({ type: at % 2 ? 'raw' : 'text', value: part });
+        });
       continue;
     }
     const { attrs } = piece;
@@ -550,6 +558,11 @@ function normalize(node: Node, where = ''): Node {
         );
         units[i] = units[i].mark(rest);
       }
+    // 수식 둘을 붙여 쓰면 `$`가 이어져 경계를 알 수 없으므로 사이를 띄운다.
+    const math = (unit?: Node) => unit?.type.name === 'inlineMath';
+    units = units.flatMap((unit, i) =>
+      math(unit) && math(units[i - 1]) ? [schema.text(' '), unit] : [unit],
+    );
     return node.copy(Fragment.from(units));
   }
   if (node.isLeaf || node.isTextblock) return node;
@@ -782,9 +795,16 @@ function renumber(source: string, list: Origin) {
   return parts.join('') + source.slice(at, list.end);
 }
 const listsTouch = (a: Node, b: Node) => a.type === b.type && /List$/.test(a.type.name);
+/** 글로만 적은 주소도 Markdown에서는 링크가 되므로 비교할 때는 같게 본다. */
+function unlinked(node: Node) {
+  const link = node.marks.find(({ type }) => type.name === 'link');
+  const same = ['', 'http://', 'mailto:'].some((head) => link?.attrs.href === head + node.text);
+  return link && same ? node.mark(link.removeFromSet(node.marks)) : node;
+}
 /** 안쪽 목록을 띄우면 바깥 목록도 띄운 것으로 읽히므로 비교할 때는 같게 본다. */
 function spread(node: Node): Node {
-  if (node.isLeaf || node.isTextblock) return node;
+  if (node.isTextblock) return node.copy(Fragment.from(node.children.map(unlinked)));
+  if (node.isLeaf) return node;
   const children = node.children.map(spread);
   let loose = node.attrs.loose;
   for (const child of children)

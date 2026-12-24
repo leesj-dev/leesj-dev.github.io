@@ -1,6 +1,6 @@
-// 글 편집기의 문서 구조. 수식 입력 규칙과 목록 정리는 JBL의 편집기에서 옮겼다.
+// 글 편집기의 문서 구조. 목록 정리는 JBL의 편집기에서 옮겼다.
 // Markdown으로 저장할 수 없는 서식(밑줄, 첨자, 셀 병합, 이미지 크기)은 두지 않는다.
-import { Extension, InputRule, Node, getSchema, type Editor, type Extensions } from '@tiptap/core';
+import { Extension, Node, getSchema, type Editor, type Extensions } from '@tiptap/core';
 import Code from '@tiptap/extension-code';
 import Image, { type ImageOptions } from '@tiptap/extension-image';
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
@@ -8,6 +8,7 @@ import { Plugin, TextSelection } from '@tiptap/pm/state';
 import { canJoin } from '@tiptap/pm/transform';
 import StarterKit from '@tiptap/starter-kit';
 import katex from 'katex';
+import { Typing } from './typing.ts';
 
 /** 원문만 들고 있는 노드. 수식과, 편집기가 표현하지 못하는 Markdown에 쓴다. */
 function source(
@@ -15,6 +16,7 @@ function source(
   key: string,
   inline: boolean,
   draw: (dom: HTMLElement, text: string) => void,
+  copied?: string,
 ) {
   return Node.create({
     name,
@@ -22,9 +24,16 @@ function source(
     inline,
     atom: true,
     addAttributes: () => ({
-      [key]: { default: '', parseHTML: (element: HTMLElement) => element.dataset.source ?? '' },
+      [key]: {
+        default: '',
+        parseHTML: (element: HTMLElement) =>
+          element.dataset.source ?? element.querySelector('annotation')?.textContent ?? '',
+      },
     }),
-    parseHTML: () => [{ tag: `[data-node="${name}"]` }],
+    parseHTML: () => [
+      { tag: `[data-node="${name}"]` },
+      ...(copied ? [{ tag: `${copied}:has(annotation)`, priority: inline ? 60 : 70 }] : []),
+    ],
     renderHTML: ({ node }) => [
       inline ? 'span' : 'div',
       { 'data-node': name, 'data-source': node.attrs[key] },
@@ -46,35 +55,9 @@ const raw = (dom: HTMLElement, text: string) => {
   dom.append(Object.assign(document.createElement('code'), { textContent: text }));
 };
 
-/** `$...$`를 치면 인라인 수식이 된다. */
-const InlineMath = source('inlineMath', 'latex', true, math(false)).extend({
-  addInputRules() {
-    return [
-      new InputRule({
-        find: /(^|[^$\\])(\$([^$\s](?:[^$\n]*[^$\s])?)\$)$/,
-        handler: ({ state, range, match }) => {
-          const start = range.from + match[1].length;
-          state.tr.replaceWith(start, range.to, this.type.create({ latex: match[3] }));
-        },
-      }),
-    ];
-  },
-});
-/** 한 줄에 `$$...$$`를 치면 블록 수식이 된다. */
-const BlockMath = source('blockMath', 'latex', false, math(true)).extend({
-  addInputRules() {
-    return [
-      new InputRule({
-        find: /^\$\$([^$]+)\$\$$/,
-        handler: ({ state, match }) => {
-          const { $from } = state.selection;
-          const node = this.type.create({ latex: match[1].trim() });
-          state.tr.replaceWith($from.before(), $from.after(), node);
-        },
-      }),
-    ];
-  },
-});
+/** 다른 페이지에서 복사한 KaTeX 수식도 원문으로 읽는다. */
+const InlineMath = source('inlineMath', 'latex', true, math(false), '.katex');
+const BlockMath = source('blockMath', 'latex', false, math(true), '.katex-display');
 
 /** 두 번 Enter로 목록을 벗어나 생긴 빈 문단을 지울 때 같은 종류의 인접한 목록을 합친다. */
 const ListNormalization = Extension.create({
@@ -196,6 +179,7 @@ export const createExtensions = (resolve = (src: string) => src): Extensions => 
   ListNormalization,
   TableNormalization,
   LooseList,
+  Typing,
 ];
 /** 변환과 테스트에 쓰는 문서 구조. 편집기의 문서도 이 구조로 옮겨 저장한다. */
 export const schema = getSchema(createExtensions());

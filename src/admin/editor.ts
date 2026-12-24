@@ -4,10 +4,12 @@ import { Fragment, Node, type ResolvedPos } from '@tiptap/pm/model';
 import { NodeSelection, Selection, TextSelection } from '@tiptap/pm/state';
 import { dropdown } from '../components/ui/listbox';
 import { $ } from './client';
+import { read, toMarkdown, toSlice } from './clipboard';
 import { CodeView } from './code';
 import { highlight } from './highlight';
 import { open, type Document } from './markdown';
 import { createExtensions, schema } from './schema';
+import { typed } from './typing.ts';
 
 interface Options {
   change: () => void;
@@ -37,16 +39,30 @@ export function createEditor(element: HTMLElement, options: Options) {
       ),
       CodeView,
     ],
+    enableInputRules: typed,
+    // 붙여 넣은 서식 있는 글에서는 주소만 링크로 바꾼다.
+    enablePasteRules: ['link'],
     editorProps: {
       attributes: { class: 'article', spellcheck: 'false', 'aria-label': '본문' },
       handleClickOn(_, __, node, at, ___, direct) {
         if (direct) edit(node, at);
         return false;
       },
-      // 방향키로 고른 수식은 Enter로 연다.
+      // 방향키로 고른 수식은 Enter로 열고, `$$`만 적은 줄에서는 블록 수식을 넣는다.
       handleKeyDown(_, event) {
         const { selection } = editor.state;
         if (event.key !== 'Enter' || event.isComposing) return false;
+        const { $from, empty } = selection;
+        if (
+          empty &&
+          $from.parent.type.name === 'paragraph' &&
+          $from.parent.textContent === '$$' &&
+          $from.parent.content.size === 2
+        ) {
+          editor.commands.deleteRange({ from: $from.start(), to: $from.end() });
+          insertMath(true);
+          return true;
+        }
         if (!(selection instanceof NodeSelection) || !editable(selection.node)) return false;
         edit(selection.node, selection.from);
         return true;
@@ -54,15 +70,35 @@ export function createEditor(element: HTMLElement, options: Options) {
       handlePaste(_, event) {
         const files = pictures(event.clipboardData?.files);
         // 표나 글을 복사하면 그림도 함께 들어 있을 수 있다. 글이 있으면 글을 붙여 넣는다.
-        if (!files.length || event.clipboardData?.getData('text/plain').trim()) return false;
-        insertImages(files);
-        return true;
+        if (files.length && !event.clipboardData?.getData('text/plain').trim()) {
+          insertImages(files);
+          return true;
+        }
+        return pasteMarkdown(event.clipboardData);
       },
+      clipboardTextSerializer: ({ content }) => toMarkdown(content, schema),
     },
     onUpdate: () => options.change(),
     onBlur: () => options.blur(),
     onTransaction: () => refresh(),
   });
+  /** 서식 없이 복사한 글은 Markdown으로 읽는다. 처리하지 않았으면 거짓을 돌려준다. */
+  function pasteMarkdown(data: DataTransfer | null) {
+    const { $from, from, to } = editor.state.selection;
+    const text = data?.getData('text/plain') ?? '';
+    // VS Code는 색을 입힌 HTML을 함께 주지만 내용은 원문이다.
+    const rich = data?.getData('text/html') && !data.types.includes('vscode-editor-data');
+    // 주소 하나는 고른 글에 링크로 걸 수 있게 편집기에 맡긴다.
+    if (rich || $from.parent.type.spec.code || !text.trim() || URL.canParse(text.trim()))
+      return false;
+    const parsed = read(text, schema);
+    if (!parsed) return false;
+    const single = parsed.childCount === 1 && parsed.firstChild!.type.name === 'paragraph';
+    if (inTable($from) && !single) return false;
+    const slice = toSlice(Node.fromJSON(editor.schema, parsed.toJSON()));
+    editor.view.dispatch(editor.state.tr.replaceRange(from, to, slice).scrollIntoView());
+    return true;
+  }
   const pictures = (files?: Iterable<File>) =>
     [...(files ?? [])].filter((file) => file.type.startsWith('image/'));
 
