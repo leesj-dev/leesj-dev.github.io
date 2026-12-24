@@ -11,7 +11,11 @@ export default defineConfig({
   publicDir: './static',
   trailingSlash: 'always',
   integrations: [sitemap(), admin()],
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    // 작은 글꼴 조각까지 CSS에 넣으면 CSS가 17배로 커져 첫 화면이 그만큼 늦게 뜬다.
+    build: { assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined) },
+  },
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],

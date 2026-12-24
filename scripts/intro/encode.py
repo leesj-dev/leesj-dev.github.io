@@ -10,6 +10,8 @@ def save(a,p,q):
     with open(p,'wb') as f: f.write(b)
 def crop(a): h,w=a.shape[:2]; m=round(h*.8); return a[:,(w-m)//2:(w+m)//2]
 if __name__=='__main__':
+    if sys.argv[2:]==['first']:   # 장면이 준비될 때까지 보여 줄 첫 프레임(first.mjs). 이미 보정된 화면이므로 그대로 줄인다
+        save(np.asarray(Image.open(f'{D}/out/first.png').convert('RGB'),np.float32)/255,f'{O}/first.avif',70); sys.exit()
     im=grade(f'{D}/out/final.png'); h,w=im.shape[:2]
     save(im,f'{O}/final.avif',80); save(crop(im),f'{O}/final-m.avif',78)
     a=np.asarray(Image.open(f'{D}/out/ridge.png').resize((w,h)).getchannel('A'),np.float32)/255; a=np.clip((a-.2)/.8,0,1)*np.clip((.60-np.linspace(0,1,h)[:,None])/.04,0,1)   # 하늘에 남은 옅은 점을 지우고, 제목이 닿는 위쪽만 남긴다

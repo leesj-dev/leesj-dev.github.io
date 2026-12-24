@@ -38,7 +38,7 @@ Projects와 About은 `content/projects.json`과 `content/about.json`을 직접 �
 
 `/`는 스크롤하면 문이 열리는 도입 장면(`src/components/Night.astro`)과 글 목록을, `/posts/`는 글 목록만 보여 줍니다. 장면은 `src/lib/night.ts`가 `src/lib/night`의 GLSL 셰이더를 엮어 WebGL2로 그립니다. 하늘, 호수, 열차, 풀, 꽃은 그때그때 계산하고, 먼 산과 방의 조명은 Blender로 미리 구해 `static/intro/gl`에 둡니다. 화면 주사율을 따라가지 못하면 해상도를 낮춥니다.
 
-동작 줄이기를 켰거나 WebGL2를 쓸 수 없으면 마지막 장면 그림(`final`, `ridge`)만 보여 줍니다. 세로 화면은 `-m`을 씁니다.
+장면이 준비될 때까지는 첫 프레임을 옮긴 그림(`first`)을 보여 줍니다. 동작 줄이기를 켰거나, WebGL2를 쓸 수 없거나, 15초 안에 준비되지 않으면 마지막 장면 그림(`final`, `ridge`)만 보여 줍니다. 세로 화면은 `-m`을 씁니다.
 
 장면의 원본은 `scripts/intro/scene.py`입니다. 배치나 재질을 바꾸면 `night.ts`와 셰이더의 값도 맞추고 아래 명령으로 자산을 다시 만듭니다.
 
@@ -53,6 +53,8 @@ uv run --no-project --with pillow --with numpy --with scipy --with imagecodecs p
 blender -b --factory-startup -P scene.py -- 2880 1800 128 final
 blender -b --factory-startup -P scene.py -- 2880 1800 24 ridge
 uv run --no-project --with pillow --with numpy --with scipy --with imagecodecs python encode.py ../../static/intro
+node first.mjs out/first.png # 개발 서버를 띄운 채로 실행
+uv run --no-project --with pillow --with numpy --with scipy --with imagecodecs python encode.py ../../static/intro first
 ```
 
 이미 있는 `out/f*.png`는 건너뛰므로 처음부터 다시 그릴 때는 `out`을 비웁니다.

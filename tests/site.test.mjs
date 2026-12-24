@@ -181,6 +181,12 @@ test('첫 화면은 도입 장면과 글 목록을 싣는다', () => {
     const src = image.getAttribute('src') ?? image.getAttribute('srcset');
     assert.ok(existsSync('dist' + src), src);
   }
+  // 작은 글꼴 조각이 CSS에 들어가면 첫 화면이 늦게 뜬다.
+  for (const link of all(page('/'), 'link[rel="stylesheet"][href^="/"]'))
+    assert.doesNotMatch(
+      readFileSync('dist' + link.getAttribute('href'), 'utf8'),
+      /url\(["']?data:(font|application)/,
+    );
   const scene = readFileSync('src/lib/night.ts', 'utf8');
   const files = [...scene.matchAll(/(?:load|picture)\('([^']+)'\)/g)].map(([, name]) => name);
   assert.equal(files.length, 6);

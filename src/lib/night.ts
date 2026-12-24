@@ -102,7 +102,12 @@ async function unpack(response: Response) {
   return new Response(stream).arrayBuffer();
 }
 
-export async function createNight(canvas: HTMLCanvasElement, base: string, detail = 1) {
+export async function createNight(
+  canvas: HTMLCanvasElement,
+  base: string,
+  detail = 1,
+  signal?: AbortSignal,
+) {
   const gl = canvas.getContext('webgl2', {
     alpha: false,
     antialias: false,
@@ -111,7 +116,7 @@ export async function createNight(canvas: HTMLCanvasElement, base: string, detai
   })!;
   if (!gl?.getExtension('EXT_color_buffer_float')) throw new Error('WebGL2를 쓸 수 없습니다.');
   const load = async (name: string) => {
-    const response = await fetch(`${base}/${name}`);
+    const response = await fetch(`${base}/${name}`, { signal });
     if (!response.ok) throw new Error(`${name}: ${response.status}`);
     return response.blob();
   };
@@ -143,7 +148,10 @@ export async function createNight(canvas: HTMLCanvasElement, base: string, detai
   const parallel = gl.getExtension('KHR_parallel_shader_compile');
   const compiling = ([, program]: (typeof programs)[number]) =>
     parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR);
-  while (programs.some(compiling)) await new Promise((resolve) => setTimeout(resolve, 10));
+  while (programs.some(compiling)) {
+    signal?.throwIfAborted();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
   const start = 4 + new DataView(data).getUint32(0, true);
   const head: Head = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, start - 4)));
   const u8 = (r: Range) => new Uint8Array(data, start + r.at, r.n);
@@ -572,6 +580,9 @@ export async function createNight(canvas: HTMLCanvasElement, base: string, detai
       return buffer;
     });
     sharp = { frame, buffers };
+    // 여기에서 멈추지 않으면 오류 없이 까만 화면만 그려진다.
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+      throw new Error('장면을 그릴 버퍼를 만들 수 없습니다.');
   }
 
   // ---------- 한 장면 ----------
