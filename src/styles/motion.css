@@ -123,8 +123,14 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
+  /*
+   * iOS에서는 이전 화면을 겹쳐 두었다가 걷어 낼 때 한 번 더 깜빡이므로 바로 옮긴다.
+   * -webkit-touch-callout은 iOS의 브라우저만 지원한다.
+   */
+  @supports not (-webkit-touch-callout: none) {
+    @view-transition {
+      navigation: auto;
+    }
   }
   ::view-transition-group(*) {
     animation-duration: 420ms;
