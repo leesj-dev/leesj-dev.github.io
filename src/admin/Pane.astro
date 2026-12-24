@@ -1,0 +1,335 @@
+---
+// 글과 PASAT 화면이 함께 쓰는 편집기. 동작은 pane.ts가 맡는다.
+import {
+  TextAlignCenter,
+  TextAlignStart,
+  TextAlignEnd,
+  Bold,
+  ChevronDown,
+  Code,
+  CornerDownLeft,
+  Heading,
+  Heading1,
+  Heading2,
+  Heading3,
+  Heading4,
+  Image,
+  Italic,
+  Link,
+  List,
+  ListOrdered,
+  Minus,
+  Radical,
+  Redo,
+  SquareCode,
+  SquareSigma,
+  Strikethrough,
+  Table2,
+  TextQuote,
+  Undo,
+} from '@lucide/astro';
+import Button from '../components/ui/Button.astro';
+import Textarea from '../components/ui/Textarea.astro';
+import 'katex/dist/katex.min.css';
+import '../styles/article.css';
+
+const tools = [
+  [
+    ['undo', '실행 취소', Undo],
+    ['redo', '다시 실행', Redo],
+  ],
+  [
+    ['bulletList', '글머리 기호 목록', List],
+    ['orderedList', '번호 목록', ListOrdered],
+    ['blockquote', '인용', TextQuote],
+    ['codeBlock', '코드 블록', SquareCode],
+  ],
+  [
+    ['bold', '굵게', Bold],
+    ['italic', '기울임', Italic],
+    ['strike', '취소선', Strikethrough],
+    ['code', '코드', Code],
+    ['link', '링크', Link],
+  ],
+  [
+    ['inlineMath', '인라인 수식', Radical],
+    ['blockMath', '블록 수식', SquareSigma],
+    ['table', '표', Table2],
+    ['image', '이미지', Image],
+    ['rule', '구분선', Minus],
+  ],
+] as const;
+const tableTools = [
+  ['addRow', '행 추가'],
+  ['addColumn', '열 추가'],
+  ['deleteRow', '행 삭제'],
+  ['deleteColumn', '열 삭제'],
+  ['deleteTable', '표 삭제'],
+];
+const aligns = [
+  ['alignLeft', '왼쪽 정렬', TextAlignStart],
+  ['alignCenter', '가운데 정렬', TextAlignCenter],
+  ['alignRight', '오른쪽 정렬', TextAlignEnd],
+] as const;
+---
+
+<div>
+  <div id="visual">
+    <div id="toolbar" role="toolbar" aria-label="서식">
+      <div class="tools">
+        {tools.map((group) => (
+          <div class="group">
+            {group[0][0] === 'bulletList' && (
+              <Button
+                id="style"
+                variant="ghost"
+                size="sm"
+                class="gap-0.5! px-1.5! aria-expanded:bg-accent data-on:text-foreground"
+                aria-haspopup="listbox"
+                title="문단 종류"
+              >
+                {[Heading, Heading1, Heading2, Heading3, Heading4].map((Icon, level) => (
+                  <Icon data-level={level} />
+                ))}
+                <ChevronDown class="size-3" />
+              </Button>
+            )}
+            {group.map(([command, label, Icon]) => (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                class="aria-pressed:bg-accent"
+                data-command={command}
+                aria-label={label}
+                title={label}
+              >
+                <Icon />
+              </Button>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div id="table-tools" class="flex flex-wrap items-center gap-0.5 pt-1" hidden>
+        {tableTools.map(([command, label]) => (
+          <Button variant="ghost" size="sm" data-command={command}>
+            {label}
+          </Button>
+        ))}
+        {aligns.map(([command, label, Icon]) => (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            data-command={command}
+            aria-label={label}
+            title={label}
+          >
+            <Icon />
+          </Button>
+        ))}
+      </div>
+    </div>
+    <div class="relative">
+      <div id="body"></div>
+      <div id="panel" hidden>
+        <div class="relative min-w-0">
+          <textarea rows="1" spellcheck="false" />
+          <pre aria-hidden="true" />
+        </div>
+        <Button id="done" variant="ghost" size="icon-sm" class="m-0.5" aria-label="입력 마치기">
+          <CornerDownLeft />
+        </Button>
+        <Button id="replace" variant="ghost" size="sm" hidden>
+          이미지 바꾸기
+        </Button>
+      </div>
+    </div>
+  </div>
+  <div id="raw" class="relative font-mono text-sm" hidden>
+    <Textarea
+      id="source"
+      class="block min-h-[60vh]! leading-[1.7]! text-transparent! [font-feature-settings:normal] caret-foreground"
+      spellcheck="false"
+      aria-label="Markdown 원문"
+    />
+    <pre
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 overflow-hidden border border-transparent px-3 py-[7px] leading-[1.7] wrap-break-word whitespace-pre-wrap"
+    />
+  </div>
+  <input id="images" type="file" accept="image/*" hidden />
+</div>
+
+<style>
+  #toolbar {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    margin-bottom: 1.5rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-background);
+  }
+  /* 좁으면 단추를 줄이고 단축키가 있는 실행 취소를 숨긴다. 그래도 모자라면 옆으로 민다. */
+  #toolbar {
+    container-type: inline-size;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    margin: -0.25rem;
+    padding: 0.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .group {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 0.125rem;
+    padding-inline: 0.375rem;
+  }
+  .group + .group {
+    border-left: 1px solid var(--color-border);
+  }
+  @container (width < 40rem) {
+    .group:has(:global([data-command='undo'])) {
+      display: none;
+    }
+    .group:has(:global([data-command='undo'])) + .group {
+      border-left: 0;
+    }
+  }
+  @container (width < 36rem) {
+    .tools,
+    .group {
+      gap: 0;
+    }
+    .group {
+      padding-inline: 0.25rem;
+    }
+    .group :global([data-command]) {
+      width: 1.75rem;
+    }
+    .group :global(button) {
+      height: 1.75rem;
+    }
+  }
+  @container (width < 30rem) {
+    .tools {
+      padding-right: 2rem;
+      mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    }
+  }
+  #panel {
+    position: absolute;
+    z-index: 6;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-popover);
+    box-shadow: var(--shadow-lg);
+  }
+  /* 수식은 투명한 글자 위에 색을 입힌 pre를 겹친다. 줄이 같은 곳에서 바뀌도록 모양을 맞춘다. */
+  #panel :is(textarea, pre) {
+    padding: 0.375rem 0.75rem;
+    font-family: ui-monospace, monospace;
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  #panel textarea {
+    display: block;
+    field-sizing: content;
+    min-width: min(18rem, 60vw);
+    max-width: min(28rem, 75vw);
+    max-height: 40vh;
+    background: none;
+    outline: none;
+    resize: none;
+    scrollbar-width: none;
+  }
+  #panel textarea::-webkit-scrollbar {
+    display: none;
+  }
+  #panel pre {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  #panel[data-math] textarea {
+    color: transparent;
+    caret-color: var(--color-foreground);
+  }
+  #panel:not([data-math]) pre {
+    display: none;
+  }
+  /* 편집기 안에서만 보이는 표시. 글의 모양은 article.css를 그대로 쓴다. */
+  #body :global(.ProseMirror) {
+    min-height: 50vh;
+    padding-bottom: 6rem;
+    outline: none;
+  }
+  #body :global(.ProseMirror-selectednode) {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  /* 사이트에서는 붙여 쓴 목록의 항목과 표의 칸에 문단이 없다. */
+  #body :global(:is(ul, ol):not([data-loose]) > li > p),
+  #body :global(:is(th, td) > p) {
+    margin-block: 0;
+  }
+  #body :global(pre) {
+    background: var(--color-muted);
+    white-space: pre;
+  }
+  #body :global([data-node]) {
+    cursor: pointer;
+  }
+  /* 글 속의 수식은 줄이 나뉘고 높이가 제각각이어서 테두리 대신 배경으로 표시한다. */
+  #body :global([data-node='inlineMath'].ProseMirror-selectednode) {
+    outline: none;
+    background: color-mix(in srgb, var(--color-ring) 15%, transparent);
+  }
+  /* 사이트처럼 수식 하나만 있는 문단은 옆으로 민다. 편집기는 수식을 한 겹 더 감싼다. */
+  #body
+    :global(
+      p:has(> [data-node='inlineMath']):not(
+          :has(> [data-node] ~ [data-node], > br:not(.ProseMirror-trailingBreak))
+        )
+    ) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.4em;
+  }
+  #body :global([data-node='blockMath']) {
+    margin-bottom: 20px;
+    overflow-x: auto;
+  }
+  #body :global([data-node$='Math']:has(.katex-html:empty))::after {
+    content: '수식';
+    color: var(--color-muted-foreground);
+  }
+  #body :global([data-node='rawBlock']) {
+    margin-bottom: 20px;
+  }
+  #body :global([data-node='rawBlock'] code) {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border: 1px dashed var(--color-border);
+    background: none;
+    white-space: pre-wrap;
+  }
+  #body :global(.selectedCell) {
+    background: color-mix(in srgb, var(--color-ring) 15%, transparent);
+  }
+</style>

@@ -1,0 +1,403 @@
+---
+// 맥에서만 여는 음악 관리 화면. scripts/admin.mjs가 개발 서버에만 붙인다.
+import { GripVertical, Pause, Play, Plus } from '@lucide/astro';
+import Shell from './Shell.astro';
+import Player from '../components/Player.astro';
+import Button from '../components/ui/Button.astro';
+import Combobox from '../components/ui/Combobox.astro';
+import DatePicker from '../components/ui/DatePicker.astro';
+import Field from '../components/ui/Field.astro';
+import Input from '../components/ui/Input.astro';
+import Select from '../components/ui/Select.astro';
+const accept = '.mp3,.wav,.m4a,.aac,.ogg,.flac';
+---
+
+<Shell title="Music" drop="음원을 놓으면 추가합니다.">
+  <Fragment slot="actions">
+    <p id="notice" role="status" class="mr-1 text-sm text-muted-foreground"></p>
+    <Button id="undo" variant="outline" size="sm" hidden>
+      되돌리기
+    </Button>
+    <Button id="add" size="sm">
+      <Plus />
+      음원 추가
+    </Button>
+    <input id="files" type="file" accept={accept} multiple hidden />
+  </Fragment>
+  <div class="grid items-start gap-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-16">
+    <div class="desk grid gap-8">
+      <Player deck={false} />
+      <form id="editor" class="grid gap-5" hidden>
+        <Field label="곡 이름">
+          <Input name="title" />
+        </Field>
+        <div class="grid grid-cols-2 gap-2">
+          <Field label="날짜">
+            <DatePicker name="date" />
+          </Field>
+          <Field label="메모">
+            <Combobox name="note" options="notes" />
+          </Field>
+        </div>
+        <Field label="악보">
+          <Select name="follow" />
+        </Field>
+        <div class="flex items-center gap-2">
+          <p id="file" class="min-w-0 mr-auto truncate text-xs text-muted-foreground"></p>
+          <Button id="replace" variant="outline" size="sm">
+            음원 교체
+          </Button>
+          <Button id="remove" variant="ghost" size="sm">
+            제외
+          </Button>
+        </div>
+        <p id="status" role="status" class="min-h-5 text-sm text-muted-foreground"></p>
+        <input id="replacement" type="file" accept={accept} hidden />
+        <button type="submit" hidden></button>
+      </form>
+    </div>
+    <ol id="tracks"></ol>
+  </div>
+  <template id="track">
+    <li>
+      <button type="button" class="grip" aria-label="순서 변경" title="끌어서 순서 변경">
+        <GripVertical />
+      </button>
+      <button type="button" class="play" aria-label="재생">
+        <Play fill="currentColor" />
+        <Pause fill="currentColor" />
+      </button>
+      <button type="button" class="pick">
+        <strong></strong>
+        <small></small>
+        <time></time>
+      </button>
+    </li>
+  </template>
+  <datalist id="notes"></datalist>
+</Shell>
+
+<style>
+  /* 넓으면 왼쪽에 고정하고, 창이 낮으면 안에서 넘긴다. */
+  @media (min-width: 1024px) {
+    .desk {
+      position: sticky;
+      top: 0;
+      max-height: 100dvh;
+      margin: -1.5rem -1rem;
+      padding: 1.5rem 1rem;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    border-radius: var(--radius-md);
+  }
+  li:hover,
+  li:has([aria-pressed='true']) {
+    background: var(--color-accent);
+  }
+  #tracks[data-sorting] li {
+    transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.1, 1);
+  }
+  #tracks[data-sorting] li:not([data-dragging]) {
+    background: none;
+  }
+  #tracks li[data-dragging] {
+    position: relative;
+    z-index: 1;
+    background: var(--color-popover);
+    box-shadow:
+      0 0 0 1px var(--color-border),
+      var(--shadow-lg);
+    transition: none;
+  }
+  button:focus-visible {
+    outline-offset: -2px;
+  }
+  .grip {
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    width: 2rem;
+    border-radius: var(--radius-md);
+    color: var(--color-muted-foreground);
+    cursor: grab;
+    touch-action: none;
+  }
+  .grip:hover {
+    color: var(--color-foreground);
+  }
+  [data-dragging] .grip {
+    cursor: grabbing;
+  }
+  li :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .play {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-block: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+  li:is(:hover, :has([aria-pressed='true'])) .play {
+    background: var(--color-border);
+  }
+  li[data-state] .play {
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+  .play :global(.lucide-pause),
+  [data-state='playing'] .play :global(.lucide-play) {
+    display: none;
+  }
+  [data-state='playing'] .play :global(.lucide-pause) {
+    display: block;
+  }
+  .pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 5.5rem;
+    align-items: center;
+    align-self: stretch;
+    gap: 0.75rem;
+    padding: 0.5rem 0.625rem 0.5rem 0.875rem;
+    border-radius: var(--radius-md);
+    text-align: left;
+  }
+  strong {
+    font-weight: 500;
+  }
+  small,
+  time {
+    color: var(--color-muted-foreground);
+    font-size: 0.875rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #tracks[data-sorting] li {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { createPlayer } from '../lib/player';
+  import { $, call, dropFiles, publish, say } from './client';
+  import { sortable } from './sortable';
+
+  /** 화면에 없는 항목도 지우지 않고 그대로 저장한다. */
+  interface Track {
+    title: string;
+    date: string;
+    audio: string;
+    follow?: string;
+    note?: string;
+  }
+  const [list, editor, notice, status] = ['#tracks', '#editor', '#notice', '#status'].map((id) =>
+    $(id),
+  );
+  const [adder, picker] = [$<HTMLInputElement>('#files'), $<HTMLInputElement>('#replacement')];
+  const undo = $<HTMLButtonElement>('#undo');
+  const input = (name: string) => $<HTMLInputElement>(`#editor [name=${name}]`);
+
+  let tracks: Track[] = [];
+  let scores: string[] = [];
+  let version = '';
+  let selected: Track | undefined;
+  let removed: { track: Track; at: number } | undefined;
+
+  // 고르는 것과 듣는 것은 따로 한다. 다른 곡을 고쳐도 듣던 곡은 멈추지 않는다.
+  const box = $('#player');
+  /** 플레이어에 올린 음원. 순서나 이름이 바뀌어도 같은 곡을 찾는다. */
+  let loaded = '';
+  const player = createPlayer(box, {
+    count: () => tracks.length,
+    song: (index) => {
+      const { title, date, audio } = tracks[index];
+      const href = new URL(encodeURI(audio), location.href).href;
+      return { title, year: date.slice(0, 4), href };
+    },
+    load(index) {
+      loaded = tracks[index].audio;
+      mark();
+    },
+    sync: () => mark(),
+  });
+  const playing = () => tracks.findIndex(({ audio }) => audio === loaded);
+  /** 듣는 곡의 줄에 재생 상태를 보인다. */
+  function mark() {
+    const at = playing();
+    [...list.children].forEach((row, i) => {
+      const state = i === at ? box.dataset.state : undefined;
+      row.toggleAttribute('data-state', Boolean(state));
+      if (state) row.setAttribute('data-state', state);
+      row.querySelector('.play')!.ariaLabel = state === 'playing' ? '일시정지' : '재생';
+    });
+  }
+
+  function draw() {
+    const row = $<HTMLTemplateElement>('#track').content.querySelector('li')!;
+    list.replaceChildren(
+      ...tracks.map((track) => {
+        const item = row.cloneNode(true) as HTMLElement;
+        item.querySelector('.pick')!.ariaPressed = String(track === selected);
+        item.querySelector('strong')!.textContent = track.title;
+        item.querySelector('small')!.textContent = track.note ?? '';
+        item.querySelector('time')!.textContent = track.date;
+        return item;
+      }),
+    );
+    const at = playing();
+    if (at >= 0) player.update(at);
+    // 듣던 곡을 빼거나 음원을 바꾸면 고른 곡을 올린다.
+    else if (selected) player.load(tracks.indexOf(selected));
+    mark();
+    const notes = new Set(tracks.map(({ note }) => note).filter(Boolean));
+    $('#notes').replaceChildren(...[...notes].map((note) => new Option('', note)));
+  }
+  function select(track?: Track) {
+    selected = track;
+    editor.hidden = !track;
+    draw();
+    if (!track) return;
+    for (const name of ['title', 'date', 'note'] as const) input(name).value = track[name] ?? '';
+    const options = [...new Set([...scores, track.follow ?? ''])].filter(Boolean);
+    input('follow').replaceChildren(
+      new Option('없음', ''),
+      ...options.map(
+        (path) => new Option(path.split('/').at(-1), path, false, path === track.follow),
+      ),
+    );
+    if (player.audio.paused && loaded !== track.audio) player.load(tracks.indexOf(track));
+    $('#file').textContent = track.audio.replace(/^\/music\//, '');
+    say(status, '');
+  }
+
+  // 저장은 순서대로 한다. 저장하지 못한 목록은 되돌리고, 적던 값은 고칠 수 있게 화면에 남긴다.
+  let queue = Promise.resolve();
+  async function apply(next: Track[], track = selected, refill = true, focusing = track) {
+    const before = [tracks, selected] as const;
+    // 저장을 기다리지 않고 먼저 보인다. 줄을 새로 그리므로 초점을 같은 곡의 같은 단추로 옮긴다.
+    const focused = list.contains(document.activeElement) && document.activeElement;
+    [tracks, selected] = [next, track];
+    draw();
+    if (focused && focusing) {
+      const row = list.children[next.indexOf(focusing)];
+      row?.querySelector<HTMLElement>(`.${focused.classList[0]}`)?.focus();
+    }
+    const task = queue.then(async () => {
+      ({ version } = await call('save', { tracks: next, version }));
+    });
+    queue = task.catch(() => {});
+    try {
+      await task;
+    } catch (error) {
+      if (tracks === next) {
+        [tracks, selected] = before;
+        draw();
+      }
+      say(status, `저장하지 못했습니다. ${(error as Error).message}`, true);
+      return false;
+    }
+    if (tracks === next && refill) select(track);
+    return true;
+  }
+  async function move(from: number, to: number) {
+    if (from === to || to < 0 || to >= tracks.length) return;
+    const next = tracks.toSpliced(from, 1).toSpliced(to, 0, tracks[from]);
+    if (await apply(next, selected, false, tracks[from])) say(status, '저장했습니다.');
+  }
+
+  const today = () =>
+    new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }).replaceAll('-', '.') + '.';
+  async function upload(files: File[], target?: Track) {
+    const failed: string[] = [];
+    let count = 0;
+    undo.hidden = true;
+    for (const [i, file] of files.entries()) {
+      say(notice, `${files.length}개 중 ${i + 1}번째 음원을 저장하고 있습니다.`);
+      try {
+        const { audio, title } = await call('add', file, { name: file.name });
+        const track = target ? { ...target, audio } : { title, date: today(), audio };
+        const next = target
+          ? tracks.map((item) => (item === target ? track : item))
+          : [track, ...tracks];
+        if (!(await apply(next, track))) throw new Error(status.textContent!);
+        count++;
+      } catch (error) {
+        failed.push(`${file.name}: ${(error as Error).message}`);
+      }
+    }
+    const done = count ? `${count}곡을 ${target ? '교체' : '추가'}했습니다. ` : '';
+    say(notice, done + failed.join(' '), failed.length > 0);
+    if (count) publish();
+  }
+
+  list.onclick = (e) => {
+    const button = (e.target as Element).closest('button');
+    const at = [...list.children].findIndex((row) => row.contains(button));
+    if (at < 0) return;
+    if (button!.matches('.pick')) {
+      select(tracks[at]);
+      list.children[at].querySelector<HTMLElement>('.pick')!.focus();
+      // 좁은 화면에서는 고치는 칸이 목록 위에 있다.
+      if (!matchMedia('(min-width: 1024px)').matches) box.scrollIntoView({ block: 'start' });
+    } else if (button!.matches('.play')) {
+      if (at === playing()) player.flip();
+      else player.play(at);
+    }
+  };
+  sortable(list, '.grip', move);
+
+  editor.onchange = async (e) => {
+    const { name, value } = e.target as HTMLInputElement;
+    if (!name || !selected) return;
+    const before = selected;
+    const track: Track = { ...before, [name]: value.trim() };
+    // 비운 항목은 적지 않는다.
+    for (const key of ['note', 'follow'] as const) if (!track[key]) delete track[key];
+    const next = tracks.map((item) => (item === before ? track : item));
+    if (await apply(next, track, false)) say(status, '저장했습니다.');
+  };
+  (editor as HTMLFormElement).onsubmit = (e) => {
+    e.preventDefault();
+    (document.activeElement as HTMLElement).blur();
+  };
+  $('#add').onclick = () => adder.click();
+  $('#replace').onclick = () => picker.click();
+  adder.onchange = () => {
+    upload([...adder.files!]);
+    adder.value = '';
+  };
+  picker.onchange = () => {
+    upload([...picker.files!], selected);
+    picker.value = '';
+  };
+  $('#remove').onclick = async () => {
+    const track = selected!;
+    const at = tracks.indexOf(track);
+    const next = tracks.toSpliced(at, 1);
+    if (!(await apply(next, next[at] ?? next[at - 1]))) return;
+    removed = { track, at };
+    say(notice, `${track.title} 곡을 제외했습니다.`);
+    undo.hidden = false;
+  };
+  undo.onclick = async () => {
+    const { track, at } = removed!;
+    if (!(await apply(tracks.toSpliced(at, 0, track), track))) return;
+    undo.hidden = true;
+    say(notice, '');
+  };
+  dropFiles((files) => upload(files));
+
+  ({ tracks, scores, version } = await call('data'));
+  select(tracks[0]);
+</script>

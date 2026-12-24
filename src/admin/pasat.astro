@@ -1,0 +1,356 @@
+---
+// 맥에서만 여는 PASAT 화면. 문제, 해설, 정답, Comment를 나누어 고친다. 모양은 사이트의 PASAT를 따른다.
+import { ArrowLeft, ImageUp, Plus, X } from '@lucide/astro';
+import Creator from './Creator.astro';
+import DraftBadge from './DraftBadge.astro';
+import Pane from './Pane.astro';
+import Shell from './Shell.astro';
+import Button from '../components/ui/Button.astro';
+import Combobox from '../components/ui/Combobox.astro';
+import DatePicker from '../components/ui/DatePicker.astro';
+import Field from '../components/ui/Field.astro';
+import Input from '../components/ui/Input.astro';
+import Switch from '../components/ui/Switch.astro';
+import Textarea from '../components/ui/Textarea.astro';
+const inline =
+  'min-w-0 rounded-md bg-transparent outline-none transition-colors hover:bg-accent focus:bg-accent';
+---
+
+<Shell title="Pyeon–Ahn SAT" drop="이미지를 놓으면 문제에 넣습니다.">
+  <Button slot="actions" id="new" size="sm">
+    <Plus />새 문제
+  </Button>
+  <section id="list">
+    <ol id="problems" class="border-b"></ol>
+  </section>
+
+  <section id="write" class="pt-2 md:pt-6" hidden>
+    <div class="flex flex-wrap items-center gap-2">
+      <Button id="back" variant="ghost" size="sm" class="-ml-3">
+        <ArrowLeft />
+        Pyeon–Ahn SAT
+      </Button>
+      <nav id="numbers" aria-label="문제 번호" class="flex gap-0.5"></nav>
+      <p id="status" role="status" class="ml-auto text-sm text-muted-foreground"></p>
+      <Button id="view" variant="outline" size="sm" href="/" target="_blank">
+        문제 보기
+      </Button>
+    </div>
+    <div class="flex items-baseline mt-6 mb-6 md:mt-8 -ml-2 text-[2rem] md:text-5xl leading-tight font-bold tracking-[-.03em]">
+      <input
+        form="fields"
+        name="number"
+        inputmode="numeric"
+        autocomplete="off"
+        aria-label="번호"
+        class:list={[inline, 'field-sizing-content px-2 text-right tabular-nums']}
+      />
+      <span aria-hidden="true" class="-ml-2">
+        .
+      </span>
+      <input
+        form="fields"
+        name="title"
+        autocomplete="off"
+        aria-label="제목"
+        class:list={[inline, 'flex-1 ml-1 px-2']}
+      />
+    </div>
+    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1 mb-4 border-b pb-3">
+          <div id="tabs" role="tablist" aria-label="본문" class="flex gap-1 -ml-3"></div>
+          <Button id="mode" variant="outline" size="sm" class="ml-auto">
+            원문
+          </Button>
+        </div>
+        <div id="paper" hidden>
+          <img class="w-full max-w-[40rem] rounded-md bg-white dark:p-6" alt="" />
+          <div class="flex gap-2 pt-4">
+            <Button id="upload" variant="outline" size="sm">
+              <ImageUp />
+              <span></span>
+            </Button>
+            <Button id="type" variant="ghost" size="sm">
+              직접 쓰기
+            </Button>
+          </div>
+          <input id="picture" type="file" accept="image/*" hidden />
+        </div>
+        <div id="pane">
+          <Pane />
+        </div>
+      </div>
+      <form id="fields" class="grid gap-5 lg:sticky lg:top-6">
+        <Field label="과목">
+          <Combobox name="subject" options="subjects" />
+        </Field>
+        <Field label="요약">
+          <Textarea name="description" rows="2" />
+        </Field>
+        <Field label="작성 시각">
+          <DatePicker name="date" time />
+        </Field>
+        <fieldset id="history" class="grid gap-2">
+          <legend class="mb-2 text-sm font-medium">History</legend>
+          <div id="entries" class="grid gap-2"></div>
+          <Button id="add-entry" variant="ghost" size="sm" class="justify-self-start -ml-3">
+            <Plus />
+            기록 추가
+          </Button>
+        </fieldset>
+        <label class="flex items-center justify-between text-sm font-medium">
+          초안
+          <Switch name="draft" />
+        </label>
+      </form>
+    </div>
+    <template id="entry">
+      <div class="grid grid-cols-[minmax(0,1fr)_8rem_auto] items-center gap-1.5">
+        <Input aria-label="내용" />
+        <DatePicker aria-label="날짜" placeholder="2026.01.01." />
+        <Button variant="ghost" size="icon-sm" aria-label="기록 삭제" data-remove>
+          <X />
+        </Button>
+      </div>
+    </template>
+  </section>
+
+  <Creator title="새 문제">
+    <div class="grid grid-cols-[5rem_minmax(0,1fr)] gap-2">
+      <Field label="번호">
+        <Input class="tabular-nums" name="number" pattern="[1-9]\d*" required />
+      </Field>
+      <Field label="과목">
+        <Combobox name="subject" options="subjects" required />
+      </Field>
+    </div>
+    <Field label="제목">
+      <Input name="title" required />
+    </Field>
+  </Creator>
+  <datalist id="subjects"></datalist>
+  <DraftBadge />
+</Shell>
+
+<script>
+  import { $, call, draftBadge, dropFiles } from './client';
+  import { createDesk, type Post } from './desk';
+  import { createPane } from './pane';
+  import { entries, join, record, split, type Entry, type Parts, type Title } from './parts';
+
+  const mode = $<HTMLButtonElement>('#mode');
+  const [paper, picker] = [$('#paper'), $<HTMLInputElement>('#picture')];
+  let posts: Post[] = [];
+  /** 지금 연 글. 정해진 제목으로 나눌 수 없으면 글 전체를 whole로 고친다. */
+  let parts: Parts | undefined;
+  let whole = '';
+  let title: Title = '문제';
+  let history: Entry[] = [];
+
+  const element = (tag: string, className: string, text: unknown = '') =>
+    Object.assign(document.createElement(tag), { className, textContent: String(text) });
+
+  function draw() {
+    posts.sort((a, b) => Number(a.number) - Number(b.number));
+    $('#problems').replaceChildren(
+      ...posts.map(({ id, number, title, subject, written, draft }) => {
+        const [row, link] = [document.createElement('li'), document.createElement('a')];
+        row.className = 'border-t';
+        link.href = `#${id}`;
+        link.className =
+          'grid grid-cols-[2.75rem_minmax(0,1fr)_auto] md:grid-cols-[25%_minmax(0,1fr)_7.5rem_6rem] items-center gap-x-4 px-3 py-4 md:px-6 md:py-5 transition-colors hover:bg-accent focus-visible:-outline-offset-2';
+        const small = 'text-sm text-muted-foreground text-right';
+        const kind = element('span', small, subject);
+        if (draft) kind.prepend(draftBadge());
+        link.append(
+          element('span', 'font-title text-4xl md:text-5xl leading-none', number),
+          element('span', 'text-lg font-semibold tracking-tight', title),
+          kind,
+          element('span', `${small} tabular-nums max-md:hidden`, written ?? ''),
+        );
+        row.append(link);
+        return row;
+      }),
+    );
+    const subjects = [...new Set(posts.map(({ subject }) => String(subject ?? '')))];
+    $('#subjects').replaceChildren(...subjects.filter(Boolean).map((name) => new Option('', name)));
+  }
+
+  const desk = createDesk({
+    order: 'number title date subject description draft'.split(' '),
+    list(all) {
+      posts = all;
+      draw();
+    },
+    fill({ number }, { id }) {
+      $<HTMLAnchorElement>('#view').href = `/pasat/${number}/`;
+      $('#numbers').replaceChildren(
+        ...posts.map((post) => {
+          const link = element(
+            'a',
+            'grid size-8 place-items-center rounded-md text-sm font-medium text-muted-foreground tabular-nums transition-colors hover:bg-accent hover:text-foreground aria-[current]:bg-accent aria-[current]:text-foreground',
+            post.id === id ? number : post.number,
+          ) as HTMLAnchorElement;
+          link.href = `#${post.id}`;
+          link.title = post.title;
+          if (post.id === id) link.setAttribute('aria-current', 'page');
+          return link;
+        }),
+      );
+    },
+    open(body) {
+      parts = split(body);
+      whole = body;
+      title = '문제';
+      history = (parts && entries(find('History').text)) ?? [];
+      $('#history').hidden = !parts || !entries(find('History').text);
+      drawHistory();
+      show();
+      if (!parts) return '정해진 제목으로 나눌 수 없어 글 전체를 열었습니다.';
+    },
+    body() {
+      commit();
+      return parts ? join(parts) : whole;
+    },
+    close: () => pane.close(),
+  });
+  const pane = createPane({
+    id: desk.id,
+    touch: desk.touch,
+    save: desk.save,
+    fail: (message) => desk.say(message, true),
+  });
+
+  const find = (name: Title) => parts!.list.find((part) => part.title === name)!;
+  const text = () => (parts ? find(title).text : whole);
+  /** 편집기에 적은 것을 지금 부분에 옮긴다. */
+  function commit() {
+    if (!paper.hidden) return;
+    const next = pane.text();
+    if (next === text()) return;
+    if (parts) find(title).text = next.trimEnd();
+    else whole = next;
+  }
+  const image = () => /^\s*(?:!\[[^\]]*\]\(([^\s()]+)\)\s*)?$/.exec(text());
+
+  /** 문제가 그림 한 장이면 그림만 보여 준다. */
+  function show(visual = true, typing = false) {
+    const tabs = parts ? parts.list.map((part) => part.title) : [];
+    if (!$('#history').hidden) tabs.splice(tabs.indexOf('History'), 1);
+    $('#tabs').replaceChildren(
+      ...tabs.map((name) => {
+        const button = element(
+          'button',
+          'h-8 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-selected:bg-accent aria-selected:text-foreground',
+          name,
+        ) as HTMLButtonElement;
+        button.type = 'button';
+        button.role = 'tab';
+        button.ariaSelected = String(name === title);
+        button.onclick = () => turn(() => (title = name));
+        return button;
+      }),
+    );
+    const picture = parts && title === '문제' && visual && !typing ? image() : null;
+    paper.hidden = !picture;
+    $('#pane').hidden = Boolean(picture);
+    mode.textContent = '원문';
+    if (picture) {
+      const [, src] = picture;
+      const shown = paper.querySelector('img')!;
+      shown.hidden = !src;
+      if (src) shown.src = /^(?:[a-z]+:|\/)/i.test(src) ? src : `file/${desk.id()}/${src}`;
+      $('#upload span').textContent = src ? '이미지 바꾸기' : '문제 이미지 넣기';
+      $('#type').hidden = Boolean(src);
+      return true;
+    }
+    const opened = pane.show(text(), visual);
+    if (!opened) mode.textContent = '편집기';
+    return opened;
+  }
+  /** 적던 것을 옮긴 뒤에 다른 부분이나 원문으로 바꾼다. */
+  function turn(change: () => void, visual = true) {
+    pane.close();
+    try {
+      commit();
+      change();
+      const failed = !show(visual) && visual;
+      desk.say(failed ? '편집기로 옮길 수 없어 원문으로 열었습니다.' : '');
+    } catch (error) {
+      desk.say((error as Error).message, true);
+    }
+  }
+  mode.onclick = () => turn(() => {}, paper.hidden && !pane.visual);
+  $('#type').onclick = () => show(true, true);
+
+  async function put(file?: File) {
+    if (!file) return;
+    try {
+      const { src } = await call('image', file, { name: file.name, id: desk.id() });
+      find('문제').text = `![${src.split('/').at(-1)}](${src})`;
+      show();
+      desk.touch();
+    } catch (error) {
+      desk.say((error as Error).message, true);
+    }
+  }
+  $('#upload').onclick = () => picker.click();
+  picker.onchange = () => {
+    put(picker.files![0]);
+    picker.value = '';
+  };
+  dropFiles((files, event) => {
+    if (!desk.open()) return;
+    if (paper.hidden) pane.drop(files, event);
+    else put(files.find((file) => file.type.startsWith('image/')));
+  });
+
+  function drawHistory() {
+    $('#entries').replaceChildren(
+      ...history.map((entry) => {
+        const row = $<HTMLTemplateElement>('#entry').content.firstElementChild!.cloneNode(true);
+        const [label, date] = (row as Element).querySelectorAll('input');
+        [label.value, date.value] = [entry.label, entry.date];
+        const update = () => {
+          find('History').text = record(history);
+          desk.touch();
+        };
+        label.onchange = () => {
+          entry.label = label.value.trim();
+          update();
+        };
+        date.onchange = () => {
+          entry.date = date.value.trim();
+          update();
+        };
+        (row as Element).querySelector<HTMLElement>('[data-remove]')!.onclick = () => {
+          history = history.filter((item) => item !== entry);
+          drawHistory();
+          update();
+        };
+        return row;
+      }),
+    );
+  }
+  const today = () =>
+    new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }).replaceAll('-', '.') + '.';
+  $('#add-entry').onclick = () => {
+    history.push({ mark: history.at(-1)?.mark ?? '* ', label: '', date: today() });
+    drawHistory();
+    $('#entries > :last-child input').focus();
+  };
+
+  desk.creator(
+    (form) => {
+      const next = Math.max(0, ...posts.map(({ number }) => Number(number) || 0)) + 1;
+      (form.elements.namedItem('number') as HTMLInputElement).value = String(next);
+    },
+    ({ number, title, subject }) => ({
+      id: `pasat-q${number}`,
+      values: { number: Number(number), title, subject },
+      body: `\n## 문제\n\n- - -\n\n## 해설\n\n- - -\n\n## 정답\n\n- - -\n\n## History\n* 최초 출제일: ${today()}\n`,
+    }),
+  );
+  await desk.start();
+</script>

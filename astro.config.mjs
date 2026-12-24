@@ -4,12 +4,13 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import admin from './scripts/admin.mjs';
 
 export default defineConfig({
   site: 'https://leesj.me',
   publicDir: './static',
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  integrations: [sitemap(), admin()],
   vite: { plugins: [tailwindcss()] },
   markdown: {
     processor: unified({

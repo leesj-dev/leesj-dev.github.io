@@ -1,0 +1,96 @@
+---
+// 관리 화면의 공통 틀. 사이트의 머리글과 제목을 따르고, R2에 올린 결과를 보여 준다.
+import { ArrowUpRight } from '@lucide/astro';
+import Site from '../layouts/Site.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Button from '../components/ui/Button.astro';
+import Calendar from '../components/ui/Calendar.astro';
+interface Props {
+  title: string;
+  /** 파일을 끌어 왔을 때의 안내 */
+  drop: string;
+}
+const { title, drop } = Astro.props;
+const { pathname } = Astro.url;
+const links = [
+  ['/posts/edit/', 'Posts'],
+  ['/pasat/edit/', 'PASAT'],
+  ['/photos/edit/', 'Photos'],
+  ['/music/edit/', 'Music'],
+];
+---
+
+<Site title={`${title} · Admin`}>
+  <div slot="intro" class="admin max-w-site mx-auto">
+    <header class="flex flex-wrap items-center gap-x-2 pt-3.5 pb-2 md:h-[72px] md:py-0">
+      <a
+        href="/posts/edit/"
+        aria-label="leesj.me Admin"
+        class="flex items-baseline gap-2 mr-auto whitespace-nowrap font-logo leading-none tracking-[-0.04em]"
+      >
+        <span class="text-[23px] font-bold">leesj.me</span>
+        <span class="text-[17px] font-medium text-muted-foreground">Admin</span>
+      </a>
+      <nav
+        aria-label="Admin"
+        class="flex items-center max-md:order-last max-md:w-full max-md:mt-2 max-md:-ml-2 md:gap-1"
+      >
+        {links.map(([href, name]) => (
+          <Button
+            variant="ghost"
+            size="sm"
+            class="tab relative max-md:px-2!"
+            href={href}
+            aria-current={href === pathname ? 'page' : undefined}
+          >
+            {name}
+          </Button>
+        ))}
+      </nav>
+      <Button
+        variant="outline"
+        size="sm"
+        class="md:ml-2"
+        href={pathname.replace('edit/', '')}
+        target="_blank"
+      >
+        사이트
+        <ArrowUpRight />
+      </Button>
+    </header>
+    <div class="flex items-center justify-end gap-3">
+      <p id="media" role="status" class="text-sm text-muted-foreground"></p>
+      <Button id="media-retry" variant="outline" size="sm" hidden>
+        다시 올리기
+      </Button>
+    </div>
+  </div>
+  <div class="admin pb-16">
+    <div id="title" class="flex flex-wrap items-end justify-between gap-x-4">
+      <PageHeader title={title} />
+      <div class="flex items-center gap-2 mb-10 md:mb-14">
+        <slot name="actions" />
+      </div>
+    </div>
+    <slot />
+  </div>
+  <Fragment slot="footer" />
+  <Calendar />
+  <div
+    id="drop"
+    class="fixed inset-0 z-50 grid place-items-center bg-background/85 pointer-events-none"
+    hidden
+  >
+    <p class="font-display text-4xl">{drop}</p>
+  </div>
+</Site>
+
+<style is:global>
+  .admin [hidden],
+  #drop[hidden] {
+    display: none !important;
+  }
+  .admin .failed {
+    color: light-dark(#b91c1c, #f87171);
+  }
+</style>

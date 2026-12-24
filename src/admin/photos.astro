@@ -1,0 +1,394 @@
+---
+// 맥에서만 여는 사진 관리 화면. scripts/admin.mjs가 개발 서버에만 붙인다.
+import { Plus } from '@lucide/astro';
+import Shell from './Shell.astro';
+import Button from '../components/ui/Button.astro';
+import Combobox from '../components/ui/Combobox.astro';
+import DatePicker from '../components/ui/DatePicker.astro';
+import Field from '../components/ui/Field.astro';
+import Input from '../components/ui/Input.astro';
+---
+
+<Shell title="Photos" drop="사진을 놓으면 추가합니다.">
+  <Fragment slot="actions">
+    <p id="notice" role="status" class="mr-1 text-sm text-muted-foreground"></p>
+    <Button id="undo" variant="outline" size="sm" hidden>
+      되돌리기
+    </Button>
+    <Button id="add" size="sm">
+      <Plus />
+      사진 추가
+    </Button>
+    <input id="files" type="file" accept="image/jpeg,image/png,image/tiff,.heic" multiple hidden />
+  </Fragment>
+  <div class="flex items-center gap-1 mb-7 md:mb-9">
+    {[
+      ['', '전체'],
+      ['todo', '작성 전'],
+    ].map(([name, label]) => (
+      <Button
+        variant="ghost"
+        size="sm"
+        class="aria-pressed:bg-accent"
+        data-filter={name}
+        aria-pressed={name ? undefined : 'true'}
+      >
+        {label}
+        <span class="text-xs font-normal text-muted-foreground tabular-nums" />
+      </Button>
+    ))}
+  </div>
+  <div class="grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_20rem]">
+    <div>
+      <div id="grid"></div>
+      <p id="empty" class="py-20 text-center text-sm text-muted-foreground" hidden>
+        설명과 장소를 모두 적었습니다.
+      </p>
+    </div>
+    <form id="editor" class="grid gap-5 md:sticky md:top-6" hidden>
+      <a target="_blank" class="grid h-56 place-items-center" aria-label="원래 크기로 보기">
+        <img class="max-h-56 max-w-full" alt="" />
+      </a>
+      <p id="facts" class="flex flex-wrap gap-x-2.5 text-xs text-muted-foreground tabular-nums"></p>
+      <Field label="설명">
+        <Input name="alt" />
+      </Field>
+      <div class="grid grid-cols-[2fr_3fr] gap-2">
+        <Field label="지역">
+          <Combobox name="region" options="regions" />
+        </Field>
+        <Field label="세부 장소">
+          <Combobox name="spot" options="spots" />
+        </Field>
+      </div>
+      <div id="hints" class="grid gap-2 text-xs text-muted-foreground" hidden>
+        <p></p>
+        <div class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <Field label="묶음">
+        <Combobox name="group" options="groups" />
+      </Field>
+      <Field label="촬영 시각">
+        <DatePicker name="date" time />
+      </Field>
+      <p id="status" role="status" class="min-h-5 text-sm text-muted-foreground"></p>
+      <div class="flex gap-2">
+        <Button id="replace" variant="outline" size="sm">
+          사진 교체
+        </Button>
+        <Button id="remove" variant="ghost" size="sm">
+          제외
+        </Button>
+      </div>
+      <input id="file" type="file" accept="image/jpeg,image/png,image/tiff,.heic" hidden />
+      <button type="submit" hidden></button>
+    </form>
+  </div>
+  <datalist id="regions"></datalist>
+  <datalist id="spots"></datalist>
+  <datalist id="groups"></datalist>
+</Shell>
+
+<style>
+  /* 마지막 줄의 사진이 늘어나지 않도록 남는 자리를 빈 요소가 채운다. */
+  #grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #grid::after {
+    content: '';
+    flex: 100000 1 0;
+  }
+  #grid :global(button) {
+    position: relative;
+    flex: calc(var(--r) * 100) 1 calc(var(--r) * 116px);
+    aspect-ratio: var(--r);
+    background: var(--c);
+  }
+  #grid :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+  #grid :global([aria-pressed='false'] .selection) {
+    display: none;
+  }
+  #grid :global(small) {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-size: 0.6875rem;
+  }
+</style>
+
+<script>
+  import { $, call, dropFiles, publish, say } from './client';
+
+  type Photo = {
+    id: string;
+    alt: string;
+    region?: string;
+    spot?: string;
+    date: string;
+    src: string;
+    width: number;
+    height: number;
+    color: string;
+  } & Partial<Record<'camera' | 'lens' | 'aperture' | 'shutter' | 'iso', string>>;
+  type Hint = { region: string; spots: string[]; note: string };
+
+  const [grid, editor, notice, status] = ['#grid', '#editor', '#notice', '#status'].map((id) =>
+    $(id),
+  );
+  const [adder, picker] = [$<HTMLInputElement>('#files'), $<HTMLInputElement>('#file')];
+  const undo = $<HTMLButtonElement>('#undo');
+  const input = (name: string) => $<HTMLInputElement>(`#editor [name=${name}]`);
+  const names = ['alt', 'region', 'spot', 'group', 'date'];
+  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+
+  let photos: Photo[] = [];
+  let groups: Record<string, string> = {};
+  let hints: Record<string, Hint | undefined> = {};
+  let selected = decodeURIComponent(location.hash.slice(1));
+  let todo = false;
+  let last = '';
+
+  const unfinished = ({ alt, region, date }: Photo) => !alt || !region || !date;
+  const visible = () =>
+    photos.filter((photo) => !todo || unfinished(photo) || photo.id === selected);
+  const current = () => photos.find(({ id }) => id === selected);
+
+  async function load() {
+    ({ photos, groups, hints } = await call('data'));
+    photos.sort((a, b) => (b.date || '9').localeCompare(a.date || '9'));
+    draw();
+  }
+
+  function options(list: string, values: (string | undefined)[]) {
+    const unique = [...new Set(values)].filter((value) => value !== undefined).sort();
+    $(list).replaceChildren(...unique.map((value) => new Option('', value)));
+  }
+
+  function draw() {
+    const list = visible();
+    [photos.length, photos.filter(unfinished).length].forEach((count, i) => {
+      filters[i].querySelector('span')!.textContent = String(count);
+    });
+    $('#empty').hidden = list.length > 0;
+    const old = new Map([...grid.children].map((el) => [(el as HTMLElement).dataset.src, el]));
+    grid.replaceChildren(
+      ...list.map((photo) => {
+        // 이미 그린 사진은 다시 써서 깜빡이지 않게 한다.
+        const button =
+          (old.get(photo.src) as HTMLButtonElement) ?? document.createElement('button');
+        if (!button.firstChild) {
+          button.type = 'button';
+          Object.assign(button.dataset, { id: photo.id, src: photo.src });
+          button.style.setProperty('--r', String(photo.width / photo.height));
+          button.style.setProperty('--c', photo.color);
+          const img = Object.assign(new Image(), { loading: 'lazy', src: `${photo.src}-640.avif` });
+          const mark = Object.assign(document.createElement('small'), { textContent: '작성 전' });
+          const frame = Object.assign(document.createElement('span'), { className: 'selection' });
+          button.append(img, mark, frame);
+        }
+        button.querySelector('img')!.alt = photo.alt || photo.id;
+        button.querySelector('small')!.hidden = !unfinished(photo);
+        button.ariaPressed = String(photo.id === selected);
+        return button;
+      }),
+    );
+    options(
+      '#regions',
+      photos.map(({ region }) => region),
+    );
+    options('#groups', Object.values(groups));
+    scope();
+  }
+
+  /** 적은 지역에 맞춰 묶음과 세부 장소의 후보를 바꾼다. */
+  function scope() {
+    const region = input('region').value.trim();
+    input('group').placeholder = region;
+    input('group').disabled = !region;
+    options(
+      '#spots',
+      photos.map((photo) => (photo.region === region ? photo.spot : undefined)),
+    );
+  }
+
+  function fill(photo: Photo) {
+    for (const name of names)
+      input(name).value =
+        name === 'group' ? (groups[photo.region ?? ''] ?? '') : (photo[name as 'alt'] ?? '');
+  }
+  function select(id: string) {
+    selected = id;
+    const photo = current();
+    editor.hidden = !photo;
+    history.replaceState(null, '', photo ? `#${id}` : location.pathname);
+    draw();
+    if (!photo) return;
+    fill(photo);
+    say(status, '');
+    const link = editor.querySelector('a')!;
+    link.href = `${photo.src}-2560.avif`;
+    Object.assign(link.firstElementChild!, { src: `${photo.src}-1280.avif`, alt: photo.alt });
+    const facts = [photo.id, photo.camera, photo.lens, photo.aperture, photo.shutter, photo.iso];
+    $('#facts').replaceChildren(
+      ...facts
+        .filter((fact) => fact !== undefined)
+        .map((fact) => Object.assign(document.createElement('span'), { textContent: fact })),
+    );
+    const hint = hints[id];
+    $('#hints').hidden = !hint;
+    if (hint) {
+      const [note, chips] = $('#hints').children;
+      note.textContent = `추천 장소 (${hint.note})`;
+      chips.replaceChildren(
+        ...hint.spots.map((spot) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className =
+            'rounded-full bg-secondary px-2.5 py-0.5 font-medium text-secondary-foreground transition-colors hover:bg-secondary/70';
+          chip.textContent = `${hint.region} ${spot}`;
+          chip.onclick = () => {
+            input('region').value = hint.region;
+            input('spot').value = spot;
+            save();
+          };
+          return chip;
+        }),
+      );
+    }
+    scope();
+    grid
+      .querySelector(`[data-id="${id}"]`)
+      ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  // 입력을 마친 순서대로 저장한다.
+  let queue = Promise.resolve();
+  function save() {
+    const photo = current();
+    if (!photo) return;
+    const body = Object.fromEntries(names.map((name) => [name, input(name).value]));
+    // 지역을 바꾸면 묶음은 새 지역의 것을 다시 읽는다.
+    if (body.region.trim() !== (photo.region ?? '')) delete body.group;
+    const { id } = photo;
+    queue = queue.then(async () => {
+      try {
+        await call('edit', { id, ...body });
+        await load();
+        if (id !== selected) return;
+        const typing = editor.contains(document.activeElement) && document.activeElement;
+        const saved = current()!;
+        for (const name of names)
+          if (input(name) !== typing)
+            input(name).value =
+              name === 'group' ? (groups[saved.region ?? ''] ?? '') : (saved[name as 'alt'] ?? '');
+        say(status, '저장했습니다.');
+      } catch (error) {
+        const where = id === selected ? '' : `${id}: `;
+        say(status, `${where}저장하지 못했습니다. ${(error as Error).message}`, true);
+      }
+    });
+  }
+
+  async function upload(files: File[], id?: string) {
+    const added: string[] = [];
+    const failed: string[] = [];
+    let unread = false;
+    undo.hidden = true;
+    for (const [i, file] of files.entries()) {
+      say(notice, `${files.length}장 중 ${i + 1}번째 사진을 변환하고 있습니다.`);
+      try {
+        const result = await call('add', file, { name: file.name, ...(id && { id }) });
+        added.push(result.id);
+        unread ||= result.unread;
+      } catch (error) {
+        failed.push(`${file.name}: ${(error as Error).message}`);
+      }
+    }
+    await load();
+    if (added.length) {
+      select(added[0]);
+      publish();
+    }
+    const done = added.length ? `${added.length}장을 ${id ? '교체' : '추가'}했습니다. ` : '';
+    const missed = unread ? '사진 앱을 읽을 권한이 없어 장소는 추천하지 못했습니다. ' : '';
+    say(notice, done + missed + failed.join(' '), failed.length > 0);
+  }
+
+  grid.onclick = (e) => {
+    const button = (e.target as Element).closest('button');
+    if (button) select(button.dataset.id!);
+  };
+  grid.onkeydown = (e) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    const list = visible();
+    const next = step && list[list.findIndex(({ id }) => id === selected) + step];
+    if (!next) return;
+    e.preventDefault();
+    select(next.id);
+    grid.querySelector<HTMLElement>(`[data-id="${next.id}"]`)?.focus({ preventScroll: true });
+  };
+  for (const filter of filters)
+    filter.onclick = () => {
+      todo = filter.dataset.filter === 'todo';
+      for (const other of filters) other.ariaPressed = String(other === filter);
+      const list = photos.filter(unfinished);
+      if (todo) select(list.some(({ id }) => id === selected) ? selected : (list[0]?.id ?? ''));
+      else draw();
+    };
+
+  editor.onchange = (e) => {
+    if ((e.target as HTMLInputElement).name) save();
+  };
+  input('region').oninput = scope;
+  editor.onsubmit = (e) => {
+    e.preventDefault();
+    (document.activeElement as HTMLElement).blur();
+  };
+  $('#add').onclick = () => adder.click();
+  $('#replace').onclick = () => picker.click();
+  adder.onchange = () => {
+    upload([...adder.files!]);
+    adder.value = '';
+  };
+  picker.onchange = () => {
+    upload([...picker.files!], selected);
+    picker.value = '';
+  };
+  $('#remove').onclick = async () => {
+    const list = visible();
+    const at = list.findIndex(({ id }) => id === selected);
+    last = selected;
+    await queue;
+    await call('remove', { id: last });
+    await load();
+    select((list[at + 1] ?? list[at - 1])?.id ?? '');
+    say(notice, `${last} 사진을 제외했습니다.`);
+    undo.hidden = false;
+  };
+  undo.onclick = async () => {
+    undo.hidden = true;
+    try {
+      await call('restore', { id: last });
+      publish();
+      await load();
+      select(last);
+      say(notice, '');
+    } catch (error) {
+      say(notice, (error as Error).message, true);
+    }
+  };
+
+  dropFiles((files) => upload(files));
+
+  await load();
+  select(current() ? selected : (photos[0]?.id ?? ''));
+</script>

@@ -1,0 +1,24 @@
+---
+// 새 글을 만드는 대화상자. 칸은 slot으로 받는다.
+import Button from '../components/ui/Button.astro';
+interface Props {
+  title: string;
+}
+---
+
+<dialog
+  id="creator"
+  class="w-[min(26rem,calc(100vw-2rem))] m-auto p-6 rounded-lg border bg-popover text-foreground backdrop:bg-black/40"
+>
+  <form class="grid gap-5">
+    <h2 class="text-lg leading-none font-semibold">{Astro.props.title}</h2>
+    <slot />
+    <p id="refused" role="alert" class="failed text-sm" hidden></p>
+    <div class="flex justify-end gap-2">
+      <Button id="cancel" variant="outline">
+        취소
+      </Button>
+      <Button type="submit">만들기</Button>
+    </div>
+  </form>
+</dialog>

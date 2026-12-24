@@ -1,0 +1,267 @@
+---
+// 맥에서만 여는 글쓰기 화면. scripts/admin.mjs가 개발 서버에만 붙인다.
+import { ArrowLeft, Plus } from '@lucide/astro';
+import Creator from './Creator.astro';
+import DraftBadge from './DraftBadge.astro';
+import Pane from './Pane.astro';
+import Shell from './Shell.astro';
+import Button from '../components/ui/Button.astro';
+import Combobox from '../components/ui/Combobox.astro';
+import DatePicker from '../components/ui/DatePicker.astro';
+import Field from '../components/ui/Field.astro';
+import Input from '../components/ui/Input.astro';
+import Select from '../components/ui/Select.astro';
+import Switch from '../components/ui/Switch.astro';
+import Textarea from '../components/ui/Textarea.astro';
+---
+
+<Shell title="Posts" drop="이미지를 놓으면 글에 넣습니다.">
+  <Button slot="actions" id="new" size="sm">
+    <Plus />새 글
+  </Button>
+  <section id="list">
+    <div class="flex items-center gap-1 mb-5 -ml-3">
+      {[
+        ['', '전체'],
+        ['draft', '초안'],
+      ].map(([name, label]) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          class="aria-pressed:bg-accent"
+          data-filter={name}
+          aria-pressed={name ? undefined : 'true'}
+        >
+          {label}
+          <span class="text-xs font-normal text-muted-foreground tabular-nums" />
+        </Button>
+      ))}
+    </div>
+    <ul id="posts"></ul>
+  </section>
+
+  <section id="write" class="pt-2 md:pt-6" hidden>
+    <div class="flex items-center gap-2 mb-5">
+      <Button id="back" variant="ghost" size="sm" class="-ml-3">
+        <ArrowLeft />
+        Posts
+      </Button>
+      <p id="status" role="status" class="ml-auto text-sm text-muted-foreground"></p>
+      <Button id="mode" variant="outline" size="sm">
+        원문
+      </Button>
+      <Button id="view" variant="outline" size="sm" href="/" target="_blank">
+        글 보기
+      </Button>
+    </div>
+    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div class="min-w-0">
+        <Pane />
+      </div>
+      <form id="fields" class="grid gap-5 lg:sticky lg:top-6">
+        <Field label="제목">
+          <Textarea name="title" rows="1" />
+        </Field>
+        <div class="grid grid-cols-[12rem_minmax(0,1fr)] gap-2">
+          <Field label="작성 시각">
+            <DatePicker name="date" time />
+          </Field>
+          <Field label="작성자">
+            <Input name="author" />
+          </Field>
+        </div>
+        <div class="grid grid-cols-[12rem_minmax(0,1fr)] gap-2">
+          <Field label="카테고리">
+            <Combobox name="categories" options="categories" words />
+          </Field>
+          <Field label="이모지">
+            <Input name="emoji" />
+          </Field>
+        </div>
+        <Field label="태그">
+          <Input name="tags" />
+        </Field>
+        <Field label="요약">
+          <Textarea name="description" rows="2" />
+        </Field>
+        <div class="grid gap-3">
+          <Field label="표지">
+            <Select name="cover" />
+          </Field>
+          <img id="cover" class="w-full aspect-3/2 rounded-lg object-cover" alt="" />
+          <Button id="upload-cover" variant="outline" size="sm">
+            표지 추가
+          </Button>
+          <input id="cover-file" type="file" accept="image/*" hidden />
+        </div>
+        <label class="flex items-center justify-between text-sm font-medium">
+          초안
+          <Switch name="draft" />
+        </label>
+      </form>
+    </div>
+  </section>
+
+  <Creator title="새 글">
+    <Field label="제목">
+      <Input name="title" required />
+    </Field>
+    <Field label="주소">
+      <Input
+        name="id"
+        pattern="[a-z0-9]+(-[a-z0-9]+)*"
+        title="영문 소문자, 숫자, 하이픈"
+        required
+      />
+    </Field>
+    <Field label="카테고리">
+      <Combobox name="categories" options="categories" words required />
+    </Field>
+  </Creator>
+  <datalist id="categories"></datalist>
+  <DraftBadge />
+</Shell>
+
+<style>
+  #posts :global(a) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 5.5rem;
+    gap: 1rem;
+    align-items: baseline;
+    margin-inline: -0.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-md);
+  }
+  #posts :global(a:hover) {
+    background: var(--color-accent);
+  }
+  #posts :global(strong) {
+    font-weight: 500;
+  }
+  #posts :global(small),
+  #posts :global(time) {
+    color: var(--color-muted-foreground);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #posts :global(time) {
+    text-align: right;
+  }
+</style>
+
+<script>
+  import { $, call, draftBadge, dropFiles } from './client';
+  import { createDesk, type Post } from './desk';
+  import { createPane } from './pane';
+
+  const mode = $<HTMLButtonElement>('#mode');
+  const filters = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  let posts: Post[] = [];
+  let covers: string[] = [];
+  let filter = '';
+
+  function draw() {
+    const shown = (name: string) => posts.filter(({ draft }) => !name || draft);
+    for (const button of filters) {
+      button.ariaPressed = String(button.dataset.filter === filter);
+      button.querySelector('span')!.textContent = String(shown(button.dataset.filter!).length);
+    }
+    const text = (tag: string, content: unknown) =>
+      Object.assign(document.createElement(tag), { textContent: String(content ?? '') });
+    $('#posts').replaceChildren(
+      ...shown(filter)
+        .toSorted((a, b) => b.date.localeCompare(a.date))
+        .map((post) => {
+          const [row, link] = [document.createElement('li'), document.createElement('a')];
+          link.href = `#${post.id}`;
+          const kind = text('small', post.categories);
+          if (post.draft && !filter) kind.prepend(draftBadge());
+          link.append(
+            text('strong', post.title),
+            kind,
+            text('time', post.date.slice(0, 10).replaceAll('-', '.')),
+          );
+          row.append(link);
+          return row;
+        }),
+    );
+    const names = posts.flatMap(({ categories }) => String(categories ?? '').split(/\s+/));
+    const unique = [...new Set(names)].filter(Boolean).sort();
+    $('#categories').replaceChildren(...unique.map((name) => new Option('', name)));
+  }
+
+  const desk = createDesk({
+    order: 'cover emoji title date author tags categories description draft'.split(' '),
+    list(...data) {
+      [posts, covers] = data;
+      draw();
+    },
+    fill({ cover = '' }, { id }) {
+      const list = [...new Set([...covers, String(cover)])].filter(Boolean).sort();
+      $('#fields [name=cover]').replaceChildren(
+        new Option('없음', ''),
+        ...list.map((path) => new Option(path.split('/').at(-1), path)),
+      );
+      const image = $<HTMLImageElement>('#cover');
+      image.hidden = !cover;
+      if (cover) image.src = String(cover);
+      $<HTMLAnchorElement>('#view').href = `/${id}/`;
+    },
+    open: (body) => (show(body) ? '' : '편집기로 옮길 수 없어 원문으로 열었습니다.'),
+    body: () => pane.text(),
+    close: () => pane.close(),
+  });
+  const pane = createPane({
+    id: desk.id,
+    touch: desk.touch,
+    save: desk.save,
+    fail: (message) => desk.say(message, true),
+  });
+  function show(body: string, visual = true) {
+    const shown = pane.show(body, visual);
+    mode.textContent = shown ? '원문' : '편집기';
+    return shown;
+  }
+  mode.onclick = () => {
+    pane.close();
+    try {
+      const asked = !pane.visual;
+      const failed = !show(pane.text(), asked) && asked;
+      desk.say(failed ? '편집기로 옮길 수 없는 내용이 있습니다.' : '', failed);
+    } catch (error) {
+      desk.say((error as Error).message, true);
+    }
+  };
+
+  $('#upload-cover').onclick = () => $('#cover-file').click();
+  $('#cover-file').onchange = async ({ target }) => {
+    const element = target as HTMLInputElement;
+    const [file] = element.files!;
+    element.value = '';
+    if (!file) return;
+    try {
+      const { src } = await call('image', file, { name: file.name, id: desk.id(), cover: '1' });
+      covers = [...new Set([...covers, src])];
+      desk.set('cover', src);
+    } catch (error) {
+      desk.say((error as Error).message, true);
+    }
+  };
+  for (const button of filters)
+    button.onclick = () => {
+      filter = button.dataset.filter!;
+      draw();
+    };
+  dropFiles((files, event) => {
+    if (desk.open()) pane.drop(files, event);
+  });
+  desk.creator(
+    () => {},
+    ({ id, title, categories }) => ({
+      id,
+      values: { emoji: '📝', author: '이승준', title, categories },
+      body: '\n',
+    }),
+  );
+  await desk.start();
+</script>

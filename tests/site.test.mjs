@@ -5,7 +5,7 @@ import remarkMath from 'remark-math';
 import { visit } from 'unist-util-visit';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, globSync, readFileSync, readdirSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
 const parse = (file, contentType = 'text/html') =>
@@ -15,7 +15,7 @@ const all = (root, selector) => [...root.querySelectorAll(selector)];
 const links = (path, selector) => all(page(path), selector).map((a) => a.getAttribute('href'));
 const posts = links('/posts/', '#posts a');
 const problems = links('/pasat/', 'main ol a');
-/** 공개된 원본. Pages CMS로 내용을 바꿔도 통과하도록 기대값은 여기에서 구한다. */
+/** 공개된 원본. 내용을 바꿔도 통과하도록 기대값은 여기에서 구한다. */
 const sources = (folder) =>
   readdirSync(`content/${folder}`, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -136,6 +136,14 @@ test('사진을 빠짐없이 최신순으로 보여 준다', () => {
   }
   const regions = new Set(photos.flatMap((photo) => group(photo) ?? []));
   assert.equal(all(document, '#regions a').length, regions.size + 1);
+});
+test('관리 화면과 편집기 코드는 사이트에 싣지 않는다', () => {
+  assert.deepEqual(globSync('dist/{posts,pasat,photos,music}/edit'), []);
+  for (const path of pages) assert.equal(all(page(path), 'a[href*="/edit/"]').length, 0, path);
+  const scripts = globSync('dist/**/*.js');
+  assert.ok(scripts.length > 0);
+  for (const file of scripts)
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /prosemirror|tiptap/i, file);
 });
 test('오른쪽 목차는 하위 제목과 수식 앵커를 보존한다', () => {
   for (const path of problems) {

@@ -7,25 +7,32 @@ Astro와 Tailwind CSS로 빌드하는 정적 블로그. Node 26과 npm을 사용
 - `npm test`로 타입 검사, 정적 빌드, 생성된 페이지 검사를 실행합니다.
 - `npm run preview`로 빌드 결과를 확인합니다.
 
-## 웹에서 편집
+## 관리 화면
 
-[Pages CMS](https://app.pagescms.org)에서 글, Projects, PASAT, Music, About을 편집합니다. 저장하면 `master`에 커밋되고, 검사를 통과하면 배포됩니다. 형식이 맞지 않으면 배포가 멈추고 기존 사이트가 유지됩니다. 편집 화면은 `.pages.yml`에서 정합니다.
+`npm run dev`를 실행하면 글, PASAT, 사진, 음악을 고치는 화면이 함께 열립니다. 개발 서버를 켠 맥에서만 열리고 빌드한 사이트에는 들어가지 않습니다. 적은 내용은 바로 파일에 저장되며, 커밋하고 푸시해야 사이트에 반영됩니다.
 
-| 메뉴     | 파일                                   |
-| -------- | -------------------------------------- |
-| 글       | `content/posts/<주소>/index.md`        |
-| Projects | `content/projects.json`                |
-| PASAT    | `content/pasat/pasat-q<번호>/index.md` |
-| Music    | `content/music.json`                   |
-| About    | `content/about.json`                   |
+| 화면                                 | 파일                                          |
+| ------------------------------------ | --------------------------------------------- |
+| `http://localhost:4321/posts/edit/`  | `content/posts/<주소>/index.md`               |
+| `http://localhost:4321/pasat/edit/`  | `content/pasat/pasat-q<번호>/index.md`        |
+| `http://localhost:4321/photos/edit/` | `content/photos.json`, `content/regions.json` |
+| `http://localhost:4321/music/edit/`  | `content/music.json`                          |
+
+Projects와 About은 `content/projects.json`과 `content/about.json`을 직접 고칩니다.
+
+추가하거나 바꾼 사진과 음원은 R2의 `leesj-media` 버킷에도 올립니다. 먼저 `npx wrangler login`으로 로그인해야 합니다. 올리지 못한 파일은 화면 위에 이유와 함께 표시되고, `다시 올리기`를 누르면 다시 올립니다. 사진이나 곡을 빼도 R2의 파일은 지우지 않습니다.
+
+화면은 `src/admin`에, 파일을 읽고 쓰는 코드는 `scripts/admin`에 있습니다.
 
 ## 글 작성
 
-새 글은 `주소`에 적은 이름으로 폴더가 생깁니다. 폴더 이름은 글 주소와 Utterances 댓글, 조회수에 사용합니다. 카테고리는 공백으로 구분합니다. 작성 시각은 한국 시간입니다. `draft: true`인 글은 빌드에서 제외되지만 Git에는 남습니다.
+새 글의 주소는 폴더 이름이 되며, 글 주소와 Utterances 댓글, 조회수에 사용합니다. 카테고리는 공백으로 구분합니다. 작성 시각은 한국 시간입니다. 새 글은 초안으로 시작하고, `draft: true`인 글은 빌드에서 제외되지만 Git에는 남습니다.
 
-수식이 있는 글은 Source 모드에서 편집합니다. 인라인은 `$x$`, 블록은 별도 줄의 `$$`로 감쌉니다. 통화 기호는 `\$`로 이스케이프합니다. 수식, 상대 경로 이미지, HTML이 포함된 글은 시각 편집기에서 저장하기 전에 별도 브랜치에서 변경 내용을 확인합니다.
+본문은 1초 동안 입력이 없으면 저장됩니다. 고치지 않은 부분의 원문은 바꾸지 않습니다. HTML과 각주처럼 편집기가 표현하지 못하는 부분은 원문 그대로 보이며, 누르면 고칠 수 있습니다. `원문`을 누르면 글 전체를 Markdown으로 고칩니다.
 
-기존 이미지는 글과 같은 폴더에 둡니다. Pages CMS 신규 업로드는 `static/uploads`에 저장합니다.
+인라인 수식은 `$x$`, 블록 수식은 별도 줄에 `$$x$$`를 치면 만들어집니다. 원문에서는 통화 기호를 `\$`로 이스케이프합니다.
+
+기존 이미지는 글과 같은 폴더에 있습니다. 새로 넣은 이미지는 `static/uploads`에, 표지는 `static/uploads/covers`에 저장합니다.
 
 ## 첫 화면
 
@@ -52,7 +59,7 @@ uv run --no-project --with pillow --with numpy --with scipy --with imagecodecs p
 
 ## PASAT
 
-`content/pasat`의 글은 `/pasat/<번호>/`에 문제 화면으로 실립니다. 본문에는 `문제`, `해설`, `정답`, `History` 제목(`##`)이 있어야 하며, 빠지면 빌드가 실패합니다. `Comment`는 없어도 됩니다.
+`content/pasat`의 글은 `/pasat/<번호>/`에 문제 화면으로 실립니다. 본문에는 `문제`, `해설`, `정답`, `History` 제목(`##`)이 있어야 하며, 빠지면 빌드가 실패합니다. `Comment`는 없어도 됩니다. 관리 화면은 이 제목을 기준으로 본문을 나누어 보여 줍니다.
 
 ## 프로젝트
 
@@ -60,7 +67,7 @@ uv run --no-project --with pillow --with numpy --with scipy --with imagecodecs p
 
 ## 음악
 
-`content/music.json`이 곡 순서와 파일 경로를 관리합니다. 기본값은 `static/music`입니다. R2에 같은 `music/` 경로로 파일을 복사하고 공개 도메인에서 재생을 확인한 뒤 `PUBLIC_MEDIA_ORIGIN`에 HTTPS 원본 주소를 지정합니다. 로컬 빌드에는 환경 변수, GitHub Actions에는 저장소 변수를 사용합니다. 기존 파일은 이전 확인 후 별도로 정리합니다.
+`content/music.json`이 곡 순서와 파일 경로를 관리합니다. 관리 화면에서는 줄 앞의 손잡이를 끌거나, 손잡이에서 위아래 화살표 키를 눌러 순서를 바꿉니다. 기본값은 `static/music`입니다. R2에 같은 `music/` 경로로 파일이 있고 공개 도메인에서 재생되는지 확인한 뒤 `PUBLIC_MEDIA_ORIGIN`에 HTTPS 원본 주소를 지정합니다. 로컬 빌드에는 환경 변수, GitHub Actions에는 저장소 변수를 사용합니다. 기존 파일은 이전 확인 후 별도로 정리합니다.
 
 `follow`가 있는 곡은 재생 위치를 따라가는 악보를 보여 줍니다. `content/scores.json`에 MuseScore 원본 이름을 적고 `node scripts/score.mjs Band_1`을 실행하면 `static/scores`에 악보가 생깁니다. MuseScore 4가 필요하며, 음원의 템포가 악보와 다른 구간은 `sync`에 `[악보의 초, 음원의 초]`로 적습니다.
 
@@ -70,7 +77,7 @@ uv run --no-project --with pillow --with numpy --with scipy --with imagecodecs p
 - `content/regions.json`: 여러 지역을 `"도쿄": "일본"`처럼 한 이름으로 묶습니다. 적지 않은 지역은 지역 이름으로 묶입니다.
 - `static/photos`: 긴 변 640, 1280, 2560px의 AVIF입니다. 위치를 비롯한 메타데이터는 옮기지 않으며, Git에는 넣지 않습니다.
 
-사진 처리에는 exiftool을 씁니다. 추가한 사진은 R2에도 올립니다.
+사진 앱에 같은 곳이나 같은 때에 찍은 사진이 있으면 장소를 추천합니다. 이때 개발 서버를 실행한 터미널에 전체 디스크 접근 권한이 필요합니다. 사진 처리에는 exiftool을 씁니다. 명령으로도 사진을 추가하고 뺄 수 있습니다.
 
 ```bash
 node scripts/photos.mjs ~/Pictures/DSC06474.jpg

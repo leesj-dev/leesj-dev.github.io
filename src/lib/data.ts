@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
 
-/** Pages CMS는 비운 항목을 빈 문자열이나 null로 저장할 수 있다. */
+/** 빈 문자열이나 null로 비워 둔 항목은 없는 것으로 본다. */
 const blank = (value: unknown) => (value === '' || value === null ? undefined : value);
 export const optional = <T extends z.ZodType>(schema: T) => z.preprocess(blank, schema.optional());
 

@@ -85,17 +85,19 @@ const canonical = new URL(pathname, Astro.site);
       <main class="flex-1">
         <slot />
       </main>
-      <footer class="mt-24 border-t py-6 text-sm text-muted-foreground flex items-center justify-between">
-        <span>
-          © 2022–{new Date().getFullYear()} 이승준{' '}
-          <a class="ml-3 transition-colors hover:text-foreground" href="/rss.xml">
-            RSS
-          </a>
-        </span>
-        <div class="-mr-2.5">
-          <Social />
-        </div>
-      </footer>
+      <slot name="footer">
+        <footer class="mt-24 border-t py-6 text-sm text-muted-foreground flex items-center justify-between">
+          <span>
+            © 2022–{new Date().getFullYear()} 이승준{' '}
+            <a class="ml-3 transition-colors hover:text-foreground" href="/rss.xml">
+              RSS
+            </a>
+          </span>
+          <div class="-mr-2.5">
+            <Social />
+          </div>
+        </footer>
+      </slot>
     </div>
     <Scrollbar />
     <script>
