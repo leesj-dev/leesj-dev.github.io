@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
+    "check": "astro sync && tsc --noEmit --runExternalCode",
     "test": "npm run check && npm run build && node --test tests/*.test.mjs",
     "format": "prettier --write src astro.config.mjs tests"
   },
@@ -31,16 +31,26 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-code": "^3.35.3",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "@types/node": "^26.6.12",
     "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
+    "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
-    "typescript": "^6.0.3",
+    "remark-stringify": "^11.0.0",
+    "shiki": "^4.8.2",
+    "typescript": "^7.1.2",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
-    "wrangler": "^4.177.0"
+    "wrangler": "^4.177.0",
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "katex": "$katex",
