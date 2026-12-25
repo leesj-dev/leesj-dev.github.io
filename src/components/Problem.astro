@@ -58,16 +58,16 @@ const outline = [
 </div>
 <style>
   /* 문제는 검은 글자의 이미지이므로 다크 모드에서도 흰 종이 위에 둔다. */
+  /* 늘리면 글자가 본문보다 커지므로 원래 크기로 두고, 넘칠 때만 줄인다. */
   .question :global(img) {
-    width: 100%;
-    max-width: 40rem;
+    max-width: min(100%, 40rem);
     max-height: none;
     margin: 0;
     padding: 0;
   }
   @media (prefers-color-scheme: dark) {
     .question :global(img) {
-      max-width: none;
+      max-width: min(100%, 43rem);
       padding: 1.5rem;
     }
   }
