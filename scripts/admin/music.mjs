@@ -44,11 +44,13 @@ export const actions = {
     const text = readFileSync(list, 'utf8');
     if (digest(text) !== version)
       throw new Error('music.json이 다른 곳에서 바뀌었습니다. 화면을 새로 고쳐 주세요.');
+    // 음원은 Git에 없어서, 원래 적혀 있던 곡은 파일이 없어도 된다.
+    const listed = new Set(JSON.parse(text).map(({ audio }) => audio));
     for (const { title, date, audio, follow } of tracks) {
       if (!title?.trim()) throw new Error('곡 이름을 적어 주세요.');
       if (!/^\d{4}\.\d{2}\.\d{2}\.$/.test(date))
         throw new Error('날짜를 2026.01.31.처럼 적어 주세요.');
-      for (const path of [audio, follow])
+      for (const path of [listed.has(audio) ? undefined : audio, follow])
         if (path?.startsWith('/') && !existsSync(`static${path}`))
           throw new Error(`없는 파일입니다: ${path}`);
     }
@@ -73,9 +75,12 @@ export const uploads = {
       await pipeline(request, createWriteStream(received));
       if (!statSync(received).size) throw new Error('빈 파일입니다.');
       const same = (path) => readFileSync(path).equals(readFileSync(received));
+      // 이 컴퓨터에 없는 곡의 이름도 피한다. 그대로 올리면 R2의 파일을 덮어쓴다.
+      const listed = new Set(load().tracks.map(({ audio }) => audio));
+      const taken = (path) =>
+        existsSync(path) ? !same(path) : listed.has(path.slice('static'.length));
       let path = `${folder}/${base}${extension}`;
-      for (let n = 2; existsSync(path) && !same(path); n++)
-        path = `${folder}/${base}_${n}${extension}`;
+      for (let n = 2; taken(path); n++) path = `${folder}/${base}_${n}${extension}`;
       if (!existsSync(path)) renameSync(received, path);
       enqueue([path]);
       return { audio: path.slice('static'.length), title: title.replaceAll('_', ' ') };

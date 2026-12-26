@@ -35,6 +35,8 @@ const pages = [
   ...posts,
   ...problems,
 ];
+// 음원은 Git에 없으므로, 내려받지 않은 곳에서는 음원 파일이 있는지 보지 않는다.
+const downloaded = existsSync('static/music');
 
 test('모든 페이지와 내부 링크가 존재한다', () => {
   const ids = (folder) => sources(folder).map(({ id }) => id);
@@ -62,6 +64,7 @@ test('모든 페이지와 내부 링크가 존재한다', () => {
       const url = el.getAttribute('href') ?? el.getAttribute('src');
       const { pathname } = new URL(url, 'https://leesj.me');
       const file = 'dist' + decodeURI(pathname) + (pathname.endsWith('/') ? 'index.html' : '');
+      if (!downloaded && /^\/music\/.+\.\w+$/.test(pathname)) continue;
       assert.ok(existsSync(file), `${path}: ${pathname}`);
     }
   }
@@ -96,8 +99,8 @@ test('음원과 악보가 연결된다', () => {
   const urls = all(document, 'a.track').map((a) => a.getAttribute('href'));
   assert.equal(urls.length, tracks.length);
   for (const url of urls) {
-    if (url.startsWith('/')) assert.ok(existsSync('dist' + decodeURI(url)), url);
-    else assert.equal(new URL(url).protocol, 'https:');
+    if (!url.startsWith('/')) assert.equal(new URL(url).protocol, 'https:');
+    else if (downloaded) assert.ok(existsSync('dist' + decodeURI(url)), url);
   }
   const followed = all(document, '[data-follow]');
   assert.equal(followed.length, tracks.filter(({ follow }) => follow).length);

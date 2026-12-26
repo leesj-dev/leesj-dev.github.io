@@ -9,14 +9,14 @@ Astro와 Tailwind CSS로 빌드하는 정적 블로그. Node 26과 npm을 사용
 
 ## 관리 화면
 
-`npm run dev`를 실행하면 글, PASAT, 사진, 음악을 고치는 화면이 함께 열립니다. 개발 서버를 켠 맥에서만 열리고 빌드한 사이트에는 들어가지 않습니다. 적은 내용은 바로 파일에 저장되며, 커밋하고 푸시해야 사이트에 반영됩니다.
+`npm run dev`를 실행하면 글, PASAT, 음악, 사진을 고치는 화면이 함께 열립니다. 개발 서버를 켠 맥에서만 열리고 빌드한 사이트에는 들어가지 않습니다. 적은 내용은 바로 파일에 저장되며, 커밋하고 푸시해야 사이트에 반영됩니다.
 
 | 화면                                 | 파일                                          |
 | ------------------------------------ | --------------------------------------------- |
 | `http://localhost:4321/posts/edit/`  | `content/posts/<주소>/index.md`               |
 | `http://localhost:4321/pasat/edit/`  | `content/pasat/pasat-q<번호>/index.md`        |
-| `http://localhost:4321/photos/edit/` | `content/photos.json`, `content/regions.json` |
 | `http://localhost:4321/music/edit/`  | `content/music.json`                          |
+| `http://localhost:4321/photos/edit/` | `content/photos.json`, `content/regions.json` |
 
 Projects와 About은 `content/projects.json`과 `content/about.json`을 직접 고칩니다.
 
@@ -33,6 +33,34 @@ Projects와 About은 `content/projects.json`과 `content/about.json`을 직접 �
 본문에 Markdown을 치거나 붙여 넣으면 서식이 되고, 복사하면 Markdown으로 나갑니다. 인라인 수식은 `$x$`, 블록 수식은 별도 줄에 `$$x$$`를 치거나 `$$`를 치고 Enter를 눌러 넣습니다. `$5`와 `$6`처럼 `$`의 안쪽이 빈칸이거나 닫는 `$` 뒤에 숫자가 오면 글자로 남습니다. 기호를 글자로 적으려면 `\*`처럼 백슬래시를 붙입니다. 원문에서는 통화 기호를 `\$`로 이스케이프합니다.
 
 기존 이미지는 글과 같은 폴더에 있습니다. 새로 넣은 이미지는 `static/uploads`에, 표지는 `static/uploads/covers`에 저장합니다.
+
+## 프로젝트
+
+`content/projects.json`에서 순서, 설명, 링크를 관리하고 이미지는 `src/assets/projects`에 둡니다. 비공개 저장소는 `repo`를 비우고 `site`를 적습니다.
+
+## PASAT
+
+`content/pasat`의 글은 `/pasat/<번호>/`에 문제 화면으로 실립니다. 본문에는 `문제`, `해설`, `정답`, `History` 제목(`##`)이 있어야 하며, 빠지면 빌드가 실패합니다. `Comment`는 없어도 됩니다. 관리 화면은 이 제목을 기준으로 본문을 나누어 보여 줍니다.
+
+## 음악
+
+`content/music.json`이 곡 순서와 파일 경로를 관리합니다. 관리 화면에서는 줄 앞의 손잡이를 끌거나, 손잡이에서 위아래 화살표 키를 눌러 순서를 바꿉니다. 음원은 `static/music`에 두고 R2에 올리며, Git에는 넣지 않습니다. 배포한 사이트는 `PUBLIC_MEDIA_ORIGIN`(GitHub 저장소 변수)의 주소에서 음원을 받습니다. 저장소를 새로 받으면 음원이 없으므로, 개발 서버에서 들으려면 R2의 `music/` 파일을 `static/music`에 내려받습니다.
+
+`follow`가 있는 곡은 재생 위치를 따라가는 악보를 보여 줍니다. `content/scores.json`에 MuseScore 원본 이름을 적고 `node scripts/score.mjs Band_1`을 실행하면 `static/scores`에 악보가 생깁니다. MuseScore 4가 필요하며, 음원의 템포가 악보와 다른 구간은 `sync`에 `[악보의 초, 음원의 초]`로 적습니다.
+
+## 사진
+
+- `content/photos.json`: 사진마다 설명(`alt`), 지역(`region`), 세부 장소(`spot`), 촬영 정보를 적습니다. 설명이 비어 있으면 빌드가 멈춥니다.
+- `content/regions.json`: 여러 지역을 `"도쿄": "일본"`처럼 한 이름으로 묶습니다. 적지 않은 지역은 지역 이름으로 묶입니다.
+- `static/photos`: 긴 변 640, 1280, 2560px의 AVIF입니다. 위치를 비롯한 메타데이터는 옮기지 않으며, Git에는 넣지 않습니다.
+
+사진 앱에 같은 곳이나 같은 때에 찍은 사진이 있으면 장소를 추천합니다. 이때 개발 서버를 실행한 터미널에 전체 디스크 접근 권한이 필요합니다. 사진 처리에는 exiftool을 씁니다. 명령으로도 사진을 추가하고 뺄 수 있습니다.
+
+```bash
+node scripts/photos.mjs ~/Pictures/DSC06474.jpg
+node scripts/photos.mjs kyoto=~/Pictures/DSC06474.jpg
+node scripts/photos.mjs --remove dsc06474
+```
 
 ## 첫 화면
 
@@ -59,34 +87,6 @@ uv run --no-project --with pillow --with numpy --with scipy --with imagecodecs p
 
 이미 있는 `out/f*.png`는 건너뛰므로 처음부터 다시 그릴 때는 `out`을 비웁니다.
 
-## PASAT
-
-`content/pasat`의 글은 `/pasat/<번호>/`에 문제 화면으로 실립니다. 본문에는 `문제`, `해설`, `정답`, `History` 제목(`##`)이 있어야 하며, 빠지면 빌드가 실패합니다. `Comment`는 없어도 됩니다. 관리 화면은 이 제목을 기준으로 본문을 나누어 보여 줍니다.
-
-## 프로젝트
-
-`content/projects.json`에서 순서, 설명, 링크를 관리하고 이미지는 `src/assets/projects`에 둡니다. 비공개 저장소는 `repo`를 비우고 `site`를 적습니다.
-
-## 음악
-
-`content/music.json`이 곡 순서와 파일 경로를 관리합니다. 관리 화면에서는 줄 앞의 손잡이를 끌거나, 손잡이에서 위아래 화살표 키를 눌러 순서를 바꿉니다. 기본값은 `static/music`입니다. R2에 같은 `music/` 경로로 파일이 있고 공개 도메인에서 재생되는지 확인한 뒤 `PUBLIC_MEDIA_ORIGIN`에 HTTPS 원본 주소를 지정합니다. 로컬 빌드에는 환경 변수, GitHub Actions에는 저장소 변수를 사용합니다. 기존 파일은 이전 확인 후 별도로 정리합니다.
-
-`follow`가 있는 곡은 재생 위치를 따라가는 악보를 보여 줍니다. `content/scores.json`에 MuseScore 원본 이름을 적고 `node scripts/score.mjs Band_1`을 실행하면 `static/scores`에 악보가 생깁니다. MuseScore 4가 필요하며, 음원의 템포가 악보와 다른 구간은 `sync`에 `[악보의 초, 음원의 초]`로 적습니다.
-
-## 사진
-
-- `content/photos.json`: 사진마다 설명(`alt`), 지역(`region`), 세부 장소(`spot`), 촬영 정보를 적습니다. 설명이 비어 있으면 빌드가 멈춥니다.
-- `content/regions.json`: 여러 지역을 `"도쿄": "일본"`처럼 한 이름으로 묶습니다. 적지 않은 지역은 지역 이름으로 묶입니다.
-- `static/photos`: 긴 변 640, 1280, 2560px의 AVIF입니다. 위치를 비롯한 메타데이터는 옮기지 않으며, Git에는 넣지 않습니다.
-
-사진 앱에 같은 곳이나 같은 때에 찍은 사진이 있으면 장소를 추천합니다. 이때 개발 서버를 실행한 터미널에 전체 디스크 접근 권한이 필요합니다. 사진 처리에는 exiftool을 씁니다. 명령으로도 사진을 추가하고 뺄 수 있습니다.
-
-```bash
-node scripts/photos.mjs ~/Pictures/DSC06474.jpg
-node scripts/photos.mjs kyoto=~/Pictures/DSC06474.jpg
-node scripts/photos.mjs --remove dsc06474
-```
-
 ## 조회수
 
 `worker`의 Cloudflare Worker가 `https://leesj.me/api/views/<글 폴더 이름>`에서 조회수를 세고 D1에 저장합니다. 음악 페이지의 이름은 `music`입니다. 새 글은 따로 등록하지 않아도 배포된 `/views.json`에 있으면 처음 읽힐 때부터 셉니다. 글 폴더 이름을 바꾸면 조회수가 이어지지 않습니다.
@@ -103,3 +103,12 @@ npx wrangler deploy -c worker/wrangler.jsonc
 ## 배포
 
 GitHub Pages의 빌드 소스를 GitHub Actions로 설정하면 `master` 푸시 때 검사를 통과한 `dist/`를 배포합니다. PR에서는 검사만 실행합니다. 실제 도메인은 `https://leesj.me`입니다.
+
+## 라이선스
+
+이 저장소는 [MIT 라이선스](LICENSE)를 따르되, 코드에만 적용합니다. `src`, `scripts`, `worker`, `tests`, 설정 파일, `static`의 Python 스크립트는 자유롭게 가져다 쓸 수 있습니다.
+
+창작물과 글꼴에는 다른 조건이 적용됩니다.
+
+- `content`의 글과 데이터, `static`과 `src/assets`의 음원, 악보, 사진, 그림, 문서의 저작권은 저작자에게 있습니다. 옮기거나 고쳐 쓰려면 먼저 허락을 받아 주세요. Remix 음원의 원곡은 각 원저작자의 것입니다.
+- 글꼴은 각자의 라이선스를 따릅니다. `static/fonts`의 Pretendard는 [SIL Open Font License 1.1](static/fonts/OFL.txt)입니다.

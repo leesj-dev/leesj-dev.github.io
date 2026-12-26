@@ -33,5 +33,6 @@ __pycache__/
 .DS_Store
 
 
-# R2에 올릴 사진 (scripts/photos.mjs)
+# R2에 올리는 사진(scripts/photos.mjs)과 음원
 static/photos/
+static/music/
