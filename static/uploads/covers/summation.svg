@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 390">
+  <defs>
+    <linearGradient id="bg" x2=".85" y2="1">
+      <stop stop-color="#5021bf"/><stop offset="1" stop-color="#c49aff"/>
+    </linearGradient>
+    <linearGradient id="ink" x2=".6" y2="1">
+      <stop stop-color="#fff"/><stop offset=".5" stop-color="#f2eaff"/><stop offset="1" stop-color="#c2a5ff"/>
+    </linearGradient>
+    <rect id="node" x="-8" y="-8" width="16" height="16" fill="white" stroke="#5834ab" stroke-width="3"/>
+    <circle id="handle" r="8" fill="#e1d2ff"/>
+  </defs>
+  <rect width="600" height="390" fill="url(#bg)"/>
+  <g transform="translate(300 195)">
+    <g class="m" style="--from:scale(.65);--hover:scale(1.07)">
+      <path class="line" pathLength="1" stroke="white" opacity=".32" stroke-width="2" d="M-400 -140H400M-400 140H400M-132 -250V250M132 -250V250"/>
+      <!-- PyeonAhnTeX2 U+2211 -->
+      <path transform="scale(.325 -.325) translate(-455 -313)" fill="url(#ink)" stroke="url(#ink)" stroke-width="32" stroke-linejoin="round"
+        d="M861 97 787 -117H74Q62 -117 56.5 -116Q51 -115 51 -108Q51 -105 52 -102.5Q53 -100 59 -94L364 284L50 715Q50 729 51 734.5Q52 740 57 741.5Q62 743 74 743H787L861 542H839Q821 590 789 621Q757 652 716.5 670Q676 688 633.5 696Q591 704 552 706.5Q513 709 483 709H143L422 325Q426 319 427 317.5Q428 316 428 313Q428 309 421 299L122 -70H488Q551 -70 592.5 -64.5Q634 -59 657 -53Q680 -47 687 -45Q742 -26 782.5 11.5Q823 49 839 97Z"/>
+      <g transform="translate(132 -74)">
+        <g class="m" style="--from:scale(0);--hover:scale(1.18);--i:4">
+          <path stroke="#5834ab" stroke-width="2.5" d="M-70 -78L70 78"/>
+          <use href="#handle" x="-70" y="-78"/><use href="#handle" x="70" y="78"/>
+        </g>
+        <use href="#node"/>
+      </g>
+      <g transform="translate(-132 140)">
+        <g class="m" style="--from:scale(0);--hover:scale(1.25);--i:3">
+          <path stroke="#5834ab" stroke-width="2.5" d="M-100 0H100"/>
+          <use href="#handle" x="-100"/><use href="#handle" x="100"/>
+        </g>
+        <use href="#node"/>
+      </g>
+      <use href="#node" x="-132" y="-140"/><use href="#node" x="108" y="-140"/>
+      <use href="#node" x="-9"/><use href="#node" x="132" y="70"/><use href="#node" x="108" y="140"/>
+    </g>
+  </g>
+</svg>
