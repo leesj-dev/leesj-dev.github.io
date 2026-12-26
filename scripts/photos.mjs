@@ -34,9 +34,8 @@ function shot(path) {
   const out = execFileSync('exiftool', ['-json', '-n', ...tags.map((tag) => `-${tag}`), path]);
   const [exif] = JSON.parse(out);
   const time = exif.ExposureTime;
-  // 휴대폰은 센서가 작아 실제 초점 거리로는 화각을 알 수 없으므로 35mm 환산값을 쓴다.
-  const phone = exif.Model?.startsWith('iPhone') && exif.FocalLengthIn35mmFormat;
-  const focal = phone || exif.FocalLength;
+  // 센서 크기가 다르면 실제 초점 거리만으로는 화각을 비교할 수 없으므로 35mm 환산값을 쓴다.
+  const focal = exif.FocalLengthIn35mmFormat || exif.FocalLength;
   const facts = {
     date: exif.DateTimeOriginal?.slice(0, 19).replace(/^(\d+):(\d+):/, '$1-$2-'),
     camera: cameras[exif.Model] ?? exif.Model,
