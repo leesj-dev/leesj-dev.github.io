@@ -42,7 +42,9 @@ categories: 한글
 
 처음에는 HY 신명조 부분을 모두 CMU Serif로 대체하고자 하였으나, 막상 해보니 난관에 부딪혔다. CMU Serif의 세로폭이 상당히 커서, 한/글 수식입력기에서 글자가 잘리는 문제가 발생한 것이다. 이것이 아까 `1.10`과 `1.13` 버전의 폰트의 세로폭과 베이스라인 등이 다른 이유가 아닐까 싶다. 그럼 이탤릭용으로 사용되는 CMU Serif는 어떻게 안 잘리느냐?고 질문할 것인데, 이는 skew시키면서 글자높이가 잘라지 않게 되는 마술(?)이 일어났기 때문이다.
 
-결국 해결방법을 못 찾고 다른 대안을 생각해 보았다. `HancomEQN.TTF`를 열어 이 폰트의 로만체를 `HyHwpEQ.TTF` 대신 넣어주었다. HancomEQN 로만체가 CMU Serif의 로만체와 다르긴 하지만 그래도 HancomEQN 로만체를 CMU Serif의 이탤릭체와 같이 혼용했을 떄 이질감은 크게 없을 것이라는 판단이었다. 이후 폰트명을 임의로 [`PyeonAhnTeX1`](/PyeonAhnTeX1.TTF)로 바꿔주고 폰트를 저장하였다.
+결국 해결방법을 못 찾고 다른 대안을 생각해 보았다. `HancomEQN.TTF`를 열어 이 폰트의 로만체를 `HyHwpEQ.TTF` 대신 넣어주었다. HancomEQN 로만체가 CMU Serif의 로만체와 다르긴 하지만 그래도 HancomEQN 로만체를 CMU Serif의 이탤릭체와 같이 혼용했을 떄 이질감은 크게 없을 것이라는 판단이었다. 이후 폰트명을 임의로 `PyeonAhnTeX1`로 바꿔주고 폰트를 저장하였다.
+
+> **2026년 12월 추가:** `PyeonAhnTeX1`에는 상용 폰트의 윤곽선이 들어 있어서 파일 배포를 중단하였다. 대신 한/글이 설치된 컴퓨터에서 같은 폰트를 직접 만들 수 있는 스크립트 [`build_pyeonahntex1.py`](https://github.com/leesj-dev/pyeonahntex/blob/main/font/build_pyeonahntex1.py)를 공개하였다. 사용법은 [GitHub 저장소](https://github.com/leesj-dev/pyeonahntex#1-글꼴-준비와-설치)에 있다.
 
 이쯤 되면 왜 `PyeonAhnTeX1`에서 `1`은 왜 있는지 궁금할 것인데, 이는 향후 있을 `PyeonAhnTeX2` 폰트 제작을 염두에 두었기 때문이다. `PyeonAhnTeX2`는 CMU Serif와 최대한 유사하게끔 제작할 예정인데, `HyHwpEQ.TTF`의 글리프 세팅을 수정하고, $\displaystyle\int$나 $\displaystyle\sum$ 등의 기호를 $\LaTeX$ 모양으로 수정하는 등을 할 것이다. 다만 아직 방법론적인 부분에서 한계에 부딪혀, 추가적인 연구가 필요해 보인다.
 
