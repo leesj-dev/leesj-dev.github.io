@@ -2,12 +2,13 @@ import { z } from 'astro/zod';
 import stacks from '../content/stacks.json';
 import metrics from '../content/metrics.json';
 import { parse } from './lib/data';
+import { sortStack } from './order';
 import { languageColors, projects } from './projects';
 
 /** 서비스를 나누는 갈래. */
 export const groups = [
-  ['hosting', '배포'],
   ['data', '데이터'],
+  ['hosting', '배포'],
   ['services', '서비스'],
 ] as const;
 
@@ -71,12 +72,15 @@ export const rows = projects.map(({ name, kind, stack = [], site, repo }) => {
     kind,
     site,
     repo,
-    frontend: frontend ?? [],
+    frontend: sortStack('frontend', frontend ?? []),
     /** CLI와 내부 도구의 기술은 모두 백엔드로 본다. 다른 열에 적은 것은 뺀다. */
-    backend: backend ?? (frontend ? [] : stack.filter((tech) => !elsewhere.includes(tech))),
-    data,
-    hosting,
-    services,
+    backend: sortStack(
+      'backend',
+      backend ?? (frontend ? [] : stack.filter((tech) => !elsewhere.includes(tech))),
+    ),
+    data: sortStack('data', data),
+    hosting: sortStack('hosting', hosting),
+    services: sortStack('services', services),
     note,
     metrics: metricsByName[name],
   };

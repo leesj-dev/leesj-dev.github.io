@@ -6,7 +6,7 @@
         "exclude": ["^static/hwp_eqfont\\.py$"]
       }
     ],
-    "frontend": ["Astro", "Tailwind CSS", "WebGL", "KaTeX", "Tiptap"],
+    "frontend": ["Astro", "Tailwind CSS", "WebGL", "KaTeX", "Tiptap", "shadcn/ui"],
     "backend": ["Cloudflare Workers", "Node.js"],
     "data": ["Cloudflare D1", "Cloudflare R2", "localStorage", "sessionStorage"],
     "hosting": ["GitHub Pages", "Cloudflare"],
@@ -38,8 +38,7 @@
       "Zustand",
       "D3",
       "Web Worker",
-      "garu-ko",
-      "Comlink"
+      "garu-ko"
     ],
     "backend": [],
     "data": ["IndexedDB"],
@@ -61,12 +60,12 @@
       "MapLibre GL JS",
       "PMTiles",
       "Web Worker",
-      "fflate"
+      "shadcn/ui"
     ],
     "backend": [],
     "data": ["IndexedDB", "localStorage"],
     "hosting": [],
-    "services": ["OpenStreetMap"]
+    "services": []
   },
   "JBL": {
     "repos": [
@@ -90,7 +89,9 @@
       "Recharts",
       "Motion",
       "WebGL",
-      "Web Worker"
+      "Web Worker",
+      "shadcn/ui",
+      "MDX"
     ],
     "backend": [
       "Node.js",
@@ -101,7 +102,10 @@
       "MCP",
       "MuPDF",
       "OpenTelemetry",
-      "sharp"
+      "sharp",
+      "Zod",
+      "docx",
+      "Microsoft Word"
     ],
     "data": ["PlanetScale Postgres", "AWS S3", "localStorage", "sessionStorage"],
     "hosting": ["Cloud Run", "AWS CloudFront", "AWS S3", "Mac 서버", "Docker"],
@@ -144,8 +148,8 @@
         "dir": "CrossBar"
       }
     ],
-    "frontend": ["SwiftUI", "AppKit", "Sparkle", "KeyboardShortcuts"],
-    "backend": ["Rust", "Tokio", "tokscale-core", "zstd"],
+    "frontend": ["SwiftUI", "AppKit", "Sparkle"],
+    "backend": ["Rust", "Tokio", "tokscale-core"],
     "data": ["SQLite", "Keychain"],
     "hosting": ["GitHub Releases"],
     "services": []
@@ -157,7 +161,7 @@
         "exclude": ["^src/web/shadcn\\.css$"]
       }
     ],
-    "frontend": ["JavaScript", "Tauri"],
+    "frontend": ["JavaScript", "Tauri", "shadcn/ui"],
     "backend": ["Rust", "Tokio", "hyper"],
     "data": ["localStorage"],
     "hosting": ["GitHub Releases"],
@@ -192,7 +196,7 @@
         "dir": "uucm-utils"
       }
     ],
-    "backend": ["PyMuPDF", "discord.py", "Beautiful Soup", "Requests"],
+    "backend": ["PyMuPDF", "discord.py", "Beautiful Soup"],
     "data": ["JSON 파일"],
     "hosting": ["Mac 서버"],
     "services": ["Google Drive API", "Gemini API", "Notion API", "Discord", "Google OAuth"]
@@ -274,7 +278,7 @@
         "dir": "photo-battle"
       }
     ],
-    "frontend": ["Next.js", "React", "Tailwind CSS", "Radix UI"],
+    "frontend": ["Next.js", "React", "Tailwind CSS", "Radix UI", "shadcn/ui"],
     "backend": ["Next.js", "Drizzle", "sharp", "ExifTool", "libheif-js"],
     "data": ["Supabase Postgres", "Cloudflare R2", "localStorage"],
     "hosting": ["Vercel"],
@@ -307,7 +311,8 @@
       "Zustand",
       "Tiptap",
       "Electron",
-      "Radix UI"
+      "Radix UI",
+      "shadcn/ui"
     ],
     "backend": [],
     "data": ["localStorage"],
@@ -321,7 +326,7 @@
         "exclude": ["(^|/)components/ui/"]
       }
     ],
-    "frontend": ["React", "Vite", "Tailwind CSS", "TanStack Table", "Radix UI", "PapaParse"],
+    "frontend": ["React", "Vite", "Tailwind CSS", "TanStack Table", "Radix UI", "shadcn/ui"],
     "backend": [],
     "data": [],
     "hosting": ["GitHub Pages", "Cloudflare"],

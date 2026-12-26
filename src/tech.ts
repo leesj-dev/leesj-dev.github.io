@@ -1,4 +1,4 @@
-import { faAws } from '@fortawesome/free-brands-svg-icons';
+import { faAws, faMicrosoft } from '@fortawesome/free-brands-svg-icons';
 import * as brands from 'simple-icons';
 
 const byTitle = new Map(Object.values(brands).map((icon) => [icon.title, icon]));
@@ -34,17 +34,11 @@ const titles: Record<string, string> = {
   'discord.py': 'Discord',
   'Cloud Trace': 'Google Cloud',
   'Cloud Logging': 'Google Cloud',
-  hyper: 'Rust',
   seaborn: 'Python',
   sessionStorage: 'HTML5',
   UIKit: 'Apple',
   // 작은 저장소로만 알려진 것은 GitHub 로고를 쓴다.
-  CrossBar: 'GitHub',
-  Comlink: 'GitHub',
-  fflate: 'GitHub',
   'garu-ko': 'GitHub',
-  Huma: 'GitHub',
-  KeyboardShortcuts: 'GitHub',
   kakaocli: 'GitHub',
   'libheif-js': 'GitHub',
   'skia-pathops': 'GitHub',
@@ -56,19 +50,10 @@ const titles: Record<string, string> = {
   pdfplumber: 'Python',
   Matplotlib: 'Python',
   Pillow: 'Python',
-  Requests: 'Python',
   VTK: 'Python',
   survival: 'R',
-  ggplot2: 'R',
-  Sparkle: 'Swift',
-  Nitro: 'TypeScript',
   'TypeScript Compiler API': 'TypeScript',
-  'dnd-kit': 'JavaScript',
-  Motion: 'JavaScript',
-  PapaParse: 'JavaScript',
   Recharts: 'JavaScript',
-  MuPDF: 'C',
-  zstd: 'C',
   'JSON 파일': 'JSON',
   IndexedDB: 'HTML5',
   localStorage: 'HTML5',
@@ -95,17 +80,27 @@ const files = import.meta.glob<string>('./assets/tech/*', {
 /** Simple Icons에 없어 공식 로고를 따로 둔 것. color가 있으면 모양만 쓰고 그 색으로 칠한다. */
 const logos: Record<string, { file: string; color?: string } | undefined> = {
   'Bits UI': { file: 'bits-ui.svg', color: 'var(--color-foreground)' },
+  CrossBar: { file: 'crossbar.svg', color: 'var(--color-foreground)' },
+  'dnd-kit': { file: 'dnd-kit.svg', color: 'var(--color-foreground)' },
+  docx: { file: 'docx.svg', color: 'color-mix(in oklab, #2b579a 60%, var(--color-foreground))' },
   ExifTool: { file: 'exiftool.svg', color: 'var(--color-foreground)' },
   FontTools: { file: 'fonttools.png' },
+  ggplot2: { file: 'ggplot2.png' },
   Heroku: { file: 'heroku.svg', color: '#7a5fd0' },
+  Huma: { file: 'huma.png' },
+  hyper: { file: 'hyper.svg' },
   KaTeX: { file: 'katex.png', color: 'var(--color-foreground)' },
+  Motion: { file: 'motion.svg', color: 'var(--color-foreground)' },
+  MuPDF: { file: 'mupdf.svg' },
+  Nitro: { file: 'nitro.svg' },
   OpenMP: { file: 'openmp.png' },
+  oRPC: { file: 'orpc.svg' },
   PMTiles: { file: 'protomaps.svg' },
   PyMuPDF: { file: 'pymupdf.png' },
+  Sparkle: { file: 'sparkle.png' },
   Tiptap: { file: 'tiptap.png', color: 'var(--color-foreground)' },
-  Zustand: { file: 'zustand.png' },
-  oRPC: { file: 'orpc.svg' },
   xlwings: { file: 'xlwings.png' },
+  Zustand: { file: 'zustand.png' },
 };
 export function techLogo(name: string) {
   const logo = logos[name];
@@ -123,9 +118,15 @@ function tint(hex: string) {
 
 /** Simple Icons에 없으면 undefined. */
 export function techIcon(name: string) {
-  if (name.startsWith('AWS ')) {
-    const [width, height, , , path] = faAws.icon;
-    return { path: String(path), viewBox: `0 0 ${width} ${height}`, color: tint('ff9900') };
+  // Simple Icons에는 AWS와 Microsoft 로고가 없다.
+  const brand = name.startsWith('AWS ')
+    ? { ...faAws, hex: 'ff9900' }
+    : name.startsWith('Microsoft ')
+      ? { ...faMicrosoft, hex: '2b579a' }
+      : undefined;
+  if (brand) {
+    const [width, height, , , path] = brand.icon;
+    return { path: String(path), viewBox: `0 0 ${width} ${height}`, color: tint(brand.hex) };
   }
   const icon = byTitle.get(titles[name] ?? name);
   return icon && { path: icon.path, viewBox: '0 0 24 24', color: tint(icon.hex) };

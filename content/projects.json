@@ -276,6 +276,23 @@
     "repo": "https://github.com/leesj-dev/meal-widgets"
   },
   {
+    "name": "ksat-statistics",
+    "started": "2022-09",
+    "updated": "2026-12",
+    "kind": "CLI",
+    "languages": [
+      "Python"
+    ],
+    "stack": [
+      "SciPy",
+      "openpyxl"
+    ],
+    "description": "평가원이 공개한 표준점수 도수분포로 원점수 등급컷을 추정하고, 과목별 점수표를 엑셀 파일로 만듭니다.",
+    "image": "/src/assets/projects/ksat-statistics.png",
+    "background": "/src/assets/projects/backgrounds/ksat-statistics.svg",
+    "repo": "https://github.com/leesj-dev/ksat-statistics"
+  },
+  {
     "name": "iPad 포토부스",
     "started": "2026-10",
     "updated": "2026-12",
@@ -342,23 +359,6 @@
     "image": "/src/assets/projects/photo-battle.png",
     "background": "/src/assets/projects/backgrounds/photo-battle.svg",
     "site": "https://sisun-photo-battle.vercel.app"
-  },
-  {
-    "name": "ksat-statistics",
-    "started": "2022-09",
-    "updated": "2026-12",
-    "kind": "CLI",
-    "languages": [
-      "Python"
-    ],
-    "stack": [
-      "SciPy",
-      "openpyxl"
-    ],
-    "description": "평가원이 공개한 표준점수 도수분포로 원점수 등급컷을 추정하고, 과목별 점수표를 엑셀 파일로 만듭니다.",
-    "image": "/src/assets/projects/ksat-statistics.png",
-    "background": "/src/assets/projects/backgrounds/ksat-statistics.svg",
-    "repo": "https://github.com/leesj-dev/ksat-statistics"
   },
   {
     "name": "CaptureBridge",
