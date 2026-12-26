@@ -108,34 +108,52 @@ try {
   const starts = staves.map(() => new Set([notes.xs.length]));
   for (const el of elements) {
     if (el.kind !== 'Note' && el.kind !== 'Rest') continue;
-    // 변환 없이 좌표로만 그린 음표도 있다. 첫 점이 음표머리의 왼쪽 가운데다.
+    // 변환 없이 좌표로만 그린 음표도 있다. 머리 모양마다 첫 점의 위치가 달라 왼쪽 끝을 따로 찾는다.
+    const points = [...(el.d ?? el.points).matchAll(/(-?[\d.]+),(-?[\d.]+)/g)];
     const [scale, , , , x, y] = el.transform
       ? el.transform.match(/-?[\d.]+/g).map(Number)
-      : [
-          0,
-          0,
-          0,
-          0,
-          ...(el.d ?? el.points)
-            .match(/-?[\d.]+/g)
-            .slice(0, 2)
-            .map(Number),
-        ];
+      : [0, 0, 0, 0, Math.min(...points.map((point) => +point[1])), +points[0][2]];
     Object.assign(el, { x, y, scale, staff: nearest(staves, y), from: nearest(notes.xs, x) });
   }
-  // 화음에서 기둥 반대편에 붙은 음표는 음표머리 하나만큼 오른쪽에 있어 다음 음에 더 가까울 수 있다.
+  // 화음에서 2도로 붙은 음표는 기둥 반대편으로 밀려 그려져 옆 박의 자리에 놓이기도 한다.
+  // 음표머리의 왼쪽이나 오른쪽 끝에 닿은 기둥을 찾아, 그 기둥이 선 박으로 정한다.
   const placed = elements.filter((el) => el.staff !== undefined);
-  const aligned = new Set(
-    placed
-      .filter((el) => Math.abs(el.x - notes.xs[el.from]) < 15)
-      .map((el) => `${el.staff} ${el.from}`),
-  );
+  const step = (heights[1] - heights[0]) / 2;
+  const head = step * 2.5;
+  const stems = elements
+    .filter((el) => el.kind === 'Stem')
+    .map((el) => {
+      // 기둥은 음표 쪽에서 시작한다. 올라가는 기둥은 제자리 음표의 오른쪽 끝에 선다.
+      const [x, from, , to] = el.points.match(/-?[\d.]+/g).map(Number);
+      const at = nearest(notes.xs, to < from ? x - head : x);
+      return { x, at, up: to < from, top: Math.min(from, to), bottom: Math.max(from, to) };
+    });
   for (const el of placed) {
-    const beside = el.x - notes.xs[el.from - 1];
-    if (el.kind !== 'Note' || el.x - notes.xs[el.from] > -15 || beside < 65 || beside > 115)
-      continue;
-    if (!aligned.has(`${el.staff} ${el.from - 1}`)) continue;
-    el.from -= 1;
+    if (el.kind !== 'Note') continue;
+    const touching = stems.filter(({ x, top, bottom }) => {
+      const gap = x - el.x;
+      return (
+        (Math.abs(gap) < step / 3 || Math.abs(gap - head) < step / 3) &&
+        el.y > top - step &&
+        el.y < bottom + step
+      );
+    });
+    // 두 화음의 기둥에 모두 닿으면 제자리에 놓인 쪽을 고른다.
+    const stem =
+      touching.find(({ x, up }) => Math.abs(x - el.x - (up ? head : 0)) < step / 3) ?? touching[0];
+    if (stem) el.from = stem.at;
+    if (stem || Math.abs(el.x - notes.xs[el.from]) < 15) continue;
+    // 기둥이 없는 온음표는 바로 위나 아래에 제자리로 놓인 음표를 따른다.
+    const beside = placed.find(
+      (note) =>
+        note.kind === 'Note' &&
+        note.staff === el.staff &&
+        Math.abs(note.y - el.y) < step * 1.5 &&
+        Math.abs(note.x - el.x) > head * 0.6 &&
+        Math.abs(note.x - el.x) < head * 1.6 &&
+        Math.abs(note.x - notes.xs[note.from]) < 15,
+    );
+    if (beside) el.from = beside.from;
   }
   for (const el of placed) starts[el.staff].add(el.from);
 

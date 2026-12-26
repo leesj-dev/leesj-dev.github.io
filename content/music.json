@@ -3,6 +3,7 @@
     "title": "Wings for Dream (Remix)",
     "date": "2026.11.29.",
     "audio": "/music/261129.wav",
+    "follow": "/scores/Wings_for_Dream.svg",
     "note": "데모"
   },
   {
@@ -15,6 +16,7 @@
     "title": "Beats 5 (Alt)",
     "date": "2026.07.29.",
     "audio": "/music/260723_alt.wav",
+    "follow": "/scores/Beats_5_Alt.svg",
     "note": "데모"
   },
   {
@@ -27,18 +29,27 @@
     "title": "Beats 4",
     "date": "2026.06.27.",
     "audio": "/music/Beats_4.mp3",
+    "follow": "/scores/Beats_4.svg",
     "note": "데모"
   },
   {
     "title": "Piano 9",
     "date": "2026.05.15.",
     "audio": "/music/Piano_9.wav",
+    "follow": "/scores/Piano_9.svg",
+    "note": "데모"
+  },
+  {
+    "title": "Chill",
+    "date": "2026.05.15.",
+    "audio": "/music/Chill.wav",
     "note": "데모"
   },
   {
     "title": "Dramatic Piano 3",
     "date": "2024.03.18.",
     "audio": "/music/Dramatic_Piano_3.wav",
+    "follow": "/scores/Dramatic_Piano_3.svg",
     "note": "데모"
   },
   {
@@ -57,6 +68,7 @@
     "title": "Trumpet",
     "date": "2024.02.03.",
     "audio": "/music/Trumpet.wav",
+    "follow": "/scores/Trumpet.svg",
     "note": "데모"
   },
   {
@@ -72,9 +84,10 @@
     "follow": "/scores/Band_1.svg"
   },
   {
-    "title": "델리파이스 - 고백 (Remix)",
+    "title": "델리스파이스 - 고백 (Remix)",
     "date": "2023.12.07.",
-    "audio": "/music/델리스파이스_-_고백_(Remix).wav"
+    "audio": "/music/델리스파이스_-_고백_(Remix).wav",
+    "follow": "/scores/Confession.svg"
   },
   {
     "title": "Piano 8",
@@ -87,6 +100,7 @@
     "title": "Beats 3",
     "date": "2023.11.20.",
     "audio": "/music/Beats_3.wav",
+    "follow": "/scores/Beats_3.svg",
     "note": "데모"
   },
   {
@@ -100,6 +114,7 @@
     "title": "Piano 6",
     "date": "2023.10.16.",
     "audio": "/music/Piano_6.m4a",
+    "follow": "/scores/Piano_6.svg",
     "note": "데모"
   },
   {
