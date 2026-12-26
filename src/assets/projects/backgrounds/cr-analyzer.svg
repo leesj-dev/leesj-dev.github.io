@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+<linearGradient id="bg" x2=".9" y2="1"><stop stop-color="#875ccb"/><stop offset="1" stop-color="#deaeff"/></linearGradient>
+<path fill="url(#bg)" d="M0 0H600V400H0Z"/>
+<g fill="#fff" fill-opacity=".15">
+<path fill-opacity=".18" stroke="#fff" stroke-opacity="0" d="M34 440L8 92Q6 62 32 78L160 156L280 28Q300 8 320 28L440 156L568 78Q594 62 592 92L566 440Z"/>
+</g>
+</svg>

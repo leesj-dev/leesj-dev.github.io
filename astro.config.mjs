@@ -9,7 +9,6 @@ import admin from './scripts/admin.mjs';
 export default defineConfig({
   site: 'https://leesj.me',
   publicDir: './static',
-  trailingSlash: 'always',
   integrations: [sitemap(), admin()],
   vite: {
     plugins: [tailwindcss()],

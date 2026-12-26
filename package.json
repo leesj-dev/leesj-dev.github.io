@@ -8,7 +8,8 @@
     "preview": "astro preview",
     "check": "astro sync && tsc --noEmit --runExternalCode",
     "test": "npm run check && npm run build && node --test tests/*.test.mjs",
-    "format": "prettier --write src astro.config.mjs tests"
+    "format": "prettier --write src astro.config.mjs tests",
+    "metrics": "node scripts/metrics.mjs"
   },
   "engines": {
     "node": ">=26"
@@ -46,6 +47,7 @@
     "remark-parse": "^11.0.0",
     "remark-stringify": "^11.0.0",
     "shiki": "^4.8.2",
+    "simple-icons": "^16.41.0",
     "typescript": "^7.1.2",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",

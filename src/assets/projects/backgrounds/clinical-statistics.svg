@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+<linearGradient id="bg" x2=".9" y2="1"><stop stop-color="#bc5974"/><stop offset="1" stop-color="#fbcad3"/></linearGradient>
+<path fill="url(#bg)" d="M0 0H600V400H0Z"/>
+<g fill="#fff" fill-opacity=".15">
+<path fill="none" stroke="#fff" stroke-opacity="0.15" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M60 60H250M60 38V82M250 38V82"/>
+<path fill="none" stroke="#fff" stroke-opacity="0.15" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M330 110H560M330 88V132M560 88V132"/>
+<path fill="none" stroke="#fff" stroke-opacity="0.15" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M20 250H120M20 228V272M120 228V272"/>
+<path fill="none" stroke="#fff" stroke-opacity="0.15" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M500 300H640M500 278V322M640 278V322"/>
+</g>
+</svg>

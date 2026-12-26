@@ -3,17 +3,12 @@
   "photoAlt": "거울 앞에서 카메라를 든 모습",
   "events": [
     {
-      "year": 2022,
-      "name": "블로그 시작",
-      "href": "https://github.com/leesj-dev/leesj-dev.github.io"
-    },
-    {
-      "year": 2022,
+      "date": "2022-04",
       "name": "Pyeon–Ahn SAT 첫 문제",
       "href": "/pasat/1/"
     },
     {
-      "year": 2019,
+      "date": "2019-10",
       "name": "음악 프로듀싱 시작",
       "href": "/music/"
     }

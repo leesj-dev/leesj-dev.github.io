@@ -111,13 +111,28 @@ function build(source: string, schema: Schema, check = true) {
       if (value) add(schema.text(value.replace(/\n/g, ' '), active), found);
     };
     const visit = (children: PhrasingContent[], active: readonly Mark[]) => {
-      for (const child of children) {
+      for (let i = 0; i < children.length; i++) {
+        const child = children[i];
         const range = child.position ? position(child) : undefined;
         const atom = (node: Node) => add(node, range && [range]);
         const nest = (mark: Mark) => {
           if (!('children' in child) || !child.children.length) throw new Unsupported();
           visit(child.children, mark.addToSet(active));
         };
+        if (child.type === 'html' && child.value === '<u>') {
+          let depth = 1;
+          let end = i + 1;
+          for (; end < children.length && depth; end++) {
+            const next = children[end];
+            if (next.type === 'html' && next.value === '<u>') depth++;
+            else if (next.type === 'html' && next.value === '</u>') depth--;
+          }
+          if (!depth && end - 1 > i + 1) {
+            visit(children.slice(i + 1, end - 1), marks.underline.create().addToSet(active));
+            i = end - 1;
+            continue;
+          }
+        }
         if (child.type === 'text')
           text(child.value, active, range && align(source, child.value, range));
         else if (child.type === 'inlineCode') {
@@ -417,7 +432,13 @@ function reuse(source: string, node: Node, pool: Unit[]): Piece[] {
 
 /** GFM이 링크로 읽는 주소 */
 const address = /((?:https?:\/\/|www\.)[^\s<]+|[-.\w+]+@[-\w]+(?:\.[-\w]+)+)/i;
-const wrappers = { link: 'link', strike: 'delete', bold: 'strong', italic: 'emphasis' } as const;
+const wrappers = {
+  underline: 'underline',
+  link: 'link',
+  strike: 'delete',
+  bold: 'strong',
+  italic: 'emphasis',
+} as const;
 /** 글을 mdast로 바꾼다. 가장 길게 이어지는 서식을 바깥에 둔다. */
 function phrasing(pieces: Piece[], done: string[] = []): unknown[] {
   const result: unknown[] = [];
@@ -437,14 +458,22 @@ function phrasing(pieces: Piece[], done: string[] = []): unknown[] {
         const stop = pieces.findIndex((other, at) => at > i && !has(other, key));
         return { mark, key, stop: stop < 0 ? pieces.length : stop };
       })
-      .sort((a, b) => b.stop - a.stop);
+      .sort(
+        (a, b) =>
+          b.stop - a.stop ||
+          Number(b.mark.type.name === 'underline') - Number(a.mark.type.name === 'underline'),
+      );
     if (reach.length) {
       const [{ mark, key, stop }] = reach;
-      result.push({
-        type: wrappers[mark.type.name as keyof typeof wrappers],
-        ...(mark.type.name === 'link' && { url: mark.attrs.href, title: mark.attrs.title }),
-        children: phrasing(pieces.slice(i, stop), [...done, key]),
-      });
+      const inner = phrasing(pieces.slice(i, stop), [...done, key]);
+      if (mark.type.name === 'underline')
+        result.push({ type: 'raw', value: '<u>' }, ...inner, { type: 'raw', value: '</u>' });
+      else
+        result.push({
+          type: wrappers[mark.type.name as keyof typeof wrappers],
+          ...(mark.type.name === 'link' && { url: mark.attrs.href, title: mark.attrs.title }),
+          children: inner,
+        });
       i = stop;
       continue;
     }

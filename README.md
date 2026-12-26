@@ -9,16 +9,17 @@ Astro와 Tailwind CSS로 빌드하는 정적 블로그. Node 26과 npm을 사용
 
 ## 관리 화면
 
-`npm run dev`를 실행하면 글, PASAT, 음악, 사진을 고치는 화면이 함께 열립니다. 개발 서버를 켠 맥에서만 열리고 빌드한 사이트에는 들어가지 않습니다. 적은 내용은 바로 파일에 저장되며, 커밋하고 푸시해야 사이트에 반영됩니다.
+`npm run dev`를 실행하면 글, 프로젝트, PASAT, 음악, 사진을 고치는 화면이 함께 열립니다. 개발 서버를 켠 맥에서만 열리고 빌드한 사이트에는 들어가지 않습니다. 적은 내용은 바로 파일에 저장되며, 커밋하고 푸시해야 사이트에 반영됩니다.
 
-| 화면                                 | 파일                                          |
-| ------------------------------------ | --------------------------------------------- |
-| `http://localhost:4321/posts/edit/`  | `content/posts/<주소>/index.md`               |
-| `http://localhost:4321/pasat/edit/`  | `content/pasat/pasat-q<번호>/index.md`        |
-| `http://localhost:4321/music/edit/`  | `content/music.json`                          |
-| `http://localhost:4321/photos/edit/` | `content/photos.json`, `content/regions.json` |
+| 화면                                   | 파일                                          |
+| -------------------------------------- | --------------------------------------------- |
+| `http://localhost:4321/posts/edit/`    | `content/posts/<주소>/index.md`               |
+| `http://localhost:4321/pasat/edit/`    | `content/pasat/pasat-q<번호>/index.md`        |
+| `http://localhost:4321/music/edit/`    | `content/music.json`                          |
+| `http://localhost:4321/photos/edit/`   | `content/photos.json`, `content/regions.json` |
+| `http://localhost:4321/projects/edit/` | `content/projects.json`                       |
 
-Projects와 About은 `content/projects.json`과 `content/about.json`을 직접 고칩니다.
+About은 관리 화면이 없으므로 `content/about.json`을 직접 고칩니다.
 
 추가하거나 바꾼 사진과 음원은 R2의 `leesj-media` 버킷에도 올립니다. 먼저 `npx wrangler login`으로 로그인해야 합니다. 올리지 못한 파일은 화면 위에 이유와 함께 표시되고, `다시 올리기`를 누르면 다시 올립니다. 사진이나 곡을 빼도 R2의 파일은 지우지 않습니다.
 
@@ -36,7 +37,13 @@ Projects와 About은 `content/projects.json`과 `content/about.json`을 직접 �
 
 ## 프로젝트
 
-`content/projects.json`에서 순서, 설명, 링크를 관리하고 이미지는 `src/assets/projects`에 둡니다. 비공개 저장소는 `repo`를 비우고 `site`를 적습니다.
+`content/projects.json`에서 설명과 링크를 관리하고 이미지는 `src/assets/projects`에, 이미지 뒤에 까는 도안은 `src/assets/projects/backgrounds`에 둡니다. 파일에 적힌 순서대로 실립니다. `/projects/edit/`에서 줄 앞의 손잡이를 끌어 순서를 바꾸고, 줄을 누르면 내용과 이미지를 고칩니다. 새 프로젝트는 초안으로 시작하며, `draft: true`인 항목은 사이트에 싣지 않습니다. `started`는 시작한 달로 About의 연혁에도 쓰이고, `updated`는 마지막으로 기능이나 내용을 고친 달입니다. `languages`에 언어를 여러 개 적으면 `+`로 이어서 보이고, `stack`에는 프로젝트의 특징이 되는 프레임워크와 라이브러리만 적고 Vite나 Tailwind CSS 같은 공통 도구는 뺍니다. 비공개 저장소는 `repo`를 비웁니다. `site`까지 비우면 카드에 링크가 없습니다.
+
+`/projects/stacks/`는 프로젝트마다 기술 스택, 쓰는 서비스, SLOC, 커밋 수를 비교합니다. 실행하는 곳과 서비스는 `content/stacks.json`에 직접 적고, 프로젝트 이름이 `content/projects.json`과 같아야 합니다. 화면이 있는 프로젝트는 `frontend`와 `backend`를 나누어 적습니다. CLI나 내부 도구처럼 둘 다 적지 않은 프로젝트는 `content/projects.json`의 `stack`을 백엔드 열에 보여 줍니다. 아이콘은 [Simple Icons](https://simpleicons.org)에서 이름으로 찾으며, 상표 이름과 다르게 적은 것은 `src/tech.ts`에서 이어 줍니다. Simple Icons에 없는 로고는 `src/assets/tech`에 두고 같은 파일에 적습니다. SLOC와 커밋 수는 아래 명령이 `content/metrics.json`에 다시 씁니다. 저장소를 상위 폴더에서 찾고 없으면 GitHub에서 받으며, [cloc](https://github.com/AlDanial/cloc)이 있어야 합니다. 생성 코드는 `.gitattributes`의 `linguist-generated`, 파일 앞의 생성 표시, `content/stacks.json`의 `exclude`로 뺍니다. 저장소가 없는 프로젝트는 Git에 올리지 않는 `scripts/metrics.local.json`에 소스 파일의 경로를 적으며, 이 파일이 없으면 지난번에 센 값을 그대로 둡니다.
+
+```bash
+npm run metrics
+```
 
 ## PASAT
 

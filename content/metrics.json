@@ -1,0 +1,338 @@
+{
+  "measured": "2026-12-26",
+  "projects": {
+    "leesj.me": {
+      "commits": 474,
+      "sloc": 12554,
+      "tests": 777,
+      "languages": {
+        "Astro": 5177,
+        "TypeScript": 3705,
+        "JavaScript": 1667,
+        "GLSL": 848,
+        "Python": 682,
+        "CSS": 453,
+        "SQL": 21,
+        "HTML": 1
+      }
+    },
+    "지하철 게임": {
+      "commits": 45,
+      "sloc": 12466,
+      "tests": 1065,
+      "languages": {
+        "TypeScript": 9403,
+        "Python": 1552,
+        "HTML": 640,
+        "SQL": 591,
+        "CSS": 280
+      }
+    },
+    "톡결산": {
+      "commits": 8,
+      "sloc": 18219,
+      "tests": 2487,
+      "languages": {
+        "TypeScript": 17147,
+        "CSS": 893,
+        "HTML": 155,
+        "Shell": 24
+      }
+    },
+    "footprints": {
+      "commits": 8,
+      "sloc": 9718,
+      "tests": 2134,
+      "languages": {
+        "TypeScript": 8119,
+        "JavaScript": 1159,
+        "Python": 155,
+        "CSS": 153,
+        "Shell": 118,
+        "HTML": 14
+      }
+    },
+    "JBL": {
+      "commits": 1422,
+      "sloc": 259060,
+      "tests": 121455,
+      "languages": {
+        "TypeScript": 249531,
+        "JavaScript": 4633,
+        "CSS": 2750,
+        "Prisma": 1670,
+        "HTML": 245,
+        "GLSL": 189,
+        "Dockerfile": 27,
+        "Shell": 15
+      }
+    },
+    "AgentsMeter": {
+      "commits": 81,
+      "sloc": 20415,
+      "tests": 6669,
+      "languages": {
+        "Go": 9193,
+        "Svelte": 6597,
+        "TypeScript": 4183,
+        "CSS": 300,
+        "Shell": 114,
+        "SQL": 21,
+        "Makefile": 6,
+        "HTML": 1
+      }
+    },
+    "CrossBar": {
+      "commits": 29,
+      "sloc": 41468,
+      "tests": 17383,
+      "languages": {
+        "Swift": 39254,
+        "Rust": 1796,
+        "Shell": 333,
+        "Python": 85
+      }
+    },
+    "Chronicles": {
+      "commits": 50,
+      "sloc": 8347,
+      "tests": 1253,
+      "languages": {
+        "Rust": 4460,
+        "JavaScript": 2514,
+        "CSS": 1137,
+        "HTML": 161,
+        "Shell": 65,
+        "Handlebars": 10
+      }
+    },
+    "kakaosync": {
+      "commits": 6,
+      "sloc": 4048,
+      "tests": 1132,
+      "languages": {
+        "Go": 4034,
+        "Makefile": 14
+      }
+    },
+    "KBO 144": {
+      "commits": 67,
+      "sloc": 6797,
+      "tests": 526,
+      "languages": {
+        "TypeScript": 6609,
+        "CSS": 126,
+        "Shell": 56,
+        "JavaScript": 6
+      }
+    },
+    "uucm-utils": {
+      "commits": 95,
+      "sloc": 4797,
+      "tests": 1042,
+      "languages": {
+        "Python": 4774,
+        "Shell": 23
+      }
+    },
+    "PyeonAhnTeX": {
+      "commits": 1,
+      "sloc": 1962,
+      "tests": 0,
+      "languages": {
+        "Python": 1341,
+        "HTML": 618,
+        "CSS": 3
+      }
+    },
+    "tongue twisters": {
+      "commits": 6,
+      "sloc": 1774,
+      "tests": 187,
+      "languages": {
+        "TypeScript": 1717,
+        "CSS": 57
+      }
+    },
+    "병원 식단 위젯": {
+      "commits": 2,
+      "sloc": 1068,
+      "tests": 0,
+      "languages": {
+        "JavaScript": 1068
+      }
+    },
+    "iPad 포토부스": {
+      "commits": 4,
+      "sloc": 3518,
+      "tests": 525,
+      "languages": {
+        "Swift": 3448,
+        "Shell": 70
+      }
+    },
+    "split-commit": {
+      "commits": 31,
+      "sloc": 3597,
+      "tests": 861,
+      "languages": {
+        "TypeScript": 3508,
+        "JavaScript": 89
+      }
+    },
+    "선수 이름 이어붙이기": {
+      "commits": 6,
+      "sloc": 423,
+      "tests": 0,
+      "languages": {
+        "HTML": 341,
+        "Python": 82
+      }
+    },
+    "PHOTO BATTLE": {
+      "commits": 27,
+      "sloc": 8400,
+      "tests": 236,
+      "languages": {
+        "TypeScript": 8305,
+        "CSS": 85,
+        "JavaScript": 6,
+        "SQL": 4
+      }
+    },
+    "CaptureBridge": {
+      "commits": 4,
+      "sloc": 1058,
+      "tests": 105,
+      "languages": {
+        "JavaScript": 593,
+        "CSS": 332,
+        "HTML": 74,
+        "Shell": 59
+      }
+    },
+    "NEIS Mate": {
+      "commits": 9,
+      "sloc": 5996,
+      "tests": 0,
+      "languages": {
+        "TypeScript": 5603,
+        "HTML": 220,
+        "CSS": 145,
+        "JavaScript": 28
+      }
+    },
+    "클래시 로얄 덱 분석기": {
+      "commits": 13,
+      "sloc": 1221,
+      "tests": 0,
+      "languages": {
+        "TypeScript": 878,
+        "CSS": 160,
+        "Python": 81,
+        "HTML": 80,
+        "JavaScript": 22
+      }
+    },
+    "subway-live": {
+      "commits": 104,
+      "sloc": 3959,
+      "tests": 0,
+      "languages": {
+        "TypeScript": 3463,
+        "Python": 299,
+        "HTML": 80,
+        "JavaScript": 78,
+        "CSS": 39
+      }
+    },
+    "subway-route": {
+      "commits": 39,
+      "sloc": 724,
+      "tests": 0,
+      "languages": {
+        "Python": 724
+      }
+    },
+    "qube-refresh": {
+      "commits": 57,
+      "sloc": 493,
+      "tests": 0,
+      "languages": {
+        "Python": 493
+      }
+    },
+    "ksat-statistics": {
+      "commits": 14,
+      "sloc": 777,
+      "tests": 0,
+      "languages": {
+        "Python": 777
+      }
+    },
+    "진학사 숫자 해독": {
+      "commits": 26,
+      "sloc": 196,
+      "tests": 0,
+      "languages": {
+        "Python": 196
+      }
+    },
+    "경희대 내신 분포 복원": {
+      "commits": 12,
+      "sloc": 65,
+      "tests": 0,
+      "languages": {
+        "Python": 65
+      }
+    },
+    "코돈 추론 풀이": {
+      "commits": 3,
+      "sloc": 163,
+      "tests": 0,
+      "languages": {
+        "Python": 163
+      }
+    },
+    "다인자 유전 계산기": {
+      "commits": 16,
+      "sloc": 361,
+      "tests": 0,
+      "languages": {
+        "C++": 206,
+        "Python": 155
+      }
+    },
+    "classroom-notifier": {
+      "commits": 135,
+      "sloc": 451,
+      "tests": 0,
+      "languages": {
+        "Python": 440,
+        "Shell": 6,
+        "Batchfile": 5
+      }
+    },
+    "의료 영상 딥러닝": {
+      "sloc": 470,
+      "tests": 0,
+      "languages": {
+        "Python": 470
+      }
+    },
+    "임상 데이터 통계 분석": {
+      "sloc": 152,
+      "tests": 0,
+      "languages": {
+        "R": 152
+      }
+    },
+    "콩팥·방광 3D 모델링": {
+      "sloc": 24,
+      "tests": 0,
+      "languages": {
+        "MATLAB": 24
+      }
+    }
+  }
+}

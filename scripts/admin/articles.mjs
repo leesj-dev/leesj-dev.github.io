@@ -1,18 +1,9 @@
 // 글과 PASAT 화면이 하는 일. 둘 다 content의 Markdown 파일이고, 원문을 받은 그대로 저장한다.
 import { createHash } from 'node:crypto';
-import {
-  createWriteStream,
-  existsSync,
-  globSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { basename, dirname, extname } from 'node:path';
-import { pipeline } from 'node:stream/promises';
+import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname } from 'node:path';
 import { parseFrontmatter } from '@astrojs/markdown-remark';
+import { store } from './upload.mjs';
 
 const formats = ['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg'];
 const digest = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
@@ -50,28 +41,9 @@ function check(collection, text) {
 const uploads = {
   /** 이미지를 static/uploads에 저장하고 주소를 돌려준다. */
   async image(request, { name, id, cover }) {
-    const extension = extname(name).toLowerCase();
-    if (!formats.includes(extension))
-      throw new Error(`${formats.join(', ')} 이미지만 넣을 수 있습니다.`);
-    const title = basename(name, extname(name)).normalize('NFC').toLowerCase();
-    // 붙여 넣은 이미지는 이름이 모두 image라서 글 주소로 이름을 짓는다.
-    const generic = title === 'image';
-    const base = generic ? id : title.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || id;
     const folder = `static/uploads${cover ? '/covers' : ''}`;
-    mkdirSync(folder, { recursive: true });
-    const path = (n) => `${folder}/${base}${n ? `-${n}` : ''}${extension}`;
-    const received = `${folder}/.${process.pid}-${Date.now()}`;
-    try {
-      await pipeline(request, createWriteStream(received));
-      const data = readFileSync(received);
-      if (!data.length) throw new Error('빈 파일입니다.');
-      let n = generic ? 1 : 0;
-      while (existsSync(path(n)) && !readFileSync(path(n)).equals(data)) n += n ? 1 : 2;
-      if (!existsSync(path(n))) renameSync(received, path(n));
-      return { src: path(n).slice('static'.length) };
-    } finally {
-      rmSync(received, { force: true });
-    }
+    const path = await store(request, { name, folder, fallback: id, formats });
+    return { src: path.slice('static'.length) };
   },
 };
 

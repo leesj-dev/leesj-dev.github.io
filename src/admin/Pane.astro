@@ -26,6 +26,7 @@ import {
   Strikethrough,
   Table2,
   TextQuote,
+  Underline,
   Undo,
 } from '@lucide/astro';
 import Button from '../components/ui/Button.astro';
@@ -47,6 +48,7 @@ const tools = [
   [
     ['bold', '굵게', Bold],
     ['italic', '기울임', Italic],
+    ['underline', '밑줄', Underline],
     ['strike', '취소선', Strikethrough],
     ['code', '코드', Code],
     ['link', '링크', Link],
@@ -283,13 +285,28 @@ const aligns = [
     outline-offset: 2px;
     border-radius: 2px;
   }
+  /* ProseMirror가 이미지 앞뒤에 넣는 커서용 요소가 빈 줄을 만들지 않게 이미지와 한 줄에 둔다. */
+  #body :global(p img) {
+    display: inline;
+    vertical-align: top;
+  }
+  #body :global(p:has(img[src])) {
+    text-align: center;
+  }
+  #body :global(img.ProseMirror-separator) {
+    width: 0;
+    height: 0;
+    margin: 0;
+  }
   /* 사이트에서는 붙여 쓴 목록의 항목과 표의 칸에 문단이 없다. */
   #body :global(:is(ul, ol):not([data-loose]) > li > p),
   #body :global(:is(th, td) > p) {
     margin-block: 0;
   }
+  /* 발행한 글의 코드 블록(github-dark)과 같은 색이다. */
   #body :global(pre) {
-    background: var(--color-muted);
+    background: #24292e;
+    color: #e1e4e8;
     white-space: pre;
   }
   #body :global([data-node]) {

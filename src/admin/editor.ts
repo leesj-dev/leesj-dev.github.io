@@ -400,6 +400,7 @@ export function createEditor(element: HTMLElement, options: Options) {
     redo: () => chain().redo().run(),
     bold: () => chain().toggleBold().run(),
     italic: () => chain().toggleItalic().run(),
+    underline: () => chain().toggleUnderline().run(),
     strike: () => chain().toggleStrike().run(),
     code: () => chain().toggleCode().run(),
     link: editLink,

@@ -9,7 +9,8 @@ const links = [
   ['/music/', 'Music'],
   ['/about/', 'About'],
 ];
-const { pathname } = Astro.url;
+// 끝에 슬래시가 없는 주소로 열어도 같은 화면으로 본다.
+const pathname = Astro.url.pathname.replace(/\/?$/, '/');
 const section =
   links.find(([href]) => pathname.startsWith(href))?.[0] ??
   (/^\/(404.*)?$/.test(pathname) ? undefined : '/posts/');

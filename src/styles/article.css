@@ -46,6 +46,10 @@
   font-weight: 500;
   text-underline-offset: 4px;
 }
+.article u {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .article blockquote {
   border-left: 0.25em solid var(--color-border);
   padding: 0 1em;

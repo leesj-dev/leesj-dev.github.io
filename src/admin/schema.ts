@@ -1,5 +1,5 @@
 // 글 편집기의 문서 구조. 목록 정리는 JBL의 편집기에서 옮겼다.
-// Markdown으로 저장할 수 없는 서식(밑줄, 첨자, 셀 병합, 이미지 크기)은 두지 않는다.
+// Markdown으로 저장할 수 없는 서식(첨자, 셀 병합, 이미지 크기)은 두지 않는다. 밑줄은 <u> 태그로 저장한다.
 import { Extension, Node, getSchema, type Editor, type Extensions } from '@tiptap/core';
 import Code from '@tiptap/extension-code';
 import Image, { type ImageOptions } from '@tiptap/extension-image';
@@ -155,7 +155,6 @@ const PostImage = Image.extend<ImageOptions & { resolve: (src: string) => string
 
 export const createExtensions = (resolve = (src: string) => src): Extensions => [
   StarterKit.configure({
-    underline: false,
     code: false,
     link: {
       openOnClick: false,

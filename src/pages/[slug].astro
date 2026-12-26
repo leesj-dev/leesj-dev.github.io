@@ -87,6 +87,14 @@ const { Content, headings } = await render(post);
     <Comments term={`${post.id}/`} />
   </article>
 </Site>
+<script>
+  // 높이 제한(article.css의 38rem)에 걸린 그림은 폭도 비율에 맞춰 줄인다.
+  // 그대로 두면 그림 양옆에 빈 상자가 생겨 둥근 모서리가 보이지 않는다.
+  for (const image of document.querySelectorAll<HTMLImageElement>('.article img[width][height]')) {
+    const ratio = Number(image.getAttribute('width')) / Number(image.getAttribute('height'));
+    image.style.maxWidth = `min(100%, ${38 * ratio}rem)`;
+  }
+</script>
 <style>
   .art {
     aspect-ratio: 3 / 2;

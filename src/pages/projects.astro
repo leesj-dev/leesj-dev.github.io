@@ -1,25 +1,62 @@
 ---
 import { Image } from 'astro:assets';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
-import { Globe } from '@lucide/astro';
+import { Globe, Table2 } from '@lucide/astro';
 import Site from '../layouts/Site.astro';
 import PageHeader from '../components/PageHeader.astro';
 import BrandIcon from '../components/ui/BrandIcon.astro';
+import Badge from '../components/ui/Badge.astro';
 import Button from '../components/ui/Button.astro';
 import { motionSvg } from '../lib/motion';
-import { projects } from '../projects';
+import { languageColors, projects } from '../projects';
+
+/** 해를 넘겨 고친 프로젝트는 시작한 해와 마지막으로 고친 해를 함께 적는다. */
+const period = (...months: string[]) =>
+  [...new Set(months.map((month) => month.slice(0, 4)))].join('–');
+
+const languageColor = (language: string) => languageColors[language] ?? 'gray';
+/** 언어 뱃지의 바탕. 언어가 여러 개면 색을 차례로 잇는다. */
+const tint = (languages: string[]) => {
+  const stops = languages.map(
+    (language) => `color-mix(in srgb, ${languageColor(language)} 18%, transparent)`,
+  );
+  return `linear-gradient(to right, ${[stops[0], ...stops].join(', ')})`;
+};
 ---
 
 <Site title="Projects" description="직접 만든 웹사이트와 앱.">
-  <PageHeader title="Projects" />
+  <div class="flex items-center justify-between gap-4">
+    <PageHeader title="Projects" />
+    <Button
+      variant="outline"
+      size="sm"
+      href="/projects/stacks/"
+      class="mt-6 mb-10 md:mt-12 md:mb-14"
+    >
+      <Table2 /> 스택 비교
+    </Button>
+  </div>
   <ul class="grid gap-x-6 gap-y-14 sm:grid-cols-2">
     {projects.map(
-      ({ name, year, kind, description, image, background, site, repo, posts = [] }, i) => (
+      (
+        {
+          name,
+          started,
+          updated,
+          kind,
+          languages,
+          stack = [],
+          description,
+          image,
+          background,
+          site,
+          repo,
+          posts = [],
+        },
+        i,
+      ) => (
         <li class="flex flex-col" data-reveal style={`--i:${i % 2}`}>
-          <p class="flex justify-between mb-2.5 text-sm text-muted-foreground tabular-nums">
-            <span>{kind}</span>
-            <span>{year}</span>
-          </p>
+          {/* 사이트와 저장소가 모두 없으면 href가 빠져 누를 수 없는 그림이 된다. */}
           <a
             class="group relative block aspect-3/2"
             href={site ?? repo}
@@ -27,11 +64,11 @@ import { projects } from '../projects';
             tabindex="-1"
           >
             <span
-              class="absolute inset-0 overflow-hidden rounded-lg [&>svg]:size-full"
-              style={background && { background }}
+              class="absolute inset-0 overflow-hidden rounded-lg [&>svg]:size-full bg-cover"
+              style={background && `background-image: url("${background}")`}
             >
               {typeof image === 'string' ? (
-                <Fragment set:html={motionSvg(image, 'project')} />
+                <Fragment set:html={motionSvg(image, `project-${i}`)} />
               ) : image.width === image.height ? (
                 <Image
                   src={image}
@@ -48,37 +85,83 @@ import { projects } from '../projects';
                   class:list={[
                     'reveal-screen mx-auto',
                     image.width > image.height
-                      ? 'mt-[8%] w-[84%] rounded-md shadow-xl'
-                      : 'mt-[4%] w-[52%] [--peek:-19%]',
+                      ? 'mt-[14%] w-[80%] rounded-md shadow-xl'
+                      : 'mt-[6%] w-[48%] [--peek:-19%]',
                   ]}
                 />
               )}
             </span>
-            <span class="selection opacity-0 group-hover:opacity-100" />
+            {(site ?? repo) && <span class="selection opacity-0 group-hover:opacity-100" />}
           </a>
-          <h2 class="mt-4 text-lg font-semibold tracking-tight">{name}</h2>
-          <p class="mt-1 mb-4 text-pretty text-muted-foreground leading-relaxed">{description}</p>
-          <div class="flex flex-wrap gap-2 mt-auto">
-            {site && (
-              <Button size="sm" href={site} aria-label={`${name} 사이트`}>
-                <Globe />
-                사이트
-              </Button>
-            )}
-            {repo && (
-              <Button variant="outline" size="sm" href={repo} aria-label={`${name} GitHub 저장소`}>
-                <BrandIcon icon={faGithub} />
-                GitHub
-              </Button>
-            )}
-            {posts.map(({ label, href }) => (
-              <Button variant="outline" size="sm" href={href}>
-                {label}
-              </Button>
-            ))}
+          <div class="flex min-h-8 items-center justify-between gap-3 mt-3.5">
+            <h2 class="text-lg font-semibold tracking-tight">{name}</h2>
+            <div class="flex -mr-2">
+              {site && (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  href={site}
+                  aria-label={`${name} 사이트`}
+                  title="사이트"
+                >
+                  <Globe />
+                </Button>
+              )}
+              {repo && (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  href={repo}
+                  aria-label={`${name} GitHub 저장소`}
+                  title="GitHub"
+                >
+                  <BrandIcon icon={faGithub} />
+                </Button>
+              )}
+            </div>
           </div>
+          <p class="flex flex-wrap gap-x-3 text-sm text-muted-foreground tabular-nums">
+            <span>{kind}</span>
+            <span>{period(started, updated)}</span>
+            {posts.map(({ label, href }) => (
+              <a
+                class="underline decoration-border underline-offset-4 hover:text-foreground"
+                href={href}
+              >
+                {label}
+              </a>
+            ))}
+          </p>
+          <p class="mt-2.5 mb-3.5 text-pretty leading-relaxed">{description}</p>
+          <ul class="flex flex-wrap gap-1.5 mt-auto" aria-label="언어와 기술">
+            <li class="contents">
+              <Badge class="gap-1" style={`background: ${tint(languages)}`}>
+                {languages.map((language, n) => (
+                  <Fragment>
+                    {n > 0 && <span class="text-muted-foreground">+</span>}
+                    <span class="language" style={`--language: ${languageColor(language)}`}>
+                      {language}
+                    </span>
+                  </Fragment>
+                ))}
+              </Badge>
+            </li>
+            {stack.map((name) => (
+              <li class="contents">
+                <Badge class="border bg-transparent! font-normal! text-muted-foreground!">
+                  {name}
+                </Badge>
+              </li>
+            ))}
+          </ul>
         </li>
       ),
     )}
   </ul>
 </Site>
+
+<style>
+  .language {
+    color: color-mix(in srgb, var(--language) 45%, var(--color-foreground));
+  }
+</style>

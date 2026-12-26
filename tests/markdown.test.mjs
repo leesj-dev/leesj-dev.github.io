@@ -157,3 +157,28 @@ test('편집기에서 만든 모든 종류의 블록을 Markdown으로 적고 �
   assert.ok(!/rawBlock|rawInline/.test(JSON.stringify(again.doc)), result);
   assert.equal(write(again, again.doc), result);
 });
+test('밑줄을 <u> 태그로 읽고 쓴다', () => {
+  const source = '앞 <u>밑줄과 *기울임*</u> 뒤\n';
+  const document = read(source);
+  assert.ok(!/rawInline/.test(JSON.stringify(document.doc)));
+  assert.equal(write(document, document.doc), source);
+  // 밑줄 안쪽을 고쳐도 바깥 원문은 유지된다.
+  const at = find(document.doc, 'paragraph', '밑줄') + 5;
+  assert.equal(write(document, type(document.doc, at)), '앞 <u>밑줄글과 *기울임*</u> 뒤\n');
+  // 굵게와 밑줄을 함께 써도 낱말 중간에서 깨지지 않는다.
+  const both = nodes.doc.create(
+    null,
+    nodes.paragraph.create(null, [
+      schema.text('가'),
+      schema.text('나', [marks.bold.create(), marks.underline.create()]),
+      schema.text('다'),
+    ]),
+  );
+  const written = write(read(''), both);
+  assert.equal(written, '가<u>**나**</u>다\n');
+  assert.ok(read(written).doc.eq(both));
+  // 짝이 맞지 않거나 속성이 있는 <u> 태그는 원문으로 남는다.
+  const raw = read('<u>열림과 <u class="a">속성</u>\n');
+  assert.ok(/rawInline/.test(JSON.stringify(raw.doc)));
+  assert.equal(write(raw, raw.doc), raw.source);
+});

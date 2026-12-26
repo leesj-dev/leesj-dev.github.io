@@ -7,13 +7,15 @@ import Button from '../components/ui/Button.astro';
 import Calendar from '../components/ui/Calendar.astro';
 interface Props {
   title: string;
-  /** 파일을 끌어 왔을 때의 안내 */
-  drop: string;
+  /** 파일을 끌어 왔을 때의 안내. 파일을 받지 않는 화면은 비운다. */
+  drop?: string;
 }
 const { title, drop } = Astro.props;
-const { pathname } = Astro.url;
+// 끝에 슬래시가 없는 주소로 열어도 같은 화면으로 본다.
+const pathname = Astro.url.pathname.replace(/\/?$/, '/');
 const links = [
   ['/posts/edit/', 'Posts'],
+  ['/projects/edit/', 'Projects'],
   ['/pasat/edit/', 'PASAT'],
   ['/photos/edit/', 'Photos'],
   ['/music/edit/', 'Music'],

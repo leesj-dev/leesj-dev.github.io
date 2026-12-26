@@ -4,6 +4,9 @@ import { z } from 'astro/zod';
 const blank = (value: unknown) => (value === '' || value === null ? undefined : value);
 export const optional = <T extends z.ZodType>(schema: T) => z.preprocess(blank, schema.optional());
 
+/** 2026-12처럼 적은 달. */
+export const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+
 /** content의 JSON이 형식에 맞지 않으면 파일과 위치를 알리고 빌드를 멈춘다. */
 export function parse<T extends z.ZodType>(file: string, schema: T, data: unknown): z.infer<T> {
   const result = schema.safeParse(data);

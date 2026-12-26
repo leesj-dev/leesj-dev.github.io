@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+<linearGradient id="bg" x2=".9" y2="1"><stop stop-color="#c1626b"/><stop offset="1" stop-color="#f9cbb1"/></linearGradient>
+<path fill="url(#bg)" d="M0 0H600V400H0Z"/>
+<g fill="#fff" fill-opacity=".15">
+<ellipse cx="60" cy="40" rx="60" ry="18" fill="none" stroke="#fff" stroke-width="13" opacity=".15"/>
+<ellipse cx="60" cy="80" rx="110" ry="33" fill="none" stroke="#fff" stroke-width="13" opacity=".15"/>
+<ellipse cx="60" cy="122" rx="135" ry="40" fill="none" stroke="#fff" stroke-width="13" opacity=".15"/>
+<ellipse cx="60" cy="164" rx="120" ry="36" fill="none" stroke="#fff" stroke-width="13" opacity=".15"/>
+<ellipse cx="550" cy="240" rx="75" ry="22" fill="none" stroke="#fff" stroke-width="13" opacity=".15"/>
+<ellipse cx="550" cy="284" rx="125" ry="38" fill="none" stroke="#fff" stroke-width="13" opacity=".15"/>
+<ellipse cx="550" cy="328" rx="145" ry="44" fill="none" stroke="#fff" stroke-width="13" opacity=".15"/>
+<ellipse cx="550" cy="372" rx="115" ry="34" fill="none" stroke="#fff" stroke-width="13" opacity=".15"/>
+</g>
+</svg>

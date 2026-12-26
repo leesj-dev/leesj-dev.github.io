@@ -3,6 +3,18 @@ import { createHighlighterCoreSync } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import type { LanguageRegistration, ThemeRegistration } from 'shiki';
 import css from 'shiki/langs/css.mjs';
+import bat from 'shiki/langs/bat.mjs';
+import c from 'shiki/langs/c.mjs';
+import cpp from 'shiki/langs/cpp.mjs';
+import java from 'shiki/langs/java.mjs';
+import jsx from 'shiki/langs/jsx.mjs';
+import kotlin from 'shiki/langs/kotlin.mjs';
+import latex from 'shiki/langs/latex.mjs';
+import rust from 'shiki/langs/rust.mjs';
+import sql from 'shiki/langs/sql.mjs';
+import toml from 'shiki/langs/toml.mjs';
+import tsx from 'shiki/langs/tsx.mjs';
+import yaml from 'shiki/langs/yaml.mjs';
 import glsl from 'shiki/langs/glsl.mjs';
 import html from 'shiki/langs/html.mjs';
 import javascript from 'shiki/langs/javascript.mjs';
@@ -58,11 +70,18 @@ const highlighter = createHighlighterCoreSync({
   engine: createJavaScriptRegexEngine({ forgiving: true }),
   themes: [emphasize(light, '#e36209'), emphasize(dark, '#ffab70')],
   langs: [
-    ...[css, glsl, html, javascript, json, python, shell, swift, tex, typescript, xml],
+    ...[bat, c, cpp, css, glsl, html, java, javascript, json, jsx, kotlin, latex, python],
+    ...[rust, shell, sql, swift, tex, toml, tsx, typescript, xml, yaml],
     markdown,
     math,
   ],
 });
+
+/** 코드 블록의 색. 발행한 글과 같은 테마를 쓴다. 모르는 언어는 칠하지 않는다. */
+export function colors(code: string, lang: string) {
+  if (!highlighter.getLoadedLanguages().includes(lang)) return [];
+  return highlighter.codeToTokensBase(code, { lang: lang as 'css', theme: 'github-dark' }).flat();
+}
 
 /** 적을 때마다 칠한다. 값을 직접 바꾼 뒤에는 돌려받은 함수를 부른다. */
 export function highlight(

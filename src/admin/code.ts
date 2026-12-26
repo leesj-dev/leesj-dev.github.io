@@ -1,11 +1,13 @@
-// 편집기의 코드 블록. 오른쪽 위에서 언어를 고른다.
+// 편집기의 코드 블록. 오른쪽 위에서 언어를 고르면 색을 입힌다.
 import { Extension } from '@tiptap/core';
+import type { Node as Doc } from '@tiptap/pm/model';
 import { Plugin } from '@tiptap/pm/state';
-import type { NodeViewConstructor } from '@tiptap/pm/view';
+import { Decoration, DecorationSet, type NodeViewConstructor } from '@tiptap/pm/view';
 import { combobox } from '../components/ui/listbox';
+import { colors } from './highlight';
 
 const languages =
-  'c cpp css glsl html java javascript json jsx kotlin latex markdown python rust sh sql swift toml tsx typescript xml yaml'.split(
+  'bat c cpp css glsl html java javascript json jsx kotlin latex markdown python rust sh sql swift toml tsx typescript xml yaml'.split(
     ' ',
   );
 
@@ -59,7 +61,43 @@ const view: NodeViewConstructor = (node, editor, getPos) => {
   };
 };
 
+// 바뀌지 않은 블록은 같은 객체이므로 다시 읽지 않는다.
+const painted = new WeakMap<Doc, ReturnType<typeof colors>>();
+
+function paint(doc: Doc) {
+  const decorations: Decoration[] = [];
+  doc.descendants((node, at) => {
+    if (node.type.name !== 'codeBlock') return !node.isTextblock;
+    let tokens = painted.get(node);
+    if (!tokens) {
+      tokens = colors(node.textContent, node.attrs.language?.toLowerCase() ?? '');
+      painted.set(node, tokens);
+    }
+    for (const { offset, content, color } of tokens) {
+      const from = at + 1 + offset;
+      decorations.push(
+        Decoration.inline(from, from + content.length, { style: `color: ${color}` }),
+      );
+    }
+    return false;
+  });
+  return DecorationSet.create(doc, decorations);
+}
+
 export const CodeView = Extension.create({
   name: 'codeView',
-  addProseMirrorPlugins: () => [new Plugin({ props: { nodeViews: { codeBlock: view } } })],
+  addProseMirrorPlugins: () => [
+    new Plugin<DecorationSet>({
+      state: {
+        init: (_, { doc }) => paint(doc),
+        apply: (tr, set) => (tr.docChanged ? paint(tr.doc) : set),
+      },
+      props: {
+        nodeViews: { codeBlock: view },
+        decorations(state) {
+          return this.getState(state);
+        },
+      },
+    }),
+  ],
 });

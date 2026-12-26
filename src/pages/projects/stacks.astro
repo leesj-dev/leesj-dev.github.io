@@ -1,0 +1,297 @@
+---
+import { faGithub } from '@fortawesome/free-brands-svg-icons';
+import { ArrowLeft } from '@lucide/astro';
+import Site from '../../layouts/Site.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Tech from '../../components/Tech.astro';
+import BrandIcon from '../../components/ui/BrandIcon.astro';
+import Button from '../../components/ui/Button.astro';
+import Info from '../../components/ui/Info.astro';
+import { groups, languageColor, measured, rows, type Row } from '../../stacks';
+
+const number = (value: number) => value.toLocaleString('ko-KR');
+const measuredRows = rows.flatMap(({ metrics }) => metrics ?? []);
+const total = (key: 'commits' | 'sloc') =>
+  measuredRows.reduce((sum, metrics) => sum + (metrics[key] ?? 0), 0);
+const totals = [
+  ['프로젝트', rows.length],
+  ['SLOC', total('sloc')],
+  ['커밋', total('commits')],
+] as const;
+
+const slocNote = `빈 줄과 주석을 뺀 코드 줄 수입니다. 생성 코드와 외부에서 복사한 코드, 데이터, 문서는 빼고 ${measured}에 셌습니다.`;
+
+/** SLOC 가운데 테스트 파일의 비율. */
+const testShare = ({ tests, sloc }: NonNullable<Row['metrics']>) =>
+  sloc ? Math.round((tests / sloc) * 100) : 0;
+
+/** 막대에는 모든 언어를, 글자로는 1% 이상인 언어를 모두 적는다. */
+const shares = ({ languages, sloc }: NonNullable<Row['metrics']>) =>
+  Object.entries(languages).map(([name, lines]) => ({
+    name,
+    share: (lines / sloc) * 100,
+    color: languageColor(name),
+  }));
+
+/** 웹 서비스와 MCP 서버의 백엔드. 나머지는 앱, CLI, 자동화, 분석에 쓴 기술로 따로 모은다. */
+const isServer = ({ kind, backend }: Row) => kind.includes('웹') || backend.includes('MCP');
+
+/** 서비스마다 그것을 쓰는 프로젝트. 많이 쓰는 것부터 늘어놓는다. */
+const layers: [label: string, pick: (row: Row) => string[]][] = [
+  ['프론트엔드', (row) => row.frontend],
+  ['백엔드', (row) => (isServer(row) ? row.backend : [])],
+  ['앱·CLI·분석', (row) => (isServer(row) ? [] : row.backend)],
+  ...groups.map(([key, label]): [string, (row: Row) => string[]] => [label, (row) => row[key]]),
+];
+const usage = layers.map(([label, pick]) => {
+  const users = new Map<string, string[]>();
+  for (const row of rows)
+    for (const service of pick(row)) users.set(service, [...(users.get(service) ?? []), row.name]);
+  return { label, services: [...users].sort(([, a], [, b]) => b.length - a.length) };
+});
+
+const sorts = [
+  ['', '기본'],
+  ['sloc', '코드'],
+  ['tests', '테스트'],
+  ['commits', '커밋'],
+];
+---
+
+<Site title="Stacks" description="직접 만든 프로젝트의 기술 스택 비교.">
+  <div class="flex items-center justify-between gap-4">
+    <PageHeader title="Stacks" />
+    <Button variant="outline" size="sm" href="/projects/" class="mt-6 mb-10 md:mt-12 md:mb-14">
+      <ArrowLeft /> Projects
+    </Button>
+  </div>
+
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+    <dl class="flex gap-8 tabular-nums">
+      {totals.map(([label, value]) => (
+        <div class="flex flex-col-reverse">
+          <dt class="flex items-center text-xs text-muted-foreground">
+            {label}
+            {label === 'SLOC' && (
+              <span class="ml-1 inline-flex align-middle">
+                <Info text={slocNote} />
+              </span>
+            )}
+          </dt>
+          <dd class="text-2xl font-semibold tracking-tight">{number(value)}</dd>
+        </div>
+      ))}
+    </dl>
+    <div class="flex rounded-md bg-secondary p-0.5 text-sm" role="group" aria-label="정렬">
+      {sorts.map(([key, label]) => (
+        <button
+          type="button"
+          class="rounded-sm px-3 py-1 text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-background aria-pressed:font-medium aria-pressed:text-foreground aria-pressed:shadow-xs"
+          data-sort={key}
+          aria-pressed={key === '' ? 'true' : 'false'}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <table class="stacks w-full text-left text-[13px]">
+    <colgroup>
+      {[16, 14.5, 12.5, 14, 14, 14.5, 14.5].map((width) => (
+        <col style={`width: ${width}%`} />
+      ))}
+    </colgroup>
+    <thead class="text-xs text-muted-foreground">
+      <tr>
+        {['프로젝트', '프론트엔드', '백엔드', '데이터', '배포', '서비스', '코드'].map((label) => (
+          <th scope="col" class="border-b pr-3 pb-2.5 font-medium">
+            {label}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr
+          class="border-b align-top"
+          data-sloc={row.metrics?.sloc ?? 0}
+          data-tests={row.metrics ? testShare(row.metrics) : 0}
+          data-commits={row.metrics?.commits ?? 0}
+        >
+          <th scope="row" class="font-normal">
+            <div class="flex items-center gap-1.5">
+              {row.site ? (
+                <a
+                  class="text-[15px] font-semibold tracking-tight underline-offset-4 hover:underline"
+                  href={row.site}
+                >
+                  {row.name}
+                </a>
+              ) : (
+                <span class="text-[15px] font-semibold tracking-tight">{row.name}</span>
+              )}
+              {row.repo && (
+                <a
+                  class="inline-flex shrink-0 text-muted-foreground transition-colors hover:text-foreground"
+                  href={row.repo}
+                  aria-label={`${row.name} GitHub 저장소`}
+                  title="GitHub"
+                >
+                  <BrandIcon icon={faGithub} class="size-3.5" />
+                </a>
+              )}
+              {row.note && <Info text={row.note} />}
+            </div>
+            <span class="mt-0.5 block text-xs text-muted-foreground">{row.kind}</span>
+          </th>
+          <td data-label="프론트엔드">
+            <Tech names={row.frontend} />
+          </td>
+          <td data-label="백엔드">
+            <Tech names={row.backend} />
+          </td>
+          <td data-label="데이터">
+            <Tech names={row.data} />
+          </td>
+          <td data-label="배포">
+            <Tech names={row.hosting} />
+          </td>
+          <td data-label="서비스">
+            <Tech names={row.services} />
+          </td>
+          <td data-label="코드" class="tabular-nums">
+            {row.metrics && (
+              <div>
+                <p class="flex flex-wrap items-center justify-between gap-x-2">
+                  <span class="text-lg leading-6 font-semibold tracking-tight whitespace-nowrap">
+                    {number(row.metrics.sloc)}
+                  </span>
+                  <span class="ml-auto text-right text-xs whitespace-nowrap text-muted-foreground">
+                    {row.metrics.commits !== undefined && (
+                      <span class="block">커밋 {number(row.metrics.commits)}</span>
+                    )}
+                    {testShare(row.metrics) > 0 && (
+                      <span class="block">테스트 코드 {testShare(row.metrics)}%</span>
+                    )}
+                  </span>
+                </p>
+                <div
+                  class="mt-1 mb-2 flex h-1.5 gap-px overflow-hidden rounded-full"
+                  aria-hidden="true"
+                >
+                  {shares(row.metrics).map(({ share, color }) => (
+                    <span style={`flex: ${share} 0 0; background: ${color}`} />
+                  ))}
+                </div>
+                <ul class="text-xs text-muted-foreground">
+                  {shares(row.metrics)
+                    .filter(({ share }) => share >= 1)
+                    .map(({ name, share, color }) => (
+                      <li class="flex items-center gap-1.5">
+                        <span class="size-2 rounded-full" style={`background: ${color}`} />
+                        {name}
+                        <span class="ml-auto">{Math.round(share)}%</span>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            )}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2 class="mt-20 mb-8 text-2xl font-semibold tracking-tight">서비스별</h2>
+  <div class="gap-x-12 md:columns-2 lg:columns-3">
+    {usage.map(({ label, services }) => (
+      <section class="mb-12 break-inside-avoid">
+        <h3 class="mb-2 border-b pb-2.5 text-[15px] font-semibold tracking-tight">
+          {label}
+          <span class="ml-1 text-xs font-normal text-muted-foreground tabular-nums">
+            {services.length}
+          </span>
+        </h3>
+        <dl class="text-[13px]">
+          {services.map(([service, users]) => (
+            <div class="grid grid-cols-[9.25rem_1.25rem_minmax(0,1fr)] py-1">
+              <dt class:list={{ 'font-medium': users.length > 1 }}>
+                <Tech names={[service]} />
+              </dt>
+              <dd class="text-right leading-5 text-foreground/75 tabular-nums">{users.length}</dd>
+              <dd class="pl-4 text-xs leading-5 text-muted-foreground">
+                {users.map((user, index) => (
+                  <>
+                    <span class="inline-block">
+                      {user}
+                      {index < users.length - 1 && ','}
+                    </span>{' '}
+                  </>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </div>
+</Site>
+
+<style>
+  @media (width >= 64rem) {
+    .stacks {
+      table-layout: fixed;
+    }
+    .stacks :is(tbody th, td) {
+      padding: 1rem 0.75rem 1rem 0;
+    }
+    .stacks td:last-child {
+      padding-right: 0;
+    }
+  }
+  /* 좁은 화면에서는 한 줄을 한 묶음으로 세워, 옆으로 밀지 않고 읽게 한다. */
+  @media (width < 64rem) {
+    .stacks,
+    .stacks :is(tbody, tr, th, td) {
+      display: block;
+    }
+    .stacks :is(colgroup, thead) {
+      display: none;
+    }
+    .stacks tr {
+      padding-block: 1.25rem;
+    }
+    .stacks td {
+      display: grid;
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      margin-top: 0.75rem;
+    }
+    .stacks td::before {
+      content: attr(data-label);
+      color: var(--color-muted-foreground);
+    }
+    .stacks td:not(:has(*)) {
+      display: none;
+    }
+    .stacks :global(.tech) {
+      flex-flow: row wrap;
+    }
+  }
+</style>
+
+<script>
+  const body = document.querySelector<HTMLTableSectionElement>('.stacks tbody')!;
+  const original = [...body.rows];
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-sort]');
+  for (const button of buttons)
+    button.addEventListener('click', () => {
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      const key = button.dataset.sort;
+      body.append(
+        ...(key
+          ? original.toSorted((a, b) => Number(b.dataset[key]) - Number(a.dataset[key]))
+          : original),
+      );
+    });
+</script>

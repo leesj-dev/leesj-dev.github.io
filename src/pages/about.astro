@@ -4,7 +4,7 @@ import Site from '../layouts/Site.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { z } from 'astro/zod';
 import data from '../../content/about.json';
-import { optional, parse } from '../lib/data';
+import { month, optional, parse } from '../lib/data';
 import { asset } from '../lib/images';
 import { projects } from '../projects';
 
@@ -15,7 +15,7 @@ const about = parse(
     photoAlt: z.string(),
     events: z.array(
       z.object({
-        year: z.coerce.number().int(),
+        date: month,
         name: z.string().min(1),
         href: optional(z.string()),
       }),
@@ -25,14 +25,15 @@ const about = parse(
 );
 // 프로젝트는 content/projects.json에서 가져오고, 그 밖의 일은 content/about.json에 적는다.
 const events = [
-  ...projects.map(({ name, year, site, repo }) => ({
-    year,
+  ...projects.map(({ name, started, site, repo }) => ({
+    date: started,
     name,
-    href: site ?? repo,
+    href: site ?? repo ?? '/projects/',
   })),
   ...about.events,
 ];
-const years = [...Map.groupBy(events, ({ year }) => year)].sort(([a], [b]) => b - a);
+events.sort((a, b) => b.date.localeCompare(a.date));
+const years = [...Map.groupBy(events, ({ date }) => date.slice(0, 4))];
 ---
 
 <Site title="About">
@@ -60,8 +61,12 @@ const years = [...Map.groupBy(events, ({ year }) => year)].sort(([a], [b]) => b 
           <span>{year}</span>
         </h2>
         <ul>
-          {items.map(({ name, href }, i) => (
+          {items.map(({ date, name, href }, i) => (
             <li class="reveal-wipe" style={`--i:${i + 1}`}>
+              {/* 같은 달이 이어지면 첫 항목에만 보이고, 화면 낭독기에는 모두 읽어 준다. */}
+              <time datetime={date} class:list={{ same: date === items[i - 1]?.date }}>
+                {Number(date.slice(5))}월
+              </time>
               <a href={href}>{name}</a>
             </li>
           ))}
@@ -163,8 +168,8 @@ const years = [...Map.groupBy(events, ({ year }) => year)].sort(([a], [b]) => b 
     line-height: 2rem;
   }
   ul li {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
     align-items: baseline;
     column-gap: 0.75rem;
     line-height: 1.75;
@@ -172,7 +177,17 @@ const years = [...Map.groupBy(events, ({ year }) => year)].sort(([a], [b]) => b 
   ul li:first-child {
     line-height: 2rem;
   }
+  time {
+    font-size: 0.875rem;
+    color: var(--color-muted-foreground);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .same {
+    opacity: 0;
+  }
   a {
+    justify-self: start;
     font-size: 1.125rem;
     font-weight: 500;
     letter-spacing: -0.015em;

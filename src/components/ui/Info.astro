@@ -1,0 +1,24 @@
+---
+// 마우스를 올리거나 초점을 옮기면(터치에서는 누르면) 설명이 뜨는 아이콘.
+import { Info } from '@lucide/astro';
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+---
+
+<span class="group relative inline-flex">
+  <button
+    type="button"
+    class="rounded-full text-muted-foreground transition-colors hover:text-foreground"
+    aria-label={text}
+  >
+    <Info class="size-3.5" />
+  </button>
+  <span
+    class="pointer-events-none invisible absolute top-full -left-3 z-10 mt-1.5 w-60 rounded-md border bg-popover px-3 py-2 text-left text-xs leading-normal font-normal tracking-normal text-pretty text-popover-foreground opacity-0 shadow-lg transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+    aria-hidden="true"
+  >
+    {text}
+  </span>
+</span>

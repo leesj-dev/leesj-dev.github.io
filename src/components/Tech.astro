@@ -1,0 +1,44 @@
+---
+import { Box } from '@lucide/astro';
+import { techIcon, techLogo } from '../tech';
+interface Props {
+  names: string[];
+}
+const { names } = Astro.props;
+---
+
+{names.length > 0 && (
+  <ul class="tech flex flex-col gap-x-3.5 gap-y-1.5">
+    {names.map((name) => {
+      const logo = techLogo(name);
+      const icon = !logo && techIcon(name);
+      return (
+        <li class="flex min-w-0 items-start gap-2 leading-5">
+          {logo ? (
+            logo.color ? (
+              <span
+                class="mt-0.5 size-4 shrink-0"
+                style={`background: ${logo.color}; mask: url("${logo.url}") center / contain no-repeat`}
+              />
+            ) : (
+              <img class="mt-0.5 size-4 shrink-0" src={logo.url} alt="" width="16" height="16" />
+            )
+          ) : icon ? (
+            <svg
+              class="mt-0.5 size-4 shrink-0"
+              style={`color: ${icon.color}`}
+              fill="currentColor"
+              viewBox={icon.viewBox}
+              aria-hidden="true"
+            >
+              <path d={icon.path} />
+            </svg>
+          ) : (
+            <Box class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          )}
+          {name}
+        </li>
+      );
+    })}
+  </ul>
+)}

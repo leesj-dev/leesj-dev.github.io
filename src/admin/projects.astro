@@ -1,0 +1,561 @@
+---
+// 맥에서만 여는 프로젝트 관리 화면. 줄을 끌어서 순서를 바꾸고, 누르면 내용을 고친다. scripts/admin.mjs가 개발 서버에만 붙인다.
+import { ArrowLeft, GripVertical, Plus } from '@lucide/astro';
+import Creator from './Creator.astro';
+import DraftBadge from './DraftBadge.astro';
+import Shell from './Shell.astro';
+import Button from '../components/ui/Button.astro';
+import Combobox from '../components/ui/Combobox.astro';
+import Field from '../components/ui/Field.astro';
+import Input from '../components/ui/Input.astro';
+import Select from '../components/ui/Select.astro';
+import Switch from '../components/ui/Switch.astro';
+import Textarea from '../components/ui/Textarea.astro';
+
+/** 관련 글을 적는 줄의 수. */
+const posts = [0, 1, 2, 3];
+---
+
+<Shell title="Projects" drop="이미지를 놓으면 표지로 넣습니다.">
+  <Fragment slot="actions">
+    <p id="notice" role="status" class="mr-1 text-sm text-muted-foreground"></p>
+    <Button id="new" size="sm">
+      <Plus />새 프로젝트
+    </Button>
+  </Fragment>
+  <section id="list">
+    <ol id="projects"></ol>
+  </section>
+
+  <section id="write" class="pt-2 md:pt-6" hidden>
+    <div class="flex items-center gap-2 mb-5">
+      <Button id="back" variant="ghost" size="sm" class="-ml-3">
+        <ArrowLeft />
+        Projects
+      </Button>
+      <p id="status" role="status" class="ml-auto text-sm text-muted-foreground"></p>
+    </div>
+    <form id="fields" class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_26rem]">
+      <div class="grid gap-4 lg:sticky lg:top-6">
+        <div id="art" class="art">
+          <img alt="" />
+        </div>
+        <div class="flex items-end gap-2">
+          <Field label="배경" class="grow">
+            <Select name="background" />
+          </Field>
+          <Button id="upload-background" variant="outline" class="h-9!">
+            배경 추가
+          </Button>
+          <Button id="upload-image" variant="outline" class="h-9!">
+            이미지 바꾸기
+          </Button>
+        </div>
+        <input id="image-file" type="file" accept="image/*" hidden />
+        <input id="background-file" type="file" accept=".svg" hidden />
+      </div>
+      <div class="grid gap-5">
+        <Field label="이름">
+          <Input name="name" />
+        </Field>
+        <Field label="설명">
+          <Textarea name="description" rows="3" />
+        </Field>
+        <Field label="플랫폼">
+          <Input name="kind" placeholder="웹, macOS" />
+        </Field>
+        <div class="grid grid-cols-2 gap-2">
+          <Field label="시작한 달">
+            <Input name="started" placeholder="2026-01" class="tabular-nums" />
+          </Field>
+          <Field label="마지막으로 고친 달">
+            <Input name="updated" placeholder="2026-12" class="tabular-nums" />
+          </Field>
+        </div>
+        <Field label="언어">
+          <Input name="languages" placeholder="TypeScript, Go" />
+        </Field>
+        <Field label="기술 스택">
+          <Input name="stack" placeholder="React, PostgreSQL" />
+        </Field>
+        <Field label="사이트">
+          <Input name="site" placeholder="https://" />
+        </Field>
+        <Field label="저장소">
+          <Input name="repo" placeholder="https://github.com/" />
+        </Field>
+        <fieldset class="grid gap-2">
+          <legend class="mb-2 text-sm leading-none font-medium">관련 글</legend>
+          {posts.map((n) => (
+            <div class="post grid grid-cols-[2fr_3fr] gap-2">
+              <Input
+                name={`label-${n}`}
+                aria-label={`관련 글 ${n + 1} 이름`}
+                placeholder="작업기"
+              />
+              <Combobox
+                name={`href-${n}`}
+                options="posts"
+                aria-label={`관련 글 ${n + 1} 주소`}
+                placeholder="/주소/"
+              />
+            </div>
+          ))}
+        </fieldset>
+        <label class="flex items-center justify-between text-sm font-medium">
+          초안
+          <Switch name="draft" />
+        </label>
+      </div>
+      <button type="submit" hidden></button>
+    </form>
+  </section>
+
+  <Creator title="새 프로젝트">
+    <Field label="이름">
+      <Input name="name" required />
+    </Field>
+    <Field label="플랫폼">
+      <Input name="kind" placeholder="웹, macOS" />
+    </Field>
+    <Field label="언어">
+      <Input name="languages" placeholder="TypeScript, Go" />
+    </Field>
+  </Creator>
+  <datalist id="posts"></datalist>
+  <DraftBadge />
+  <template id="project">
+    <li>
+      <button type="button" class="grip" title="끌어서 순서 변경">
+        <GripVertical />
+      </button>
+      <span class="art">
+        <img alt="" />
+      </span>
+      <a></a>
+      <small></small>
+    </li>
+  </template>
+</Shell>
+
+<style>
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 5.25rem minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding: 0.375rem 0.875rem 0.375rem 0;
+    border-radius: var(--radius-md);
+  }
+  li:hover {
+    background: var(--color-accent);
+  }
+  #projects[data-sorting] li {
+    transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.1, 1);
+  }
+  #projects[data-sorting] li:not([data-dragging]) {
+    background: none;
+  }
+  #projects li[data-dragging] {
+    z-index: 1;
+    background: var(--color-popover);
+    box-shadow:
+      0 0 0 1px var(--color-border),
+      var(--shadow-lg);
+    transition: none;
+  }
+  .grip {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    width: 2rem;
+    border-radius: var(--radius-md);
+    color: var(--color-muted-foreground);
+    cursor: grab;
+    touch-action: none;
+  }
+  .grip:hover {
+    color: var(--color-foreground);
+  }
+  .grip:focus-visible {
+    outline-offset: -2px;
+  }
+  [data-dragging] .grip {
+    cursor: grabbing;
+  }
+  .grip :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .art {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent) center / cover;
+  }
+  .art img {
+    width: 80%;
+    margin: 14% auto 0;
+    border-radius: 2px;
+  }
+  .art img.tall {
+    width: 48%;
+    margin-top: 6%;
+  }
+  .art img.full {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    object-fit: cover;
+  }
+  #art {
+    border-radius: var(--radius-lg);
+  }
+  #art img {
+    border-radius: var(--radius-md);
+  }
+  /* 줄 어디를 눌러도 열린다. 손잡이만 그 위에 둔다. */
+  li a {
+    font-weight: 500;
+  }
+  li a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+  }
+  small {
+    color: var(--color-muted-foreground);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 30rem) {
+    li {
+      grid-template-columns: auto 5.25rem minmax(0, 1fr);
+    }
+    small {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #projects[data-sorting] li {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { $, call, draftBadge, dropFiles, say } from './client';
+  import { sortable } from './sortable';
+
+  type Link = { label: string; href: string };
+  interface Project {
+    name: string;
+    started?: string;
+    updated?: string;
+    kind?: string;
+    languages?: string[];
+    stack?: string[];
+    description?: string;
+    image?: string;
+    background?: string;
+    site?: string;
+    repo?: string;
+    posts?: Link[];
+    draft?: boolean;
+  }
+  const [list, notice, status, art] = ['#projects', '#notice', '#status', '#art'].map((id) =>
+    $(id),
+  );
+  const fields = $<HTMLFormElement>('#fields');
+  const input = (name: string) => $<HTMLInputElement>(`#fields [name="${name}"]`);
+  const lines = [...document.querySelectorAll<HTMLElement>('.post')];
+  let projects: Project[] = [];
+  let version = '';
+
+  const source = (path: string) => path.replace('/src/assets/projects/', '/projects/edit/file/');
+  function paint(element: HTMLElement, { image, background }: Project) {
+    const picture = element.querySelector('img')!;
+    picture.onload = () =>
+      picture.classList.toggle('tall', picture.naturalHeight > picture.naturalWidth);
+    picture.classList.toggle('full', !background);
+    picture.hidden = !image;
+    // 같은 그림을 다시 읽어 깜빡이지 않게 한다.
+    if (image && picture.getAttribute('src') !== source(image)) picture.src = source(image);
+    element.style.backgroundImage = background ? `url("${source(background)}")` : '';
+  }
+  function row(project: Project) {
+    const { name, started = '', updated = '', draft } = project;
+    const item = $<HTMLTemplateElement>('#project')
+      .content.querySelector('li')!
+      .cloneNode(true) as HTMLElement;
+    item.querySelector('.grip')!.ariaLabel = `${name} 순서 변경`;
+    const link = item.querySelector('a')!;
+    link.textContent = name;
+    link.href = `#${encodeURIComponent(name)}`;
+    if (draft) link.prepend(draftBadge());
+    item.querySelector('small')!.textContent = [...new Set([started, updated])]
+      .filter(Boolean)
+      .map((month) => month.replace('-', '.'))
+      .join('–');
+    paint(item.querySelector('.art')!, project);
+    return item;
+  }
+
+  // 순서와 내용은 같은 파일에 있으므로 저장도 한 줄로 세운다.
+  let queue = Promise.resolve(true);
+  let saved: Project[] = [];
+  /** 이미지를 다시 읽지 않도록 줄을 새로 그리지 않고 옮긴다. */
+  const rows = new Map<Project, HTMLElement>();
+  function arrange(next: Project[]) {
+    projects = next;
+    const focused = document.activeElement as HTMLElement | null;
+    list.replaceChildren(...next.map((project) => rows.get(project)!));
+    if (focused && list.contains(focused)) focused.focus();
+  }
+  function move(from: number, to: number) {
+    const next = projects.toSpliced(from, 1).toSpliced(to, 0, projects[from]);
+    arrange(next);
+    queue = queue.then(async () => {
+      try {
+        ({ version } = await call('save', { names: next.map(({ name }) => name), version }));
+        saved = next;
+        say(notice, '저장했습니다.');
+      } catch (error) {
+        // 저장하지 못하면 마지막으로 저장한 순서로 되돌린다.
+        if (projects === next) arrange(saved);
+        say(notice, `저장하지 못했습니다. ${(error as Error).message}`, true);
+      }
+      return true;
+    });
+  }
+  sortable(list, '.grip', move);
+
+  const options = (paths: string[]) =>
+    input('background').replaceChildren(
+      new Option('없음', ''),
+      ...paths.map((path) => new Option(path.split('/').at(-1)!.replace('.svg', ''), path)),
+    );
+  let backgrounds: string[] = [];
+  async function load() {
+    const data = await call('data');
+    ({ version, backgrounds } = data);
+    saved = data.projects;
+    options(backgrounds);
+    $('#posts').replaceChildren(...data.posts.map((href: string) => new Option('', href)));
+    rows.clear();
+    for (const project of saved) rows.set(project, row(project));
+    arrange(saved);
+  }
+
+  let current: Project | undefined;
+  let image: string | undefined;
+  let dirty = false;
+  const split = (value: string) => value.split(',');
+
+  function fill() {
+    const project = current!;
+    image = project.image;
+    for (const name of [
+      'name',
+      'started',
+      'updated',
+      'kind',
+      'description',
+      'site',
+      'repo',
+    ] as const)
+      input(name).value = project[name] ?? '';
+    for (const name of ['languages', 'stack'] as const)
+      input(name).value = (project[name] ?? []).join(', ');
+    input('background').value = project.background ?? '';
+    input('draft').checked = Boolean(project.draft);
+    lines.forEach((_, n) => {
+      input(`label-${n}`).value = project.posts?.[n]?.label ?? '';
+      input(`href-${n}`).value = project.posts?.[n]?.href ?? '';
+    });
+    show();
+  }
+  /** 표지를 다시 그리고, 관련 글은 적은 줄 다음에 빈 줄을 하나만 보인다. */
+  function show() {
+    paint(art, { name: '', image, background: input('background').value });
+    const used = lines.findLastIndex((line) =>
+      [...line.querySelectorAll('input')].some(({ value }) => value),
+    );
+    lines.forEach((line, n) => (line.hidden = n > used + 1));
+  }
+  function collect(): Project {
+    const value = (name: string) => input(name).value;
+    return {
+      name: value('name'),
+      started: value('started'),
+      updated: value('updated'),
+      kind: value('kind'),
+      languages: split(value('languages')),
+      stack: split(value('stack')),
+      description: value('description').replace(/\s*\n\s*/g, ' '),
+      image,
+      background: value('background'),
+      site: value('site'),
+      repo: value('repo'),
+      posts: [
+        ...lines.map((_, n) => ({ label: value(`label-${n}`), href: value(`href-${n}`) })),
+        ...(current!.posts ?? []).slice(lines.length),
+      ],
+      draft: input('draft').checked,
+    };
+  }
+
+  let hash = '';
+  function save() {
+    queue = queue.then(async () => {
+      if (!current || !dirty) return true;
+      const target = current;
+      dirty = false;
+      say(status, '저장하고 있습니다.');
+      try {
+        const result = await call('edit', { name: target.name, project: collect(), version });
+        version = result.version;
+        current = result.project as Project;
+        if (current.name !== target.name) {
+          hash = `#${encodeURIComponent(current.name)}`;
+          history.replaceState(null, '', hash);
+        }
+        // 저장하는 동안 더 적은 내용은 지우지 않는다.
+        if (!dirty) {
+          fill();
+          say(status, '저장했습니다.');
+        }
+        return true;
+      } catch (error) {
+        dirty = true;
+        say(status, `저장하지 못했습니다. ${(error as Error).message}`, true);
+        return false;
+      }
+    });
+    return queue;
+  }
+
+  async function route() {
+    if (location.hash === hash) return;
+    const leave =
+      (await save()) || confirm('저장하지 못한 내용이 있습니다. 저장하지 않고 나갈까요?');
+    if (!leave) return history.replaceState(null, '', hash || location.pathname);
+    hash = location.hash;
+    dirty = false;
+    current = undefined;
+    await load();
+    const name = decodeURIComponent(hash.slice(1));
+    current = projects.find((project) => project.name === name);
+    $('#write').hidden = !current;
+    $('#list').hidden = $('#title').hidden = Boolean(current);
+    say(notice, '');
+    if (!current) return;
+    fill();
+    say(status, '');
+    scrollTo(0, 0);
+  }
+
+  fields.oninput = () => {
+    dirty = true;
+  };
+  fields.onchange = ({ target }) => {
+    dirty = true;
+    show();
+    // 관련 글은 이름과 주소를 모두 적은 뒤에 저장한다.
+    const line = (target as Element).closest('.post');
+    const pair = line ? [...line.querySelectorAll('input')].map(({ value }) => !value.trim()) : [];
+    if (pair[0] === pair[1]) save();
+  };
+  fields.onsubmit = (e) => {
+    e.preventDefault();
+    (document.activeElement as HTMLElement).blur();
+  };
+  fields.onkeydown = (e) => {
+    if (e.key !== 'Enter' || e.isComposing || !(e.target instanceof HTMLTextAreaElement)) return;
+    e.preventDefault();
+    e.target.blur();
+  };
+  $('#back').onclick = () => {
+    location.hash = '';
+  };
+  addEventListener('hashchange', route);
+  addEventListener('keydown', (e) => {
+    if (!(e.metaKey || e.ctrlKey) || e.key !== 's' || !current) return;
+    e.preventDefault();
+    save();
+  });
+  addEventListener('beforeunload', (e) => {
+    if (!dirty) return;
+    save();
+    e.preventDefault();
+  });
+
+  async function upload(file: File, background = false) {
+    const target = current;
+    say(status, '이미지를 저장하고 있습니다.');
+    try {
+      const { src } = await call('image', file, {
+        name: file.name,
+        ...(background && { background: '1' }),
+      });
+      // 올리는 동안 다른 프로젝트를 열었으면 넣지 않는다.
+      if (!current || current.name !== target?.name) return;
+      if (background) {
+        backgrounds = [...new Set([...backgrounds, src])].sort();
+        options(backgrounds);
+        input('background').value = src;
+      } else image = src;
+      dirty = true;
+      show();
+      save();
+    } catch (error) {
+      say(status, (error as Error).message, true);
+    }
+  }
+  for (const kind of ['image', 'background']) {
+    const picker = $<HTMLInputElement>(`#${kind}-file`);
+    $(`#upload-${kind}`).onclick = () => picker.click();
+    picker.onchange = (e) => {
+      // 파일 칸의 변경은 저장할 내용이 아니다.
+      e.stopPropagation();
+      const [file] = picker.files!;
+      picker.value = '';
+      if (file) upload(file, kind === 'background');
+    };
+    picker.oninput = (e) => e.stopPropagation();
+  }
+  dropFiles(([file]) => {
+    if (current) upload(file, file.name.toLowerCase().endsWith('.svg'));
+  });
+
+  const [dialog, refused] = [$<HTMLDialogElement>('#creator'), $('#refused')];
+  const form = dialog.querySelector('form')!;
+  $('#new').onclick = () => {
+    form.reset();
+    refused.hidden = true;
+    dialog.showModal();
+  };
+  $('#cancel').onclick = () => dialog.close();
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const values = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v)]));
+    const month = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 7);
+    try {
+      await queue;
+      const project = { ...values, languages: split(values.languages) };
+      await call('create', { project: { ...project, started: month, updated: month }, version });
+      dialog.close();
+      location.hash = encodeURIComponent(values.name.trim());
+    } catch (error) {
+      refused.hidden = false;
+      refused.textContent = (error as Error).message;
+    }
+  };
+
+  // 주소에 이름이 없어도 목록을 한 번 읽는다.
+  if (location.hash) await route();
+  else await load();
+</script>

@@ -1,0 +1,452 @@
+{
+  "leesj.me": {
+    "repos": [
+      {
+        "dir": "leesj-dev.github.io",
+        "exclude": ["^static/hwp_eqfont\\.py$"]
+      }
+    ],
+    "frontend": ["Astro", "Tailwind CSS", "WebGL", "KaTeX", "Tiptap"],
+    "backend": ["Cloudflare Workers", "Node.js"],
+    "data": ["Cloudflare D1", "Cloudflare R2", "localStorage", "sessionStorage"],
+    "hosting": ["GitHub Pages", "Cloudflare"],
+    "services": ["utterances", "Google Analytics", "GitHub Actions"]
+  },
+  "지하철 게임": {
+    "repos": [
+      {
+        "dir": "subway-quiz"
+      }
+    ],
+    "frontend": ["React", "Vite", "Tailwind CSS", "Base UI", "D3"],
+    "backend": ["Supabase"],
+    "data": ["Supabase Postgres", "localStorage", "sessionStorage"],
+    "hosting": ["Vercel"],
+    "services": ["Supabase Realtime", "Google OAuth", "Vercel Analytics"]
+  },
+  "톡결산": {
+    "repos": [
+      {
+        "dir": "kakaotalk-stats"
+      }
+    ],
+    "frontend": [
+      "React",
+      "Vite",
+      "Tailwind CSS",
+      "Base UI",
+      "Zustand",
+      "D3",
+      "Web Worker",
+      "garu-ko",
+      "Comlink"
+    ],
+    "backend": [],
+    "data": ["IndexedDB"],
+    "hosting": ["Vercel"],
+    "services": []
+  },
+  "footprints": {
+    "repos": [
+      {
+        "dir": "footprints",
+        "exclude": ["(^|/)components/ui/"]
+      }
+    ],
+    "frontend": [
+      "React",
+      "Vite",
+      "Tailwind CSS",
+      "Base UI",
+      "MapLibre GL JS",
+      "PMTiles",
+      "Web Worker",
+      "fflate"
+    ],
+    "backend": [],
+    "data": ["IndexedDB", "localStorage"],
+    "hosting": [],
+    "services": ["OpenStreetMap"]
+  },
+  "JBL": {
+    "repos": [
+      {
+        "dir": "JBL",
+        "exclude": ["^apps/api/migrations/"]
+      }
+    ],
+    "frontend": [
+      "React",
+      "Vite",
+      "Tailwind CSS",
+      "Base UI",
+      "TanStack Query",
+      "React Router",
+      "Tiptap",
+      "PWA",
+      "KaTeX",
+      "TanStack Table",
+      "dnd-kit",
+      "Recharts",
+      "Motion",
+      "WebGL",
+      "Web Worker"
+    ],
+    "backend": [
+      "Node.js",
+      "Hono",
+      "oRPC",
+      "Prisma",
+      "Better Auth",
+      "MCP",
+      "MuPDF",
+      "OpenTelemetry",
+      "sharp"
+    ],
+    "data": ["PlanetScale Postgres", "AWS S3", "localStorage", "sessionStorage"],
+    "hosting": ["Cloud Run", "AWS CloudFront", "AWS S3", "Mac 서버", "Docker"],
+    "services": [
+      "AWS Route 53",
+      "Cloud Scheduler",
+      "Pub/Sub",
+      "Secret Manager",
+      "Artifact Registry",
+      "Cloud Monitoring",
+      "Google OAuth",
+      "Google Drive API",
+      "Gemini API",
+      "PostHog",
+      "Better Stack",
+      "Chromatic",
+      "GitHub Actions",
+      "Cloud Trace",
+      "Web Push",
+      "Cloud Logging"
+    ]
+  },
+  "AgentsMeter": {
+    "repos": [
+      {
+        "dir": "agentsview",
+        "author": "leesj"
+      }
+    ],
+    "frontend": ["Svelte", "Vite", "Bits UI", "PWA"],
+    "backend": ["Go", "MCP", "Huma"],
+    "data": ["SQLite", "localStorage"],
+    "hosting": ["Mac 서버", "Tailscale"],
+    "services": ["Google OAuth", "CrossBar"],
+    "note": "AgentsView를 fork한 저장소라, 커밋과 코드는 직접 쓴 것만 셉니다."
+  },
+  "CrossBar": {
+    "repos": [
+      {
+        "dir": "CrossBar"
+      }
+    ],
+    "frontend": ["SwiftUI", "AppKit", "Sparkle", "KeyboardShortcuts"],
+    "backend": ["Rust", "Tokio", "tokscale-core", "zstd"],
+    "data": ["SQLite", "Keychain"],
+    "hosting": ["GitHub Releases"],
+    "services": []
+  },
+  "Chronicles": {
+    "repos": [
+      {
+        "dir": "Chronicles",
+        "exclude": ["^src/web/shadcn\\.css$"]
+      }
+    ],
+    "frontend": ["JavaScript", "Tauri"],
+    "backend": ["Rust", "Tokio", "hyper"],
+    "data": ["localStorage"],
+    "hosting": ["GitHub Releases"],
+    "services": ["GitHub Actions"]
+  },
+  "kakaosync": {
+    "repos": [
+      {
+        "dir": "kakaosync"
+      }
+    ],
+    "backend": ["Go", "MCP", "kakaocli"],
+    "data": ["SQLite"],
+    "hosting": ["Mac 서버", "Tailscale"],
+    "services": ["Google OAuth"]
+  },
+  "KBO 144": {
+    "repos": [
+      {
+        "dir": "kbo-live-stats"
+      }
+    ],
+    "frontend": ["Next.js", "React", "Tailwind CSS"],
+    "backend": ["Next.js", "Drizzle"],
+    "data": ["Neon Postgres"],
+    "hosting": ["Vercel", "Mac 서버"],
+    "services": ["Vercel Analytics", "Vercel Speed Insights", "네이버 스포츠 API"]
+  },
+  "uucm-utils": {
+    "repos": [
+      {
+        "dir": "uucm-utils"
+      }
+    ],
+    "backend": ["PyMuPDF", "discord.py", "Beautiful Soup", "Requests"],
+    "data": ["JSON 파일"],
+    "hosting": ["Mac 서버"],
+    "services": ["Google Drive API", "Gemini API", "Notion API", "Discord", "Google OAuth"]
+  },
+  "PyeonAhnTeX": {
+    "repos": [
+      {
+        "dir": "PyeonAhnTeX"
+      }
+    ],
+    "backend": ["FontTools", "skia-pathops"],
+    "data": [],
+    "hosting": ["GitHub Releases"],
+    "services": []
+  },
+  "tongue twisters": {
+    "repos": [
+      {
+        "dir": "tongue-twisters"
+      }
+    ],
+    "frontend": ["TanStack Start", "React", "Tailwind CSS", "Radix UI", "Vite"],
+    "backend": ["TanStack Start", "Drizzle", "Better Auth", "Nitro", "Zod"],
+    "data": ["Neon Postgres"],
+    "hosting": ["Vercel"],
+    "services": ["GitHub OAuth", "GitHub Actions"]
+  },
+  "병원 식단 위젯": {
+    "repos": [
+      {
+        "dir": "meal-widgets"
+      }
+    ],
+    "frontend": ["Scriptable"],
+    "backend": [],
+    "data": ["JSON 파일"],
+    "hosting": ["iOS"],
+    "services": []
+  },
+  "iPad 포토부스": {
+    "repos": [
+      {
+        "dir": "iPadPhotoBooth"
+      }
+    ],
+    "frontend": ["SwiftUI", "UIKit"],
+    "backend": ["ImageCaptureCore"],
+    "data": [],
+    "hosting": ["iOS"],
+    "services": []
+  },
+  "split-commit": {
+    "repos": [
+      {
+        "dir": "split-commit"
+      }
+    ],
+    "backend": ["Node.js", "TypeScript Compiler API"],
+    "data": [],
+    "hosting": ["npm", "GitHub Releases"],
+    "services": ["GitHub Actions"]
+  },
+  "선수 이름 이어붙이기": {
+    "repos": [
+      {
+        "dir": "kbo-name-splice",
+        "exclude": ["^index\\.html$"]
+      }
+    ],
+    "frontend": ["JavaScript"],
+    "backend": [],
+    "data": [],
+    "hosting": ["GitHub Pages", "Cloudflare"],
+    "services": []
+  },
+  "PHOTO BATTLE": {
+    "repos": [
+      {
+        "dir": "photo-battle"
+      }
+    ],
+    "frontend": ["Next.js", "React", "Tailwind CSS", "Radix UI"],
+    "backend": ["Next.js", "Drizzle", "sharp", "ExifTool", "libheif-js"],
+    "data": ["Supabase Postgres", "Cloudflare R2", "localStorage"],
+    "hosting": ["Vercel"],
+    "services": ["Vercel Analytics", "Vercel Speed Insights"]
+  },
+  "CaptureBridge": {
+    "repos": [
+      {
+        "dir": "CaptureBridge"
+      }
+    ],
+    "frontend": ["JavaScript"],
+    "backend": ["Node.js", "Fastify", "sharp"],
+    "data": ["IndexedDB", "localStorage"],
+    "hosting": ["Mac 서버", "Tailscale"],
+    "services": []
+  },
+  "NEIS Mate": {
+    "repos": [
+      {
+        "dir": "neis-mate",
+        "exclude": ["(^|/)components/ui/"]
+      }
+    ],
+    "frontend": [
+      "React",
+      "Vite",
+      "Tailwind CSS",
+      "PrimeReact",
+      "Zustand",
+      "Tiptap",
+      "Electron",
+      "Radix UI"
+    ],
+    "backend": [],
+    "data": ["localStorage"],
+    "hosting": ["GitHub Pages", "Cloudflare"],
+    "services": ["Google OAuth", "Google Drive API", "GitHub Actions"]
+  },
+  "클래시 로얄 덱 분석기": {
+    "repos": [
+      {
+        "dir": "cr-analyzer",
+        "exclude": ["(^|/)components/ui/"]
+      }
+    ],
+    "frontend": ["React", "Vite", "Tailwind CSS", "TanStack Table", "Radix UI", "PapaParse"],
+    "backend": [],
+    "data": [],
+    "hosting": ["GitHub Pages", "Cloudflare"],
+    "services": []
+  },
+  "subway-live": {
+    "repos": [
+      {
+        "dir": "subway-live",
+        "exclude": ["^\\.yalc/"]
+      },
+      {
+        "dir": "subway-live-proxy"
+      }
+    ],
+    "frontend": ["React", "Vite", "Tailwind CSS", "Zustand", "React Router"],
+    "backend": ["Node.js", "Express"],
+    "data": ["sessionStorage"],
+    "hosting": ["GitHub Pages", "Heroku", "Cloudflare"],
+    "services": ["카카오맵 지하철 API"],
+    "note": "Heroku에 둔 실시간 API 서버는 지금 응답하지 않습니다."
+  },
+  "subway-route": {
+    "repos": [
+      {
+        "dir": "subway-route"
+      }
+    ],
+    "backend": ["Selenium"],
+    "data": [],
+    "hosting": [],
+    "services": []
+  },
+  "qube-refresh": {
+    "repos": [
+      {
+        "dir": "qube-refresh"
+      }
+    ],
+    "backend": ["Appium", "discord.py", "Selenium", "Matplotlib", "Pillow"],
+    "data": [],
+    "hosting": [],
+    "services": ["Discord"]
+  },
+  "ksat-statistics": {
+    "repos": [
+      {
+        "dir": "ksat-statistics"
+      }
+    ],
+    "backend": ["SciPy", "openpyxl", "NumPy"],
+    "data": [],
+    "hosting": [],
+    "services": []
+  },
+  "진학사 숫자 해독": {
+    "repos": [
+      {
+        "dir": "jinhak-samples"
+      }
+    ],
+    "data": [],
+    "hosting": [],
+    "services": []
+  },
+  "경희대 내신 분포 복원": {
+    "repos": [
+      {
+        "dir": "kyunghee-scores"
+      }
+    ],
+    "data": [],
+    "hosting": [],
+    "services": []
+  },
+  "코돈 추론 풀이": {
+    "repos": [
+      {
+        "dir": "codon-solver"
+      }
+    ],
+    "data": [],
+    "hosting": [],
+    "services": []
+  },
+  "다인자 유전 계산기": {
+    "repos": [
+      {
+        "dir": "polygenic-inheritance"
+      }
+    ],
+    "data": [],
+    "hosting": [],
+    "services": []
+  },
+  "classroom-notifier": {
+    "repos": [
+      {
+        "dir": "classroom-notifier",
+        "exclude": ["^src/mail_.*\\.html$"]
+      }
+    ],
+    "backend": ["Selenium", "undetected-chromedriver"],
+    "data": [],
+    "hosting": [],
+    "services": ["네이버 SMTP", "Google Classroom"]
+  },
+  "의료 영상 딥러닝": {
+    "repos": [],
+    "backend": ["PyTorch", "NumPy", "pandas", "scikit-learn", "Matplotlib", "VTK", "seaborn"],
+    "data": [],
+    "hosting": [],
+    "services": []
+  },
+  "임상 데이터 통계 분석": {
+    "repos": [],
+    "backend": ["survival", "ggplot2"],
+    "data": [],
+    "hosting": [],
+    "services": []
+  },
+  "콩팥·방광 3D 모델링": {
+    "repos": [],
+    "data": [],
+    "hosting": [],
+    "services": []
+  }
+}

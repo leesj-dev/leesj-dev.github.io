@@ -1,122 +1,436 @@
 [
   {
-    "name": "CrossBar",
-    "year": 2026,
-    "kind": "macOS",
-    "description": "Claude, Codex 같은 AI 코딩 도구의 사용 한도와 비용, 세션 기록을 메뉴 막대에서 보여 줍니다.",
-    "image": "/src/assets/projects/crossbar.png",
-    "background": "#ffd69e",
-    "repo": "https://github.com/leesj-dev/CrossBar"
-  },
-  {
-    "name": "Chronicles",
-    "year": 2026,
-    "kind": "macOS · 웹",
-    "description": "AI 코딩 도구가 컴퓨터에 남긴 기록을 모아, 어떤 모델을 얼마나 써 왔는지 시간순으로 보여 줍니다.",
-    "image": "/src/assets/projects/chronicles.png",
-    "background": "#d4c3ff",
-    "repo": "https://github.com/leesj-dev/Chronicles"
-  },
-  {
-    "name": "KBO 144",
-    "year": 2026,
+    "name": "leesj.me",
+    "started": "2022-07",
+    "updated": "2026-12",
     "kind": "웹",
-    "description": "KBO 10개 구단의 시즌 승패마진과 승률, 경기별 실시간 승리확률을 그래프로 봅니다.",
-    "image": "/src/assets/projects/kbo-live-stats.png",
-    "background": "#b2d2ff",
-    "site": "https://kbo-live-stats.vercel.app",
-    "repo": "https://github.com/leesj-dev/kbo-live-stats"
+    "languages": [
+      "TypeScript",
+      "GLSL"
+    ],
+    "stack": [
+      "Astro",
+      "WebGL",
+      "KaTeX"
+    ],
+    "description": "글과 사진, 음악, 직접 만든 문제를 싣는 이 블로그입니다. 첫 화면의 밤 풍경은 셰이더로 그립니다.",
+    "image": "/src/assets/projects/leesj-me.png",
+    "background": "/src/assets/projects/backgrounds/leesj-me.svg",
+    "site": "https://leesj.me",
+    "repo": "https://github.com/leesj-dev/leesj-dev.github.io",
+    "posts": [
+      {
+        "label": "작업기",
+        "href": "/astro-migration/"
+      }
+    ]
   },
   {
-    "name": "iPad 포토부스",
-    "year": 2026,
-    "kind": "iPadOS",
-    "description": "연결한 카메라로 8장을 찍고, 고른 4장을 프레임에 합성해 바로 인쇄합니다. Sony A7 IV를 지원합니다.",
-    "image": "/src/assets/projects/ipad-photo-booth.png",
-    "background": "#253c32",
-    "repo": "https://github.com/leesj-dev/iPadPhotoBooth"
-  },
-  {
-    "name": "kakaosync",
-    "year": 2026,
-    "kind": "macOS · MCP",
-    "description": "Claude나 ChatGPT에서 내 카카오톡 대화를 검색하고 읽게 해 주는 개인용 MCP 서버입니다. 읽기 전용으로만 연결합니다.",
-    "image": "/src/assets/projects/kakaosync.png",
-    "background": "#fff3a3",
-    "repo": "https://github.com/leesj-dev/kakaosync"
-  },
-  {
-    "name": "split-commit",
-    "year": 2026,
-    "kind": "CLI",
-    "description": "동작이 바뀐 코드와 파일 이동, import 경로 수정이 뒤섞인 변경을 두 개의 커밋으로 나눕니다.",
-    "image": "/src/assets/projects/split-commit.png",
-    "background": "#c5d8f5",
-    "repo": "https://github.com/leesj-dev/split-commit"
-  },
-  {
-    "name": "PHOTO BATTLE",
-    "year": 2026,
+    "name": "지하철 게임",
+    "started": "2023-04",
+    "updated": "2026-12",
     "kind": "웹",
-    "description": "사진 동아리 출사 이벤트 사이트입니다. 사진을 모아 익명으로 투표하고, 어떤 화각으로 찍었는지 맞힙니다.",
-    "image": "/src/assets/projects/photo-battle.png",
-    "background": "#d9c2a7",
-    "site": "https://sisun-photo-battle.vercel.app"
+    "languages": [
+      "TypeScript"
+    ],
+    "stack": [
+      "React",
+      "D3",
+      "Supabase"
+    ],
+    "description": "수도권, 부산, 대구, 광주, 대전의 노선도를 보고 역 이름을 맞힙니다. 혼자서도, 여섯 명까지 함께도 할 수 있습니다.",
+    "image": "/src/assets/projects/subway-quiz.png",
+    "background": "/src/assets/projects/backgrounds/subway-quiz.svg",
+    "site": "https://subway.leesj.me",
+    "repo": "https://github.com/leesj-dev/subway-quiz"
   },
   {
-    "name": "CaptureBridge",
-    "year": 2026,
+    "name": "톡결산",
+    "started": "2025-06",
+    "updated": "2026-12",
     "kind": "웹",
-    "description": "iPhone으로 찍은 사진을 Mac의 공유 폴더로 바로 보내, iPad 필기 앱에서 꺼내 씁니다.",
-    "image": "/src/assets/projects/capturebridge.png",
-    "background": "#a9e5d6",
-    "repo": "https://github.com/leesj-dev/CaptureBridge"
-  },
-  {
-    "name": "JBL",
-    "year": 2025,
-    "kind": "웹",
-    "description": "의대생이 문제를 풀고 복습하는 학습 플랫폼입니다. 단원별 문제집을 만들고 발행하는 편집기도 갖췄습니다.",
-    "image": "/src/assets/projects/jbl.png",
-    "background": "#c9d3dc",
-    "site": "https://uucm.study"
-  },
-  {
-    "name": "카카오톡 대화 분석기",
-    "year": 2025,
-    "kind": "웹",
-    "description": "내보낸 카카오톡 대화를 한 편의 리포트로 정리합니다. 파일은 브라우저 밖으로 나가지 않습니다.",
+    "languages": [
+      "TypeScript"
+    ],
+    "stack": [
+      "React",
+      "Web Worker",
+      "D3"
+    ],
+    "description": "내보낸 카카오톡 대화에서 유행어와 시간대, 답장 속도, 관계를 분석해 리포트로 보여 줍니다. 파일은 브라우저 밖으로 나가지 않습니다.",
     "image": "/src/assets/projects/kakaotalk-stats.png",
-    "background": "#f8ed9e",
+    "background": "/src/assets/projects/backgrounds/kakaotalk-stats.svg",
     "site": "https://kakaotalk.leesj.me",
     "repo": "https://github.com/leesj-dev/kakaotalk-stats"
   },
   {
-    "name": "NEIS Mate",
-    "year": 2025,
+    "name": "footprints",
+    "started": "2026-12",
+    "updated": "2026-12",
     "kind": "웹",
+    "languages": [
+      "TypeScript",
+      "Python"
+    ],
+    "stack": [
+      "React",
+      "MapLibre GL JS",
+      "PMTiles"
+    ],
+    "description": "구글 타임라인, 교통카드, 운동 경로, 사진의 기록을 합쳐 지도와 도표로 보여 줍니다. 기록은 브라우저 밖으로 나가지 않습니다.",
+    "image": "/src/assets/projects/footprints.png",
+    "background": "/src/assets/projects/backgrounds/footprints.svg"
+  },
+  {
+    "name": "JBL",
+    "started": "2025-08",
+    "updated": "2026-12",
+    "kind": "웹",
+    "languages": [
+      "TypeScript"
+    ],
+    "stack": [
+      "React",
+      "TanStack Query",
+      "Tiptap",
+      "Hono",
+      "oRPC",
+      "Prisma",
+      "PostgreSQL",
+      "Cloud Run",
+      "Pub/Sub"
+    ],
+    "description": "의대생이 문제를 풀고 복습하는 학습 플랫폼입니다. 단원별 문제집을 만들고 발행하는 편집기도 갖췄습니다.",
+    "image": "/src/assets/projects/jbl.png",
+    "background": "/src/assets/projects/backgrounds/jbl.svg",
+    "site": "https://uucm.study"
+  },
+  {
+    "name": "AgentsMeter",
+    "started": "2026-12",
+    "updated": "2026-12",
+    "kind": "웹",
+    "languages": [
+      "TypeScript",
+      "Go"
+    ],
+    "stack": [
+      "Svelte",
+      "SQLite"
+    ],
+    "description": "AI 코딩 도구의 토큰 사용량과 요금제 한도를 휴대폰에서 확인합니다. AgentsView에 붙어 동작하며, 그곳에 쌓인 사용 기록을 읽어 그래프로 보여 줍니다.",
+    "image": "/src/assets/projects/agentsmeter.png",
+    "background": "/src/assets/projects/backgrounds/agentsmeter.svg",
+    "repo": "https://github.com/leesj-dev/agentsview"
+  },
+  {
+    "name": "CrossBar",
+    "started": "2026-12",
+    "updated": "2026-12",
+    "kind": "macOS",
+    "languages": [
+      "Swift",
+      "Rust"
+    ],
+    "stack": [
+      "SwiftUI",
+      "AppKit",
+      "SQLite"
+    ],
+    "description": "Claude, Codex 같은 AI 코딩 도구의 사용 한도와 비용, 세션 기록을 메뉴 막대에서 보여 줍니다.",
+    "image": "/src/assets/projects/crossbar.png",
+    "background": "/src/assets/projects/backgrounds/crossbar.svg",
+    "repo": "https://github.com/leesj-dev/CrossBar"
+  },
+  {
+    "name": "Chronicles",
+    "started": "2026-10",
+    "updated": "2026-12",
+    "kind": "macOS, 웹",
+    "languages": [
+      "Rust",
+      "JavaScript"
+    ],
+    "stack": [
+      "Tauri",
+      "Tokio"
+    ],
+    "description": "AI 코딩 도구가 컴퓨터에 남긴 기록을 모아, 어떤 모델을 얼마나 써 왔는지 시간순으로 보여 줍니다.",
+    "image": "/src/assets/projects/chronicles.png",
+    "background": "/src/assets/projects/backgrounds/chronicles.svg",
+    "repo": "https://github.com/leesj-dev/Chronicles"
+  },
+  {
+    "name": "kakaosync",
+    "started": "2026-12",
+    "updated": "2026-12",
+    "kind": "macOS",
+    "languages": [
+      "Go"
+    ],
+    "stack": [
+      "MCP",
+      "SQLite"
+    ],
+    "description": "Claude나 ChatGPT에서 내 카카오톡 대화를 검색하고 읽게 해 주는 개인용 MCP 서버입니다. 읽기 전용으로만 연결합니다.",
+    "image": "/src/assets/projects/kakaosync.png",
+    "background": "/src/assets/projects/backgrounds/kakaosync.svg",
+    "repo": "https://github.com/leesj-dev/kakaosync"
+  },
+  {
+    "name": "KBO 144",
+    "started": "2026-06",
+    "updated": "2026-12",
+    "kind": "웹",
+    "languages": [
+      "TypeScript"
+    ],
+    "stack": [
+      "Next.js",
+      "React",
+      "Drizzle",
+      "PostgreSQL"
+    ],
+    "description": "KBO 10개 구단의 시즌 승패마진과 승률, 경기별 실시간 승리확률을 그래프로 봅니다.",
+    "image": "/src/assets/projects/kbo-live-stats.png",
+    "background": "/src/assets/projects/backgrounds/kbo-live-stats.svg",
+    "site": "https://kbo-live-stats.vercel.app",
+    "repo": "https://github.com/leesj-dev/kbo-live-stats"
+  },
+  {
+    "name": "uucm-utils",
+    "started": "2026-03",
+    "updated": "2026-12",
+    "kind": "macOS 서버, Discord 봇",
+    "languages": [
+      "Python"
+    ],
+    "stack": [
+      "PyMuPDF",
+      "discord.py",
+      "Gemini API",
+      "Notion API"
+    ],
+    "description": "Google Drive에 새 강의자료가 올라오면 맥 미니에 내려받아 이미지를 추출하고, Discord에서 명령하면 내용을 정리해 이미지까지 넣은 Notion 노트로 만듭니다.",
+    "image": "/src/assets/projects/uucm-utils.png",
+    "background": "/src/assets/projects/backgrounds/uucm-utils.svg"
+  },
+  {
+    "name": "PyeonAhnTeX",
+    "started": "2022-08",
+    "updated": "2026-12",
+    "kind": "글꼴",
+    "languages": [
+      "Python"
+    ],
+    "stack": [
+      "FontTools"
+    ],
+    "description": "한글(HWP)의 수식을 LaTeX처럼 보이게 하는 수식 글꼴과, 글꼴을 만들고 적용하는 도구입니다.",
+    "image": "/uploads/covers/summation.svg",
+    "repo": "https://github.com/leesj-dev/PyeonAhnTeX",
+    "posts": [
+      {
+        "label": "작업기 1편",
+        "href": "/hwp-custom-equation/"
+      },
+      {
+        "label": "작업기 2편",
+        "href": "/hwp-custom-equation-2/"
+      }
+    ]
+  },
+  {
+    "name": "tongue twisters",
+    "started": "2026-12",
+    "updated": "2026-12",
+    "kind": "웹",
+    "languages": [
+      "TypeScript"
+    ],
+    "stack": [
+      "TanStack Start",
+      "React",
+      "Drizzle",
+      "PostgreSQL"
+    ],
+    "description": "발음하기 어려운 혀꼬임 문장을 각주와 함께 모아 둔 사이트입니다. 단어로 검색하고, 언제 만든 문장인지 그래프로 봅니다.",
+    "image": "/src/assets/projects/tongue-twisters.png",
+    "background": "/src/assets/projects/backgrounds/tongue-twisters.svg",
+    "site": "https://ttt.leesj.me"
+  },
+  {
+    "name": "병원 식단 위젯",
+    "started": "2026-12",
+    "updated": "2026-12",
+    "kind": "iOS",
+    "languages": [
+      "JavaScript"
+    ],
+    "stack": [
+      "Scriptable"
+    ],
+    "description": "울산대학교병원과 서울아산병원 직원식당의 식단을 iPhone 홈 화면에서 보여 줍니다. 시간에 맞춰 다음 끼니로 넘어갑니다.",
+    "image": "/src/assets/projects/meal-widgets.png",
+    "background": "/src/assets/projects/backgrounds/meal-widgets.svg",
+    "repo": "https://github.com/leesj-dev/meal-widgets"
+  },
+  {
+    "name": "iPad 포토부스",
+    "started": "2026-10",
+    "updated": "2026-12",
+    "kind": "iOS",
+    "languages": [
+      "Swift"
+    ],
+    "stack": [
+      "SwiftUI",
+      "ImageCaptureCore"
+    ],
+    "description": "연결한 카메라로 8장을 찍고, 고른 4장을 프레임에 합성해 바로 인쇄합니다. Sony A7 IV를 지원합니다.",
+    "image": "/src/assets/projects/ipad-photo-booth.png",
+    "background": "/src/assets/projects/backgrounds/ipad-photo-booth.svg",
+    "repo": "https://github.com/leesj-dev/iPadPhotoBooth"
+  },
+  {
+    "name": "split-commit",
+    "started": "2026-09",
+    "updated": "2026-12",
+    "kind": "CLI",
+    "languages": [
+      "TypeScript"
+    ],
+    "stack": [
+      "Node.js"
+    ],
+    "description": "동작이 바뀐 코드와 파일 이동, import 경로 수정이 뒤섞인 변경을 두 개의 커밋으로 나눕니다.",
+    "image": "/src/assets/projects/split-commit.png",
+    "background": "/src/assets/projects/backgrounds/split-commit.svg",
+    "repo": "https://github.com/leesj-dev/split-commit"
+  },
+  {
+    "name": "선수 이름 이어붙이기",
+    "started": "2026-07",
+    "updated": "2026-12",
+    "kind": "웹",
+    "languages": [
+      "Python",
+      "JavaScript"
+    ],
+    "description": "최원태와 원태인을 이으면 최원태인이 되듯, 앞뒤 두 글자가 겹치는 KBO 선수 이름을 모두 찾아 모았습니다.",
+    "image": "/src/assets/projects/kbo-name-splice.png",
+    "background": "/src/assets/projects/backgrounds/kbo-name-splice.svg",
+    "site": "https://leesj.me/kbo-name-splice/",
+    "repo": "https://github.com/leesj-dev/kbo-name-splice"
+  },
+  {
+    "name": "PHOTO BATTLE",
+    "started": "2026-04",
+    "updated": "2026-12",
+    "kind": "웹",
+    "languages": [
+      "TypeScript"
+    ],
+    "stack": [
+      "Next.js",
+      "React",
+      "Drizzle",
+      "PostgreSQL",
+      "ExifTool"
+    ],
+    "description": "사진 동아리 출사 이벤트 사이트입니다. 사진을 모아 익명으로 투표하고, 어떤 화각으로 찍었는지 맞힙니다.",
+    "image": "/src/assets/projects/photo-battle.png",
+    "background": "/src/assets/projects/backgrounds/photo-battle.svg",
+    "site": "https://sisun-photo-battle.vercel.app"
+  },
+  {
+    "name": "ksat-statistics",
+    "started": "2022-09",
+    "updated": "2026-12",
+    "kind": "CLI",
+    "languages": [
+      "Python"
+    ],
+    "stack": [
+      "SciPy",
+      "openpyxl"
+    ],
+    "description": "평가원이 공개한 표준점수 도수분포로 원점수 등급컷을 추정하고, 과목별 점수표를 엑셀 파일로 만듭니다.",
+    "image": "/src/assets/projects/ksat-statistics.png",
+    "background": "/src/assets/projects/backgrounds/ksat-statistics.svg",
+    "repo": "https://github.com/leesj-dev/ksat-statistics"
+  },
+  {
+    "name": "CaptureBridge",
+    "started": "2026-03",
+    "updated": "2026-03",
+    "kind": "웹",
+    "languages": [
+      "JavaScript"
+    ],
+    "stack": [
+      "Fastify",
+      "sharp"
+    ],
+    "description": "iPhone으로 찍은 사진을 Mac의 공유 폴더로 바로 보내, iPad 필기 앱에서 꺼내 씁니다.",
+    "image": "/src/assets/projects/capturebridge.png",
+    "background": "/src/assets/projects/backgrounds/capturebridge.svg",
+    "repo": "https://github.com/leesj-dev/CaptureBridge"
+  },
+  {
+    "name": "NEIS Mate",
+    "started": "2025-07",
+    "updated": "2025-07",
+    "kind": "웹, 데스크톱",
+    "languages": [
+      "TypeScript"
+    ],
+    "stack": [
+      "React",
+      "Electron",
+      "Tiptap",
+      "Google Drive API"
+    ],
     "description": "생활기록부 문구를 쓰면서 바이트 수와 글자 수를 바로 확인하는 메모장입니다. Google Drive에 저장할 수 있습니다.",
     "image": "/src/assets/projects/neis-mate.png",
-    "background": "#bfe0f2",
+    "background": "/src/assets/projects/backgrounds/neis-mate.svg",
     "site": "https://leesj.me/neis-mate/",
     "repo": "https://github.com/leesj-dev/neis-mate"
   },
   {
     "name": "클래시 로얄 덱 분석기",
-    "year": 2025,
+    "started": "2025-07",
+    "updated": "2025-07",
     "kind": "웹",
+    "languages": [
+      "TypeScript"
+    ],
+    "stack": [
+      "React",
+      "TanStack Table"
+    ],
     "description": "전투 기록을 올리면 내 덱이 상대의 어떤 카드에 강하고 약한지 승률로 보여 줍니다.",
     "image": "/src/assets/projects/cr-analyzer.png",
-    "background": "#dcc7f7",
+    "background": "/src/assets/projects/backgrounds/cr-analyzer.svg",
     "site": "https://leesj.me/cr-analyzer/",
     "repo": "https://github.com/leesj-dev/cr-analyzer"
   },
   {
     "name": "subway-live",
-    "year": 2024,
+    "started": "2024-06",
+    "updated": "2024-11",
     "kind": "웹",
+    "languages": [
+      "TypeScript",
+      "Python"
+    ],
+    "stack": [
+      "React",
+      "Express"
+    ],
     "description": "부산 도시철도의 실시간 도착정보와 역별, 열차별 시간표를 찾아봅니다.",
-    "image": "/uploads/covers/transit.svg",
+    "image": "/src/assets/projects/subway-live.png",
+    "background": "/src/assets/projects/backgrounds/subway-live.svg",
     "site": "https://leesj.me/subway-live/",
     "repo": "https://github.com/leesj-dev/subway-live",
     "posts": [
@@ -131,21 +445,33 @@
     ]
   },
   {
-    "name": "지하철 노선도 퀴즈",
-    "year": 2023,
-    "kind": "웹",
-    "description": "수도권과 부산 노선도를 보고 역 이름을 맞힙니다. 혼자서도, 둘이서도 할 수 있습니다.",
-    "image": "/src/assets/projects/subway-quiz.png",
-    "background": "#ffb8d8",
-    "site": "https://subway.leesj.me",
-    "repo": "https://github.com/leesj-dev/subway-quiz"
+    "name": "subway-route",
+    "started": "2023-05",
+    "updated": "2024-08",
+    "kind": "알고리즘",
+    "languages": [
+      "Python"
+    ],
+    "description": "수도권 전철에서 환승을 가장 적게 하면 어느 두 역 사이든 노선을 최대 네 개만 거친다는 것을 너비 우선 탐색으로 확인했습니다.",
+    "image": "/src/assets/projects/subway-route.png",
+    "background": "/src/assets/projects/backgrounds/subway-route.svg",
+    "repo": "https://github.com/leesj-dev/subway-route"
   },
   {
     "name": "qube-refresh",
-    "year": 2023,
-    "kind": "Python · Android",
+    "started": "2023-01",
+    "updated": "2023-06",
+    "kind": "Android, Discord",
+    "languages": [
+      "Python"
+    ],
+    "stack": [
+      "Appium",
+      "discord.py"
+    ],
     "description": "질문 답변 앱 Qube에 새 문제가 올라오면 먼저 잡아 Discord로 알리고, 답변도 Discord에서 보냅니다.",
-    "image": "/uploads/covers/automation.svg",
+    "image": "/src/assets/projects/qube-refresh.png",
+    "background": "/src/assets/projects/backgrounds/qube-refresh.svg",
     "repo": "https://github.com/leesj-dev/qube-refresh",
     "posts": [
       {
@@ -155,21 +481,129 @@
     ]
   },
   {
-    "name": "ksat-statistics",
-    "year": 2022,
-    "kind": "Excel · VBA",
-    "description": "평가원이 공개한 도수분포를 정리해 과목별 분포를 보여 주고, 원점수 등급컷을 추정합니다.",
-    "image": "/src/assets/projects/ksat-statistics.png",
-    "background": "#bfe3d6",
-    "repo": "https://github.com/leesj-dev/ksat-statistics"
+    "name": "의료 영상 딥러닝",
+    "started": "2023-09",
+    "updated": "2023-12",
+    "kind": "딥러닝",
+    "languages": [
+      "Python"
+    ],
+    "stack": [
+      "PyTorch"
+    ],
+    "description": "UNIST 수업의 팀 과제로 만든 모델입니다. CNN으로 말라리아에 감염된 세포를 가려내고, MLP로 해마의 3D 표면에서 질환 여부를 분류합니다.",
+    "image": "/src/assets/projects/medical-imaging.png",
+    "background": "/src/assets/projects/backgrounds/medical-imaging.svg"
+  },
+  {
+    "name": "임상 데이터 통계 분석",
+    "started": "2023-09",
+    "updated": "2023-12",
+    "kind": "데이터 분석",
+    "languages": [
+      "R"
+    ],
+    "stack": [
+      "survival"
+    ],
+    "description": "UNIST 의과학생물통계 수업에서 환자 8,413명의 흡인성 폐렴 위험 요인과 관상동맥우회술 환자 1,367명의 장기 예후를 분석했습니다.",
+    "image": "/src/assets/projects/clinical-statistics.png",
+    "background": "/src/assets/projects/backgrounds/clinical-statistics.svg"
+  },
+  {
+    "name": "경희대 내신 분포 복원",
+    "started": "2023-07",
+    "updated": "2023-07",
+    "kind": "역공학",
+    "languages": [
+      "Python"
+    ],
+    "stack": [
+      "pdfplumber",
+      "xlwings"
+    ],
+    "description": "경희대 입학전형 통계자료 PDF에 O와 X로만 찍힌 합격, 불합격 표시의 좌표를 읽어 지원자의 내신 등급으로 되돌립니다.",
+    "image": "/src/assets/projects/kyunghee-scores.png",
+    "background": "/src/assets/projects/backgrounds/kyunghee-scores.svg",
+    "repo": "https://github.com/leesj-dev/kyunghee-scores"
+  },
+  {
+    "name": "진학사 숫자 해독",
+    "started": "2022-12",
+    "updated": "2022-12",
+    "kind": "역공학",
+    "languages": [
+      "Python"
+    ],
+    "stack": [
+      "Selenium",
+      "Beautiful Soup"
+    ],
+    "description": "진학사가 숫자 대신 무작위로 보이는 클래스와 CSS 획으로 나눠 그린 점수를 해독해 원래 숫자로 되돌립니다.",
+    "image": "/src/assets/projects/jinhak-digits.png",
+    "background": "/src/assets/projects/backgrounds/jinhak-digits.svg",
+    "repo": "https://github.com/leesj-dev/jinhak-samples"
+  },
+  {
+    "name": "코돈 추론 풀이",
+    "started": "2022-07",
+    "updated": "2022-08",
+    "kind": "CLI",
+    "languages": [
+      "Python"
+    ],
+    "stack": [
+      "NumPy"
+    ],
+    "description": "수능 생명과학Ⅱ의 코돈 추론 문제를 전수 탐색으로 풉니다. 서열 후보 6,912개에 결실과 삽입 조건을 차례로 적용해 답을 찾습니다.",
+    "image": "/src/assets/projects/codon-solver.png",
+    "background": "/src/assets/projects/backgrounds/codon-solver.svg",
+    "repo": "https://github.com/leesj-dev/codon-solver"
+  },
+  {
+    "name": "다인자 유전 계산기",
+    "started": "2022-10",
+    "updated": "2022-11",
+    "kind": "CLI",
+    "languages": [
+      "Python",
+      "C++"
+    ],
+    "stack": [
+      "Boost",
+      "OpenMP"
+    ],
+    "description": "유전자가 염색체에 연관되는 모든 방식을 나누고, 부모의 유전자형에 따라 자손에게 나타날 수 있는 표현형 비를 모두 구합니다.",
+    "image": "/src/assets/projects/polygenic-inheritance.png",
+    "background": "/src/assets/projects/backgrounds/polygenic-inheritance.svg",
+    "repo": "https://github.com/leesj-dev/polygenic-inheritance"
   },
   {
     "name": "classroom-notifier",
-    "year": 2022,
-    "kind": "Python",
+    "started": "2022-06",
+    "updated": "2022-08",
+    "kind": "이메일 알림",
+    "languages": [
+      "Python"
+    ],
+    "stack": [
+      "Selenium"
+    ],
     "description": "Google 클래스룸의 글이 수정되거나 삭제되면 메일로 알립니다. 클래스룸은 새 글만 알려 주기 때문에 만들었습니다.",
     "image": "/src/assets/projects/classroom-notifier.png",
-    "background": "#ffdf9e",
+    "background": "/src/assets/projects/backgrounds/classroom-notifier.svg",
     "repo": "https://github.com/leesj-dev/classroom-notifier"
+  },
+  {
+    "name": "콩팥·방광 3D 모델링",
+    "started": "2021-11",
+    "updated": "2021-11",
+    "kind": "3D 모델링",
+    "languages": [
+      "MATLAB"
+    ],
+    "description": "콩팥과 방광의 단면을 음함수로 나타내고 높이에 따라 크기를 바꾸며 쌓아, 3D 프린터로 출력할 수 있는 입체 모델로 만들었습니다.",
+    "image": "/src/assets/projects/organ-modeling.png",
+    "background": "/src/assets/projects/backgrounds/organ-modeling.svg"
   }
 ]

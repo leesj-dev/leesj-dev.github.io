@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+<linearGradient id="bg" x2=".9" y2="1"><stop stop-color="#f4ae4c"/><stop offset="1" stop-color="#ffe788"/></linearGradient>
+<path fill="url(#bg)" d="M0 0H600V400H0Z"/>
+<g fill="#fff" fill-opacity=".15">
+<path fill-opacity=".24" d="M22 150L276 18Q300 4 324 18L578 150Z"/>
+<path fill-opacity=".34" d="M22 150H578V400H22Z"/>
+</g>
+</svg>

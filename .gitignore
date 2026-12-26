@@ -36,3 +36,7 @@ __pycache__/
 # R2에 올리는 사진(scripts/photos.mjs)과 음원
 static/photos/
 static/music/
+
+# 저장소가 없는 프로젝트의 소스와 그 경로(scripts/metrics.mjs)
+scripts/metrics.local.json
+scripts/metrics.local/

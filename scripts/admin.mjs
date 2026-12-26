@@ -1,4 +1,4 @@
-// `npm run dev`에서만 글, PASAT, 사진, 음악 관리 화면을 연다. 빌드한 사이트에는 포함되지 않는다.
+// `npm run dev`에서만 글, PASAT, 사진, 음악, 프로젝트 관리 화면을 연다. 빌드한 사이트에는 포함되지 않는다.
 // 화면은 src/admin에, 화면마다 하는 일은 scripts/admin에 있다.
 import { createReadStream, existsSync, globSync } from 'node:fs';
 import { basename, extname, resolve } from 'node:path';
@@ -6,12 +6,13 @@ import * as media from './media.mjs';
 import { articles } from './admin/articles.mjs';
 import * as music from './admin/music.mjs';
 import * as photos from './admin/photos.mjs';
+import * as projects from './admin/projects.mjs';
 
 /**
  * 화면마다 `read`는 GET, `actions`는 JSON을 받는 POST, `uploads`는 파일을 받는 POST로 연다.
  * `data`의 파일이 바뀌면 `page`만 새로 고친다.
  */
-const sections = { posts: articles('posts'), pasat: articles('pasat'), photos, music };
+const sections = { posts: articles('posts'), pasat: articles('pasat'), photos, music, projects };
 const shared = {
   read: { media: () => ({ pending: media.pending() }) },
   actions: { upload: media.upload },
