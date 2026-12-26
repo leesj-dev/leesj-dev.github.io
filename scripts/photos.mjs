@@ -9,12 +9,14 @@ import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { basename, extname } from 'node:path';
 import { parseArgs } from 'node:util';
 import sharp from 'sharp';
+import { rgbaToThumbHash } from 'thumbhash';
 import { enqueue, upload } from './media.mjs';
 
 const list = 'content/photos.json';
 const folder = 'static/photos';
-// 긴 변의 길이. src/components/Photos.astro의 값과 같아야 한다.
-const sizes = [640, 1280, 2560];
+// 긴 변의 길이. 2560까지는 늘 만들고, 3840은 원본이 그만큼 클 때만 만든다.
+const sizes = [640, 1280, 2560, 3840];
+const quality = 75;
 const cameras = {
   'ILCE-7M3': 'Sony α7 III',
   'ILCE-7M4': 'Sony α7 IV',
@@ -51,6 +53,16 @@ export const read = () => JSON.parse(readFileSync(list, { encoding: 'utf8', flag
 export const write = (photos) => writeFileSync(list, JSON.stringify(photos, null, 2) + '\n');
 export const files = (id) => globSync(`${folder}/${id}.*.avif`);
 
+/** 사진을 받기 전에 보여 줄 흐린 사진을 25바이트 안팎으로 줄여 base64로 적는다. */
+export async function blur(image) {
+  const { data, info } = await image
+    .resize(100, 100, { fit: 'inside' })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return Buffer.from(rgbaToThumbHash(info.width, info.height, data)).toString('base64');
+}
+
 /** 카메라의 번호는 한 바퀴 돌면 겹친다. 시차를 고쳤을 수 있으므로 분과 초가 같으면 같은 사진으로 본다. */
 function free(id, date) {
   const same = (photo) => !photo?.date || !date || photo.date.slice(14) === date.slice(14);
@@ -81,24 +93,39 @@ export async function add(path, id) {
     .toBuffer({ resolveWithObject: true });
   const { width, height, channels } = info;
   const image = () => sharp(data, { raw: { width, height, channels } });
-  // 다시 보정한 사진이 예전 캐시로 보이지 않도록 내용이 바뀌면 파일 이름도 바뀐다.
-  const hash = createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 8);
+  const made = sizes.filter((size) => size <= Math.max(2560, width, height));
+  // 다시 보정한 사진이 예전 캐시로 보이지 않도록 내용이나 품질이 바뀌면 파일 이름도 바뀐다.
+  const hash = createHash('sha256')
+    .update(readFileSync(path))
+    .update(`${quality}`)
+    .digest('hex')
+    .slice(0, 8);
   const avif = await Promise.all(
-    sizes.map((size) =>
-      image().resize(size, size, { fit: 'inside' }).avif({ quality: 62, effort: 5 }).toBuffer(),
+    made.map((size) =>
+      image().resize(size, size, { fit: 'inside' }).avif({ quality, effort: 5 }).toBuffer(),
     ),
   );
   const [r, g, b] = await image().resize(1, 1, { fit: 'fill' }).raw().toBuffer();
   const color = `#${[r, g, b].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 
+  const thumbhash = await blur(image());
+
   mkdirSync(folder, { recursive: true });
   files(id).forEach((file) => rmSync(file));
-  const paths = sizes.map((size) => `${folder}/${id}.${hash}-${size}.avif`);
+  const paths = made.map((size) => `${folder}/${id}.${hash}-${size}.avif`);
   avif.forEach((file, i) => writeFileSync(paths[i], file));
   enqueue(paths);
   const photos = read();
   const old = photos.find((photo) => photo.id === id);
-  const next = { ...facts, src: `/photos/${id}.${hash}`, width, height, color };
+  const next = {
+    ...facts,
+    src: `/photos/${id}.${hash}`,
+    sizes: made,
+    width,
+    height,
+    color,
+    thumbhash,
+  };
   // 카메라 시계가 현지 시각이 아니어서 고친 날짜는 되돌리지 않는다.
   if (old) Object.assign(old, next, { date: old.date || date });
   else photos.push({ id, alt: '', date: date ?? '', ...next });

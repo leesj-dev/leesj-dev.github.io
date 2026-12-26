@@ -23,9 +23,12 @@ const photos = parse(
       shutter: optional(z.string()),
       iso: optional(z.string()),
       src: z.string().min(1),
+      // 파일의 긴 변(scripts/photos.mjs). 적지 않은 사진은 3840px을 만들기 전에 추가한 것이다.
+      sizes: z.array(z.number().positive()).default([640, 1280, 2560]),
       width: z.number().positive(),
       height: z.number().positive(),
       color: z.string().regex(/^#[0-9a-f]{6}$/),
+      thumbhash: z.base64().min(1),
     }),
   ),
   data,
@@ -33,9 +36,8 @@ const photos = parse(
 type Photo = (typeof photos)[number];
 const base = (import.meta.env.PUBLIC_MEDIA_ORIGIN ?? '').replace(/\/$/, '');
 const file = ({ src }: Photo, size: number) => `${base}${src}-${size}.avif`;
-// 파일은 긴 변이 640, 1280, 2560px이다(scripts/photos.mjs).
 const files = (photo: Photo) =>
-  [640, 1280, 2560]
+  photo.sizes
     .map((size) => {
       const width = Math.round(size * Math.min(1, photo.width / photo.height));
       return `${file(photo, size)} ${width}w`;
@@ -78,10 +80,11 @@ const regions = [...counts].sort(([, a], [, b]) => b - a);
       return (
         <a
           class="group"
-          href={file(photo, 2560)}
+          href={file(photo, photo.sizes.at(-1)!)}
           data-id={photo.id}
           data-region={group(photo)}
           data-ratio={ratio(photo)}
+          data-blur={photo.thumbhash}
           style={`--r:${ratio(photo)};--c:${photo.color};--x:${css(x)};--y:${css(y)};--w:${css(width)}`}
         >
           <img
@@ -108,15 +111,16 @@ const regions = [...counts].sort(([, a], [, b]) => b - a);
       return (
         <li style={`--r:${ratio(photo)};--c:${photo.color}`}>
           <figure>
-            <img
-              srcset={files(photo)}
-              sizes={`min(100vw, ${Math.round(ratio(photo) * 100)}vh)`}
-              width={photo.width}
-              height={photo.height}
-              alt={photo.alt}
-              loading="lazy"
-              decoding="async"
-            />
+            <div class="image" data-preview={file(photo, 640)}>
+              <img
+                data-srcset={files(photo)}
+                sizes={`min(100vw, ${Math.round(ratio(photo) * 100)}vh)`}
+                width={photo.width}
+                height={photo.height}
+                alt={photo.alt}
+                decoding="async"
+              />
+            </div>
             <figcaption>
               <span>
                 {region && (
@@ -162,7 +166,7 @@ const regions = [...counts].sort(([, a], [, b]) => b - a);
   .photos a {
     position: relative;
     aspect-ratio: var(--r);
-    background: var(--c);
+    background: var(--c) center / 100% 100%;
   }
   .photos img {
     width: 100%;
@@ -235,10 +239,20 @@ const regions = [...counts].sort(([, a], [, b]) => b - a);
     position: relative;
     width: min(100vw - var(--side) * 2, (100dvh - var(--above) - var(--below)) * var(--r));
   }
-  figure img {
-    width: 100%;
+  .image {
+    position: relative;
     aspect-ratio: var(--r);
     background: var(--c) center / 100% 100%;
+  }
+  .image :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* 아직 받지 않는 큰 사진의 자리에 깨진 그림과 설명이 보이지 않게 한다. */
+  .image img:not([srcset]) {
+    opacity: 0;
   }
   /* 사진 아래에 붙인 이름표. 좁은 세로 사진에서는 사진보다 넓어질 수 있다. */
   figcaption {
@@ -302,6 +316,7 @@ const regions = [...counts].sort(([, a], [, b]) => b - a);
 </style>
 
 <script>
+  import { thumbHashToDataURL } from 'thumbhash';
   import { css, mosaic } from '../lib/mosaic';
 
   const root = document.documentElement;
@@ -310,13 +325,21 @@ const regions = [...counts].sort(([, a], [, b]) => b - a);
   const grid = document.querySelector<HTMLElement>('.photos')!;
   const all = [...grid.querySelectorAll<HTMLAnchorElement>('a')];
   const items = [...track.querySelectorAll('li')];
+  // 사진을 받기 전에는 바탕에 흐린 사진을 보여 준다. 목록과 크게 보기가 함께 쓴다.
+  all.forEach((link, i) => {
+    const hash = Uint8Array.from(atob(link.dataset.blur!), (char) => char.charCodeAt(0));
+    const image = `url("${thumbHashToDataURL(hash)}")`;
+    link.style.backgroundImage = image;
+    items[i].querySelector<HTMLElement>('.image')!.style.backgroundImage = image;
+  });
   // 고른 지역의 사진만 담는다. 셋의 순서는 늘 같다.
   let links = all;
   let thumbs = all.map((link) => link.querySelector('img')!);
-  let slides = items.map((item) => item.querySelector('img')!);
+  let slides = items.map((item) => item.querySelector<HTMLImageElement>('[data-srcset]')!);
   const [close, previous, next] = dialog.querySelectorAll<HTMLButtonElement>(':scope > button');
   let index = 0;
   let timer = 0;
+  let rest = 0;
 
   const wanted = () => links.findIndex(({ dataset }) => `#${dataset.id}` === location.hash);
 
@@ -324,14 +347,33 @@ const regions = [...counts].sort(([, a], [, b]) => b - a);
     index = i;
     previous.disabled = i === 0;
     next.disabled = i === slides.length - 1;
-    // 큰 사진을 받는 동안에는 목록에서 이미 받은 사진을 보여 준다.
-    for (const near of [i, i + 1, i - 1]) {
-      const [slide, thumb] = [slides[near], thumbs[near]];
-      if (!slide) continue;
-      slide.loading = 'eager';
-      if (thumb.complete && thumb.currentSrc)
-        slide.style.backgroundImage = `url("${thumb.currentSrc}")`;
+    // 큰 사진은 넘기기를 멈추면 받는다. 지나치는 사진까지 받으면 작은 사진이 밀리고 화면도 늦게 그려진다.
+    clearTimeout(rest);
+    rest = window.setTimeout(() => {
+      for (const near of [i, i + 1, i - 1])
+        if (slides[near] && !slides[near].srcset)
+          slides[near].srcset = slides[near].dataset.srcset!;
+    }, 150);
+    // 빠르게 넘겨도 바탕색이 보이지 않게 가까운 사진부터 작은 사진을 미리 받아 둔다.
+    preview(i);
+    for (let step = 1; step <= 12; step++) {
+      preview(i + step);
+      preview(i - step);
     }
+  }
+  /** 큰 사진을 받고 디코딩하는 동안 그 밑에 보여 줄 작은 사진을 넣는다. */
+  function preview(i: number) {
+    const box = slides[i]?.parentElement;
+    if (!box?.dataset.preview) return;
+    const [image, thumb] = [new Image(), thumbs[i]];
+    image.alt = '';
+    // 비동기로 디코딩하면 다 받은 사진도 한두 프레임 늦게 그려져 바탕색이 번쩍인다.
+    image.decoding = 'sync';
+    image.fetchPriority = 'high';
+    // 목록에서 이미 받은 사진이 있으면 더 선명한 그 사진을 쓴다.
+    image.src = thumb.complete && thumb.currentSrc ? thumb.currentSrc : box.dataset.preview;
+    box.prepend(image);
+    delete box.dataset.preview;
   }
   function go(i: number) {
     if (slides[i]) track.scrollTo({ left: i * track.clientWidth, behavior: 'instant' });
@@ -361,14 +403,15 @@ const regions = [...counts].sort(([, a], [, b]) => b - a);
       go(i);
       show(i);
     };
-    if (animate) morph(thumbs[i], () => slides[i], update);
+    if (animate) morph(thumbs[i], () => slides[i].parentElement!, update);
     else update();
   }
   function shut() {
     clearTimeout(timer);
+    clearTimeout(rest);
     const i = index;
     morph(
-      slides[i],
+      slides[i].parentElement!,
       () => thumbs[i],
       () => {
         dialog.close();
@@ -448,7 +491,9 @@ const regions = [...counts].sort(([, a], [, b]) => b - a);
     });
     links = kept;
     thumbs = kept.map((link) => link.querySelector('img')!);
-    slides = kept.map((link) => items[all.indexOf(link)].querySelector('img')!);
+    slides = kept.map((link) =>
+      items[all.indexOf(link)].querySelector<HTMLImageElement>('[data-srcset]')!,
+    );
     const { tiles, height } = mosaic(kept.map(({ dataset }) => Number(dataset.ratio)));
     grid.style.setProperty('--height', css(height));
     // 한두 장만 남으면 화면보다 커지므로 전체 높이가 700px을 넘지 않게 너비를 줄인다.
