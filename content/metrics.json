@@ -1,27 +1,27 @@
 {
-  "measured": "2026-12-26",
+  "measured": "2026-12-29",
   "projects": {
     "leesj.me": {
-      "commits": 474,
-      "sloc": 12554,
-      "tests": 777,
+      "commits": 481,
+      "sloc": 14349,
+      "tests": 891,
       "languages": {
-        "Astro": 5177,
-        "TypeScript": 3705,
-        "JavaScript": 1667,
+        "Astro": 6037,
+        "TypeScript": 4166,
+        "JavaScript": 2137,
         "GLSL": 848,
         "Python": 682,
-        "CSS": 453,
+        "CSS": 457,
         "SQL": 21,
         "HTML": 1
       }
     },
     "지하철 게임": {
-      "commits": 45,
-      "sloc": 12466,
+      "commits": 47,
+      "sloc": 12494,
       "tests": 1065,
       "languages": {
-        "TypeScript": 9403,
+        "TypeScript": 9431,
         "Python": 1552,
         "HTML": 640,
         "SQL": 591,
@@ -53,11 +53,11 @@
       }
     },
     "JBL": {
-      "commits": 1422,
-      "sloc": 259060,
-      "tests": 121455,
+      "commits": 1429,
+      "sloc": 259125,
+      "tests": 121447,
       "languages": {
-        "TypeScript": 249531,
+        "TypeScript": 249596,
         "JavaScript": 4633,
         "CSS": 2750,
         "Prisma": 1670,
@@ -67,34 +67,24 @@
         "Shell": 15
       }
     },
-    "AgentsMeter": {
-      "commits": 81,
-      "sloc": 20415,
-      "tests": 6669,
-      "languages": {
-        "Go": 9193,
-        "Svelte": 6597,
-        "TypeScript": 4183,
-        "CSS": 300,
-        "Shell": 114,
-        "SQL": 21,
-        "Makefile": 6,
-        "HTML": 1
-      }
-    },
     "CrossBar": {
-      "commits": 29,
-      "sloc": 41468,
-      "tests": 17383,
+      "commits": 67,
+      "sloc": 78165,
+      "tests": 35284,
       "languages": {
-        "Swift": 39254,
+        "Swift": 68389,
+        "TypeScript": 4100,
+        "Svelte": 2794,
         "Rust": 1796,
-        "Shell": 333,
-        "Python": 85
+        "Shell": 469,
+        "Python": 395,
+        "CSS": 197,
+        "HTML": 21,
+        "JavaScript": 4
       }
     },
     "Chronicles": {
-      "commits": 50,
+      "commits": 51,
       "sloc": 8347,
       "tests": 1253,
       "languages": {
@@ -146,11 +136,11 @@
       }
     },
     "tongue twisters": {
-      "commits": 6,
-      "sloc": 1774,
-      "tests": 187,
+      "commits": 8,
+      "sloc": 1786,
+      "tests": 199,
       "languages": {
-        "TypeScript": 1717,
+        "TypeScript": 1729,
         "CSS": 57
       }
     },

@@ -13,7 +13,7 @@
       "WebGL",
       "KaTeX"
     ],
-    "description": "글과 사진, 음악, 직접 만든 문제를 싣는 이 블로그입니다. 첫 화면의 밤 풍경은 셰이더로 그립니다.",
+    "description": "글, 사진, 음악, 직접 만든 문제를 싣는 이 블로그입니다.",
     "image": "/src/assets/projects/leesj-me.png",
     "background": "/src/assets/projects/backgrounds/leesj-me.svg",
     "site": "https://leesj.me",
@@ -38,11 +38,31 @@
       "D3",
       "Supabase"
     ],
-    "description": "수도권, 부산, 대구, 광주, 대전의 노선도를 보고 역 이름을 맞힙니다. 혼자서도, 여섯 명까지 함께도 할 수 있습니다.",
+    "description": "전국의 지하철 노선도를 보고 역 이름을 맞히는 게임입니다. 혼자서도, 여러 명이서도 함께 할 수 있습니다.",
     "image": "/src/assets/projects/subway-quiz.png",
     "background": "/src/assets/projects/backgrounds/subway-quiz.svg",
     "site": "https://subway.leesj.me",
     "repo": "https://github.com/leesj-dev/subway-quiz"
+  },
+  {
+    "name": "CrossBar",
+    "started": "2026-12",
+    "updated": "2026-12",
+    "kind": "macOS, 웹",
+    "languages": [
+      "Swift",
+      "TypeScript"
+    ],
+    "stack": [
+      "SwiftUI",
+      "AppKit",
+      "Svelte",
+      "SQLite"
+    ],
+    "description": "AI 코딩 도구의 사용 한도와 비용, 세션 기록을 메뉴 바에서 보여 줍니다. 웹 대시보드인 agentsmeter로 한도와 토큰 사용량을 확인할 수 있습니다.",
+    "image": "/src/assets/projects/crossbar.png",
+    "background": "/src/assets/projects/backgrounds/crossbar.svg",
+    "repo": "https://github.com/leesj-dev/CrossBar"
   },
   {
     "name": "톡결산",
@@ -62,24 +82,6 @@
     "background": "/src/assets/projects/backgrounds/kakaotalk-stats.svg",
     "site": "https://kakaotalk.leesj.me",
     "repo": "https://github.com/leesj-dev/kakaotalk-stats"
-  },
-  {
-    "name": "footprints",
-    "started": "2026-12",
-    "updated": "2026-12",
-    "kind": "웹",
-    "languages": [
-      "TypeScript",
-      "Python"
-    ],
-    "stack": [
-      "React",
-      "MapLibre GL JS",
-      "PMTiles"
-    ],
-    "description": "구글 타임라인, 교통카드, 운동 경로, 사진의 기록을 합쳐 지도와 도표로 보여 줍니다. 기록은 브라우저 밖으로 나가지 않습니다.",
-    "image": "/src/assets/projects/footprints.png",
-    "background": "/src/assets/projects/backgrounds/footprints.svg"
   },
   {
     "name": "JBL",
@@ -106,41 +108,22 @@
     "site": "https://uucm.study"
   },
   {
-    "name": "AgentsMeter",
+    "name": "footprints",
     "started": "2026-12",
     "updated": "2026-12",
     "kind": "웹",
     "languages": [
       "TypeScript",
-      "Go"
+      "Python"
     ],
     "stack": [
-      "Svelte",
-      "SQLite"
+      "React",
+      "MapLibre GL JS",
+      "PMTiles"
     ],
-    "description": "AI 코딩 도구의 토큰 사용량과 요금제 한도를 휴대폰에서 확인합니다. AgentsView에 붙어 동작하며, 그곳에 쌓인 사용 기록을 읽어 그래프로 보여 줍니다.",
-    "image": "/src/assets/projects/agentsmeter.png",
-    "background": "/src/assets/projects/backgrounds/agentsmeter.svg",
-    "repo": "https://github.com/leesj-dev/agentsview"
-  },
-  {
-    "name": "CrossBar",
-    "started": "2026-12",
-    "updated": "2026-12",
-    "kind": "macOS",
-    "languages": [
-      "Swift",
-      "Rust"
-    ],
-    "stack": [
-      "SwiftUI",
-      "AppKit",
-      "SQLite"
-    ],
-    "description": "Claude, Codex 같은 AI 코딩 도구의 사용 한도와 비용, 세션 기록을 메뉴 막대에서 보여 줍니다.",
-    "image": "/src/assets/projects/crossbar.png",
-    "background": "/src/assets/projects/backgrounds/crossbar.svg",
-    "repo": "https://github.com/leesj-dev/CrossBar"
+    "description": "구글 타임라인, 교통카드, 운동 경로, 사진의 기록을 합쳐 지도와 도표로 보여 줍니다. 기록은 브라우저 밖으로 나가지 않습니다.",
+    "image": "/src/assets/projects/footprints.png",
+    "background": "/src/assets/projects/backgrounds/footprints.svg"
   },
   {
     "name": "Chronicles",
@@ -257,7 +240,8 @@
     "description": "발음하기 어려운 혀꼬임 문장을 각주와 함께 모아 둔 사이트입니다. 단어로 검색하고, 언제 만든 문장인지 그래프로 봅니다.",
     "image": "/src/assets/projects/tongue-twisters.png",
     "background": "/src/assets/projects/backgrounds/tongue-twisters.svg",
-    "site": "https://ttt.leesj.me"
+    "site": "https://ttt.leesj.me",
+    "repo": "https://github.com/leesj-dev/tongue-twisters"
   },
   {
     "name": "병원 식단 위젯",

@@ -128,30 +128,16 @@
       "Cloud Logging"
     ]
   },
-  "AgentsMeter": {
-    "repos": [
-      {
-        "dir": "agentsview",
-        "author": "leesj"
-      }
-    ],
-    "frontend": ["Svelte", "Vite", "Bits UI", "PWA"],
-    "backend": ["Go", "MCP", "Huma"],
-    "data": ["SQLite", "localStorage"],
-    "hosting": ["Mac 서버", "Tailscale"],
-    "services": ["Google OAuth", "CrossBar"],
-    "note": "AgentsView를 fork한 저장소라, 커밋과 코드는 직접 쓴 것만 셉니다."
-  },
   "CrossBar": {
     "repos": [
       {
         "dir": "CrossBar"
       }
     ],
-    "frontend": ["SwiftUI", "AppKit", "Sparkle"],
-    "backend": ["Rust", "Tokio", "tokscale-core"],
-    "data": ["SQLite", "Keychain"],
-    "hosting": ["GitHub Releases"],
+    "frontend": ["SwiftUI", "AppKit", "Sparkle", "Svelte", "Vite", "PWA"],
+    "backend": ["Rust", "Tokio", "tokscale-core", "SwiftNIO"],
+    "data": ["SQLite", "Keychain", "localStorage"],
+    "hosting": ["GitHub Releases", "Mac 서버", "Tailscale"],
     "services": []
   },
   "Chronicles": {

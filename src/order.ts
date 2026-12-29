@@ -66,6 +66,7 @@ export const order = {
     'Huma',
     'hyper',
     'Tokio',
+    'SwiftNIO',
     'Supabase',
     // API, 인증, 검증
     'oRPC',
@@ -170,7 +171,6 @@ export const order = {
     'Google Classroom',
     '네이버 스포츠 API',
     '카카오맵 지하철 API',
-    'CrossBar',
     // 알림과 댓글
     'Discord',
     'Web Push',
