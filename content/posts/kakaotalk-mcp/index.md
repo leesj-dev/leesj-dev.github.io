@@ -9,7 +9,7 @@ categories: MCP
 ## 0. 들어가며
 ChatGPT나 Claude에 캘린더와 메일을 연동해도 정작 중요한 연락은 대부분 카카오톡으로 온다. AI가 카카오톡 대화를 읽을 수 있으면 답장해야 할 내용이나 놓치면 안 되는 일정을 알아서 챙겨줄 수 있겠다고 생각해, 대화를 SQLite DB에 모아두고 MCP 서버를 붙이기로 하였다.
 
-카카오 공식 API로는 대화 기록을 읽을 수 없다. 찾아보니 macOS용 카카오톡이 컴퓨터에 암호화해 저장해 둔 DB를 복호화해 읽는 [kakaocli](https://github.com/silver-flight-group/kakaocli)가 있었고, 이를 기반으로 MCP를 만든 [kakao-mcp](https://github.com/Jaeha0526/kakao-mcp)도 있었다. 다만 kakaocli는 3월 이후 관리가 멈춰 PR만 쌓여 있었다. WhatsApp이나 Signal에는 활발히 유지보수되는 비슷한 프로젝트가 여럿 있는데, 국내에서만 쓰는 서비스는 다른 선택지가 거의 없었다.
+카카오톡은 대화 기록을 읽을 수 있는 API를 제공하지 않는다. 카카오톡의 통신 프로토콜인 LOCO를 직접 건드리는 방법도 예전에 많이 시도된 바 있지만, 약관 위반인 데다가 계정이 이용정지를 당할 수 있어 이 방안은 배제하고 살펴보았다. 찾아보니 macOS용 카카오톡이 컴퓨터에 암호화해 저장해 둔 DB를 복호화해 읽는 [kakaocli](https://github.com/silver-flight-group/kakaocli)가 있었고, 이를 기반으로 MCP를 만든 [kakao-mcp](https://github.com/Jaeha0526/kakao-mcp)도 있었다. 다만 kakaocli는 3월 이후 관리가 멈춰 PR만 쌓여 있었다. WhatsApp이나 Signal에는 활발히 유지보수되는 비슷한 프로젝트가 여럿 있는데, 국내에서만 쓰는 서비스는 다른 선택지가 거의 없었다.
 
 내가 원한 것은 [agentsview를 연결할 때](/agentsview-mcp/)처럼, **항상 켜두는 Mac mini에 대화를 모아놓고 ChatGPT와 Claude에서 커넥터로 쓰는 구조**였다. 그래서 kakaocli를 [fork](https://github.com/leesj-dev/kakaocli)해 쌓여있던 PR들을 반영한 후 추가 버그들을 고치고, 동기화와 MCP를 담당하는 [kakaosync](https://github.com/leesj-dev/kakaosync)를 Go로 만들었다.
 
