@@ -124,3 +124,7 @@ claude mcp add --scope user agentsview -- agentsview mcp --server https://<tailn
 설정을 마치고 확인해 보니 게이트웨이 로그에 ChatGPT(`openai-mcp`)와 Claude(`Claude-User`)의 요청이 모두 `200`으로 찍혔다. 터미널에서 진행했던 작업을 휴대폰 채팅창에서도 물어볼 수 있게 되었다.
 
 다만 한 번 열어 두면 외부 어디에서나 접근을 시도할 수 있는 주소가 생기므로, 인증이 제대로 적용되었는지 확인해 두는 것이 좋다. 연결을 내릴 때는 `tailscale funnel --https=443 off`를 실행하면 되지만, 443 포트에 함께 올려 둔 다른 경로들도 같이 내려간다는 점은 유의해야 한다.
+
+ChatGPT에서는 다음과 같이 Agentsview를 불러 사용하면 된다.
+
+![ChatGPT에서 Agentsview로 어제 진행한 세션 수를 조회한 화면](chatgpt-agentsview.png)

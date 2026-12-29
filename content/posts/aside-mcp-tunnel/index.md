@@ -117,3 +117,7 @@ curl -s http://127.0.0.1:8765/health/control-plane
 
 ## 5. 마치며
 터널 로그를 확인해 보니 ChatGPT의 요청이 Mac mini까지 정상적으로 전달되었다. 별도로 포트를 열거나 도메인을 연결하지 않고도 집에 있는 브라우저를 채팅창에서 바로 쓸 수 있게 되었다. 나중에 Claude에서도 필요해지면 그때 HTTP 중계를 만들어 agentsview 옆에 올려 둘 생각이다.
+
+ChatGPT에서는 다음과 같이 Aside를 불러 사용하면 된다.
+
+![ChatGPT에서 Aside로 네이버 뉴스 기사를 읽어 온 화면](chatgpt-aside.png)
