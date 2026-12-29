@@ -19,6 +19,8 @@ Astro와 Tailwind CSS로 빌드하는 정적 블로그. Node 26과 npm을 사용
 | `http://localhost:4321/photos/edit/`   | `content/photos.json`, `content/regions.json` |
 | `http://localhost:4321/projects/edit/` | `content/projects.json`                       |
 
+개발 서버에서 사이트를 보면 머리글에 `편집` 단추가 있어, 지금 보는 글이나 화면의 관리 화면으로 바로 갑니다.
+
 About은 관리 화면이 없으므로 `content/about.json`을 직접 고칩니다.
 
 추가하거나 바꾼 사진과 음원은 R2의 `leesj-media` 버킷에도 올립니다. 먼저 `npx wrangler login`으로 로그인해야 합니다. 올리지 못한 파일은 화면 위에 이유와 함께 표시되고, `다시 올리기`를 누르면 다시 올립니다. 사진이나 곡을 빼도 R2의 파일은 지우지 않습니다.

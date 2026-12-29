@@ -4,6 +4,11 @@ import Button from './ui/Button.astro';
 import Kbd from './ui/Kbd.astro';
 import { projects } from '../projects';
 import { getPosts, getProblems } from '../posts';
+interface Props {
+  /** 머리글에 단추가 더 있으면 더 넓은 화면까지 아이콘만 둔다. */
+  compact?: boolean;
+}
+const { compact } = Astro.props;
 const items = [
   ...(await getPosts()).map(({ id, data }) => [`/${id}/`, data.title, data.categories.join(' ')]),
   ...projects.map(({ name, site, repo }) => [site ?? repo, name, 'Projects']),
@@ -15,13 +20,19 @@ const items = [
   id="search-open"
   variant="ghost"
   size="icon"
-  class="text-foreground! -mr-2 md:hidden"
+  class={`text-foreground! -mr-2 ${compact ? 'lg:hidden' : 'md:hidden'}`}
   aria-label="검색"
   data-search
 >
   <Search class="size-[18px]" />
 </Button>
-<Button variant="outline" size="sm" class="ml-2 w-44 max-md:hidden" aria-label="검색" data-search>
+<Button
+  variant="outline"
+  size="sm"
+  class={`ml-2 w-44 ${compact ? 'max-lg:hidden' : 'max-md:hidden'}`}
+  aria-label="검색"
+  data-search
+>
   <Search class="text-muted-foreground" />
   <span class="text-muted-foreground font-normal">검색</span>
   <Kbd class="ml-auto -mr-1.5">⌘K</Kbd>

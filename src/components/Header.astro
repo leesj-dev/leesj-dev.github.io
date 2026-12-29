@@ -1,4 +1,5 @@
 ---
+import { Pencil } from '@lucide/astro';
 import Search from './Search.astro';
 import Button from './ui/Button.astro';
 const links = [
@@ -14,6 +15,15 @@ const pathname = Astro.url.pathname.replace(/\/?$/, '/');
 const section =
   links.find(([href]) => pathname.startsWith(href))?.[0] ??
   (/^\/(404.*)?$/.test(pathname) ? undefined : '/posts/');
+
+// 개발 서버에서는 지금 보는 화면을 고치는 관리 화면으로 바로 간다. 글과 PASAT 문제는 그 글이 열린다.
+const [, first, second] = pathname.split('/');
+let edit: string | undefined;
+if (import.meta.env.DEV && section && section !== '/about/') {
+  edit = `${section}edit/`;
+  if (section === '/posts/' && first !== 'posts') edit += `#${first}`;
+  if (first === 'pasat' && second) edit += `#pasat-q${second}`;
+}
 ---
 
 <header class="flex flex-wrap items-center gap-x-2 pt-3.5 pb-2 md:h-[72px] md:py-0">
@@ -40,5 +50,11 @@ const section =
       </Button>
     ))}
   </nav>
-  <Search />
+  {edit && (
+    <Button variant="outline" size="sm" href={edit}>
+      <Pencil />
+      편집
+    </Button>
+  )}
+  <Search compact={Boolean(edit)} />
 </header>
