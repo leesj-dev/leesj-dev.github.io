@@ -1,11 +1,16 @@
 ---
+import { pageImage } from '../../lib/og';
 import Site from '../../layouts/Site.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { getProblems } from '../../posts';
 const problems = await getProblems();
 ---
 
-<Site title="Pyeon–Ahn SAT" description="직접 만든 수능형 문제와 해설.">
+<Site
+  title="Pyeon–Ahn SAT"
+  image={pageImage('pasat', 'Pyeon–Ahn SAT')}
+  description="직접 만든 수능형 문제와 해설."
+>
   <PageHeader title="Pyeon–Ahn SAT" />
   <ol class="border-b">
     {problems.map(({ number, name, subject, href, written }) => (

@@ -1,4 +1,5 @@
 ---
+import { pageImage } from '../../lib/og';
 import { render } from 'astro:content';
 import { ArrowLeft, ArrowRight } from '@lucide/astro';
 import Site from '../../layouts/Site.astro';
@@ -22,6 +23,7 @@ const { Content, headings } = await render(problem.post);
 ---
 
 <Site
+  image={pageImage('pasat', 'Pyeon–Ahn SAT')}
   title={`${problem.number}. ${problem.name}`}
   description={`Pyeon–Ahn SAT ${problem.number}번 문제: ${problem.name}`}
 >

@@ -38,6 +38,13 @@ const pages = [
 // 음원은 Git에 없으므로, 내려받지 않은 곳에서는 음원 파일이 있는지 보지 않는다.
 const downloaded = existsSync('static/music');
 
+test('링크 미리보기 그림이 존재한다', () => {
+  for (const path of [...pages, '/projects/stacks/']) {
+    const { content } = page(path).querySelector('meta[property="og:image"]');
+    assert.ok(existsSync(`dist${new URL(content).pathname}`), `${path}: ${content}`);
+  }
+});
+
 test('모든 페이지와 내부 링크가 존재한다', () => {
   const ids = (folder) => sources(folder).map(({ id }) => id);
   assert.deepEqual(

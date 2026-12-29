@@ -1,4 +1,5 @@
 ---
+import { pageImage } from '../lib/og';
 import { Image } from 'astro:assets';
 import Site from '../layouts/Site.astro';
 import PageHeader from '../components/PageHeader.astro';
@@ -36,7 +37,7 @@ events.sort((a, b) => b.date.localeCompare(a.date));
 const years = [...Map.groupBy(events, ({ date }) => date.slice(0, 4))];
 ---
 
-<Site title="About">
+<Site title="About" image={pageImage('about', 'About')}>
   <div class="flex items-end justify-between gap-6">
     <PageHeader title="About" />
     <Image

@@ -21,7 +21,13 @@ const { data } = post;
 const { Content, headings } = await render(post);
 ---
 
-<Site title={data.title} description={summary(post)}>
+<Site
+  title={data.title}
+  description={summary(post)}
+  image={
+    data.cover ? { src: `/og/posts/${post.id}.jpg`, alt: `‘${data.title}’ 글의 표지` } : undefined
+  }
+>
   <article>
     <header class="grid gap-7 mt-4 mb-12 md:mt-8 md:mb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,44%)] md:gap-12 md:items-end">
       <div

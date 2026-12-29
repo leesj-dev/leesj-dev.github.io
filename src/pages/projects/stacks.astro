@@ -1,4 +1,5 @@
 ---
+import { pageImage } from '../../lib/og';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { ArrowLeft } from '@lucide/astro';
 import Site from '../../layouts/Site.astro';
@@ -58,7 +59,11 @@ const sorts = [
 ];
 ---
 
-<Site title="Stacks" description="직접 만든 프로젝트의 기술 스택 비교.">
+<Site
+  title="Stacks"
+  image={pageImage('stacks', 'Stacks')}
+  description="직접 만든 프로젝트의 기술 스택 비교."
+>
   <div class="flex items-center justify-between gap-4">
     <PageHeader title="Stacks" />
     <Button variant="outline" size="sm" href="/projects/" class="mt-6 mb-10 md:mt-12 md:mb-14">

@@ -37,6 +37,10 @@ About은 관리 화면이 없으므로 `content/about.json`을 직접 고칩니�
 
 기존 이미지는 글과 같은 폴더에 있습니다. 새로 넣은 이미지는 `static/uploads`에, 표지는 `static/uploads/covers`에 저장합니다.
 
+## 링크 미리보기
+
+글의 미리보기 그림은 빌드할 때 표지의 가운데를 1200×630으로 잘라 만듭니다. 첫 화면은 `static/og.jpg`, 목록 페이지는 `static/og`의 그림을 씁니다. 페이지 이름을 바꾸거나 페이지를 더하면 `scripts/og.mjs`를 고치고 `node scripts/og.mjs`로 다시 만듭니다. Chrome이 필요합니다.
+
 ## 프로젝트
 
 `content/projects.json`에서 설명과 링크를 관리하고 이미지는 `src/assets/projects`에, 이미지 뒤에 까는 도안은 `src/assets/projects/backgrounds`에 둡니다. 파일에 적힌 순서대로 실립니다. `/projects/edit/`에서 줄 앞의 손잡이를 끌어 순서를 바꾸고, 줄을 누르면 내용과 이미지를 고칩니다. 새 프로젝트는 초안으로 시작하며, `draft: true`인 항목은 사이트에 싣지 않습니다. `started`는 시작한 달로 About의 연혁에도 쓰이고, `updated`는 마지막으로 기능이나 내용을 고친 달입니다. `languages`에 언어를 여러 개 적으면 `+`로 이어서 보이고, `stack`에는 프로젝트의 특징이 되는 프레임워크와 라이브러리만 적고 Vite나 Tailwind CSS 같은 공통 도구는 뺍니다. 비공개 저장소는 `repo`를 비웁니다. `site`까지 비우면 카드에 링크가 없습니다.
