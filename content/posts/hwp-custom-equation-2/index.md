@@ -1,10 +1,8 @@
 ---
 cover: /uploads/covers/summation.svg
-emoji: 🗚
 title: 한글 수식 커스텀 폰트 만들기 2
 date: '2026-12-26 18:00:00'
 author: 이승준
-tags: 수식 폰트 LaTeX
 categories: 한글
 ---
 

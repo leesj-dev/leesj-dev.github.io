@@ -1,10 +1,8 @@
 ---
 cover: /uploads/covers/dataset.svg
-emoji: 🚇
 title: subway-live 작업기 3부. 데이터 전처리
 date: '2024-06-21 20:00:00'
 author: 이승준
-tags: 웹개발, 데이터처리
 categories: 웹개발
 ---
 

@@ -1,10 +1,8 @@
 ---
 cover: /uploads/covers/automation.svg
-emoji: 📱
 title: 안드로이드 앱 자동화
 date: '2023-01-17 11:17:00'
 author: 이승준
-tags: 안드로이드, 자동화
 categories: 자동화
 ---
 

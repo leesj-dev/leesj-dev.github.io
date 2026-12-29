@@ -1,10 +1,8 @@
 ---
 cover: /uploads/covers/api.svg
-emoji: 🚇
 title: subway-live 작업기 2부. API 작업
 date: '2024-06-21 19:00:00'
 author: 이승준
-tags: 웹개발, API
 categories: 웹개발
 ---
 

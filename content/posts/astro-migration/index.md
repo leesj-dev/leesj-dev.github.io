@@ -1,10 +1,8 @@
 ---
 cover: /uploads/covers/door.svg
-emoji: 🚪
 title: 블로그를 Gatsby에서 Astro로 옮기며
 date: '2026-12-26 19:00:00'
 author: 이승준
-tags: 웹개발, Astro, Blender, WebGL, Tiptap
 categories: 웹개발
 ---
 

@@ -1,10 +1,8 @@
 ---
 cover: /uploads/covers/flower.svg
-emoji: ✍️
 title: 자연의 마디를 따라 자른다는 것
 date: '2026-04-17 18:25:00'
 author: 이승준
-tags: 에세이
 categories: 에세이
 draft: true
 ---

@@ -11,9 +11,7 @@ const posts = defineCollection({
   schema: z.object({
     title: z.string(),
     cover: z.string().nullish(),
-    emoji: z.string(),
     author: z.string(),
-    tags: z.string().nullish(),
     categories: z
       .string()
       .trim()

@@ -26,7 +26,6 @@ function check(collection, text) {
   if (Number.isNaN(Date.parse(frontmatter.date.replace(' ', 'T'))))
     throw new Error('없는 날짜입니다.');
   if (collection === 'posts') {
-    need('emoji', '이모지를');
     need('author', '작성자를');
     need('categories', '카테고리를');
     return;

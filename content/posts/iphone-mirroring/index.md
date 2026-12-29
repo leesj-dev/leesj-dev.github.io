@@ -1,10 +1,8 @@
 ---
 cover: /uploads/covers/mirror.svg
-emoji: 📱
 title: iPhone 미러링 먹통 해결방법
 date: '2024-10-12 02:58:00'
 author: 이승준
-tags: iOS
 categories: iOS
 ---
 

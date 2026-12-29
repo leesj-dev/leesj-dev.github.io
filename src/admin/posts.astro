@@ -70,16 +70,8 @@ import Textarea from '../components/ui/Textarea.astro';
             <Input name="author" />
           </Field>
         </div>
-        <div class="grid grid-cols-[12rem_minmax(0,1fr)] gap-2">
-          <Field label="카테고리">
-            <Combobox name="categories" options="categories" words />
-          </Field>
-          <Field label="이모지">
-            <Input name="emoji" />
-          </Field>
-        </div>
-        <Field label="태그">
-          <Input name="tags" />
+        <Field label="카테고리">
+          <Combobox name="categories" options="categories" words />
         </Field>
         <Field label="요약">
           <Textarea name="description" rows="2" />
@@ -191,7 +183,7 @@ import Textarea from '../components/ui/Textarea.astro';
   }
 
   const desk = createDesk({
-    order: 'cover emoji title date author tags categories description draft'.split(' '),
+    order: 'cover title date author categories description draft'.split(' '),
     list(...data) {
       [posts, covers] = data;
       draw();
@@ -259,7 +251,7 @@ import Textarea from '../components/ui/Textarea.astro';
     () => {},
     ({ id, title, categories }) => ({
       id,
-      values: { emoji: '📝', author: '이승준', title, categories },
+      values: { author: '이승준', title, categories },
       body: '\n',
     }),
   );

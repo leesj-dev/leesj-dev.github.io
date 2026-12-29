@@ -43,16 +43,18 @@ const variant = number || id.length;
         />
       ))}
     </g>
-    <text
-      x="300"
-      y="215"
-      text-anchor="middle"
-      font-family="serif"
-      font-style="italic"
-      font-size="76"
-      fill="#252032"
-    >
-      {number || data.emoji}
-    </text>
+    {number > 0 && (
+      <text
+        x="300"
+        y="215"
+        text-anchor="middle"
+        font-family="serif"
+        font-style="italic"
+        font-size="76"
+        fill="#252032"
+      >
+        {number}
+      </text>
+    )}
   </svg>
 )}
