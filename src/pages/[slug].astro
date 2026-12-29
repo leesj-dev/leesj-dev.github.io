@@ -25,6 +25,7 @@ const { Content, headings } = await render(post);
   <article>
     <header class="grid gap-7 mt-4 mb-12 md:mt-8 md:mb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,44%)] md:gap-12 md:items-end">
       <div
+        id="cover"
         class="art overflow-hidden rounded-lg md:order-1"
         style={`view-transition-name: cover-${post.id}`}
       >
@@ -87,6 +88,20 @@ const { Content, headings } = await render(post);
     <Comments term={`${post.id}/`} />
   </article>
 </Site>
+<script is:inline>
+  // 표지가 화면 밖에 있으면 목록의 표지와 잇지 않는다.
+  // 이으면 글을 끝까지 읽고 돌아갈 때 표지가 수천 px 위에서 날아와 목록을 덮는다.
+  {
+    const cover = document.querySelector('#cover');
+    const name = cover.style.viewTransitionName;
+    const link = () => {
+      const { top, bottom } = cover.getBoundingClientRect();
+      cover.style.viewTransitionName = bottom > 0 && top < innerHeight ? name : 'none';
+    };
+    addEventListener('pageswap', link);
+    addEventListener('pagereveal', link);
+  }
+</script>
 <script>
   // 높이 제한(article.css의 38rem)에 걸린 그림은 폭도 비율에 맞춰 줄인다.
   // 그대로 두면 그림 양옆에 빈 상자가 생겨 둥근 모서리가 보이지 않는다.
