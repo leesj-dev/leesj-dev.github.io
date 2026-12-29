@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 390">
+<defs>
+  <linearGradient id="bg" x2=".9" y2="1"><stop stop-color="#078ed7"/><stop offset="1" stop-color="#89deff"/></linearGradient>
+  <linearGradient id="received" x2=".85" y2=".72"><stop stop-color="#66c3ff"/><stop offset=".6" stop-color="#e5f8ff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <linearGradient id="sent" x2=".8" y2=".85"><stop stop-color="#ff9e00"/><stop offset=".5" stop-color="#ffdf16"/><stop offset="1" stop-color="#fff750"/></linearGradient>
+  <path id="bubble" d="M-610 -44H-44A44 44 0 0 1 -8 25Q-1 42 19 46Q-6 52 -27 40.6A44 44 0 0 1 -44 44H-610Z"/>
+</defs>
+<rect width="600" height="390" fill="url(#bg)"/>
+<g transform="translate(300 195) rotate(-19)">
+  <g class="m" style="--from:translateX(545px);--hover:translateX(-32px);--i:0">
+    <use href="#bubble" transform="translate(-130 -220) scale(-1 1)" fill="url(#sent)"/>
+  </g>
+  <g class="m" style="--from:translateX(-545px);--hover:translateX(54px);--i:1">
+    <use href="#bubble" transform="translate(49 -110)" fill="url(#received)"/>
+  </g>
+  <g class="m" style="--from:translateX(74px);--hover:translateX(-38px);--i:2">
+    <use href="#bubble" transform="translate(-124 0) scale(-1 1)" fill="url(#sent)"/>
+    <g fill="#ef9600">
+      <g class="m" style="--from:translateY(14px);--hover:translateY(-9px);--i:3"><circle cx="-42" r="13"/></g>
+      <g class="m" style="--from:translateY(14px);--hover:translateY(-9px);--i:5"><circle r="13"/></g>
+      <g class="m" style="--from:translateY(14px);--hover:translateY(-9px);--i:7"><circle cx="42" r="13"/></g>
+    </g>
+  </g>
+  <g class="m" style="--from:translateX(-545px);--hover:translateX(51px);--i:3">
+    <use href="#bubble" transform="translate(134 110)" fill="url(#received)"/>
+  </g>
+  <g class="m" style="--from:translateX(545px);--hover:translateX(-48px);--i:4">
+    <use href="#bubble" transform="translate(-96 220) scale(-1 1)" fill="url(#sent)"/>
+  </g>
+</g>
+</svg>

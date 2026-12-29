@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 390">
+<defs>
+  <linearGradient id="bg" x2=".9" y2="1"><stop stop-color="#072660"/><stop offset="1" stop-color="#319fc2"/></linearGradient>
+  <linearGradient id="ivory" x2=".86" y2=".68"><stop stop-color="#fff"/><stop offset=".48" stop-color="#dcfff7"/><stop offset="1" stop-color="#58d4c9"/></linearGradient>
+  <linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#fff78a"/><stop offset=".5" stop-color="#ffda38"/><stop offset="1" stop-color="#ffa70d"/></linearGradient>
+  <rect id="t" x="-70" y="-21" width="140" height="42" rx="12" fill="url(#ivory)"/>
+</defs>
+<rect width="600" height="390" fill="url(#bg)"/>
+<g transform="translate(302 212) rotate(-29) scale(.86)">
+  <g transform="translate(398 -196)"><g class="m" style="--from:translate(-361px,-452px) rotate(-89deg);--hover:translate(147px,116px) rotate(1deg);--i:0"><use href="#t" transform="rotate(89)"/></g></g>
+  <g transform="translate(-398 -196)"><g class="m" style="--from:translate(361px,-398px) rotate(89deg);--hover:translate(-147px,116px) rotate(-1deg);--i:0"><use href="#t" transform="rotate(-89) scale(-1 1)"/></g></g>
+  <g transform="translate(323 -190)"><g class="m" style="--from:translate(-286px,-350px) rotate(-82deg);--hover:translate(142px,111px) rotate(7deg);--i:0.1"><use href="#t" transform="rotate(82)"/></g></g>
+  <g transform="translate(-323 -190)"><g class="m" style="--from:translate(286px,-296px) rotate(82deg);--hover:translate(-142px,111px) rotate(-7deg);--i:0.1"><use href="#t" transform="rotate(-82) scale(-1 1)"/></g></g>
+  <g transform="translate(250 -172)"><g class="m" style="--from:translate(-213px,-260px) rotate(-67deg);--hover:translate(135px,96px) rotate(18deg);--i:0.2"><use href="#t" transform="rotate(67)"/></g></g>
+  <g transform="translate(-250 -172)"><g class="m" style="--from:translate(213px,-206px) rotate(67deg);--hover:translate(-135px,96px) rotate(-18deg);--i:0.2"><use href="#t" transform="rotate(-67) scale(-1 1)"/></g></g>
+  <g transform="translate(183 -139)"><g class="m" style="--from:translate(-146px,-185px) rotate(-51deg);--hover:translate(122px,76px) rotate(21deg);--i:0.5"><use href="#t" transform="rotate(51)"/></g></g>
+  <g transform="translate(-183 -139)"><g class="m" style="--from:translate(146px,-95px) rotate(51deg);--hover:translate(-122px,76px) rotate(-21deg);--i:0.5"><use href="#t" transform="rotate(-51) scale(-1 1)"/></g></g>
+  <g transform="translate(128 -90)"><g class="m" style="--from:translate(-91px,-90px) rotate(-37deg);--hover:translate(97px,54px) rotate(21deg);--i:1.1"><use href="#t" transform="rotate(37)"/></g></g>
+  <g transform="translate(-128 -90)"><g class="m" style="--from:translate(91px,-36px) rotate(37deg);--hover:translate(-97px,54px) rotate(-21deg);--i:2.6"><use href="#t" transform="rotate(-37) scale(-1 1)"/></g></g>
+  <g transform="translate(91 -23)"><g class="m" style="--from:translate(-54px,-49px) rotate(-19deg);--hover:translate(60px,37px) rotate(24deg);--i:4.6"><use href="#t" transform="rotate(19)"/></g></g>
+  <g transform="translate(-91 -23)"><g class="m" style="--from:translate(54px,5px) rotate(19deg);--hover:translate(-60px,37px) rotate(-24deg);--i:6.7"><use href="#t" transform="rotate(-19) scale(-1 1)"/></g></g>
+  <g transform="translate(9 15)"><g class="m" style="--from:translate(28px,21px);--hover:translate(93px,71px) rotate(23deg);--i:7.4"><use href="#t"/></g></g>
+  <g transform="translate(-37 90)"><g class="m" style="--from:none;--hover:translate(-65px,-4px) rotate(-23deg);--i:12.6"><use href="#t"/></g></g>
+  <g transform="translate(37 144)"><g class="m" style="--from:none;--hover:translate(-33px,-20px);--i:15"><use href="#t"/></g></g>
+  <use href="#t" x="-37" y="198"/>
+  <use href="#t" x="37" y="252"/>
+  <use href="#t" x="-37" y="306"/>
+  <use href="#t" x="37" y="360"/>
+  <g class="m" style="--from:translateY(-213px);--hover:none;--i:0">
+    <g class="m" style="--from:none;--hover:translateY(112px);--i:3">
+      <path fill="url(#ivory)" d="M-108 -36Q-120 -76 -77 -76H77Q120 -76 108 -36L76 39Q68 58 49 58H-49Q-68 58 -76 39Z"/>
+      <g class="m" style="--from:rotate(125deg);--hover:rotate(-7deg);--i:1">
+        <path transform="rotate(176)" fill="url(#gold)" fill-rule="evenodd" d="M-30 -8a30 30 0 0 1 60 0L49 115Q53 144 24 144H-24Q-53 144 -49 115ZM-18 99a18 18 0 1 0 36 0a18 18 0 1 0 -36 0"/>
+      </g>
+    </g>
+  </g>
+</g>
+</svg>

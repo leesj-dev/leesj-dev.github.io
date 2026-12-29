@@ -158,7 +158,13 @@
     "description": "Claude나 ChatGPT에서 내 카카오톡 대화를 검색하고 읽게 해 주는 개인용 MCP 서버입니다. 읽기 전용으로만 연결합니다.",
     "image": "/src/assets/projects/kakaosync.png",
     "background": "/src/assets/projects/backgrounds/kakaosync.svg",
-    "repo": "https://github.com/leesj-dev/kakaosync"
+    "repo": "https://github.com/leesj-dev/kakaosync",
+    "posts": [
+      {
+        "label": "작업기",
+        "href": "/kakaotalk-mcp/"
+      }
+    ]
   },
   {
     "name": "KBO 144",
