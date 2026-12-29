@@ -137,7 +137,7 @@
     "frontend": ["SwiftUI", "AppKit", "Sparkle", "Svelte", "Vite", "PWA"],
     "backend": ["Rust", "Tokio", "tokscale-core", "SwiftNIO"],
     "data": ["SQLite", "Keychain", "localStorage"],
-    "hosting": ["GitHub Releases", "Mac 서버", "Tailscale"],
+    "hosting": ["GitHub Releases"],
     "services": []
   },
   "Chronicles": {
