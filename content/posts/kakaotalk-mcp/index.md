@@ -84,13 +84,13 @@ kakaosync --server http://<서버 사설망 주소>:8787 --backfill
 443 포트는 agentsview가 쓰고 있어 처음에는 kakaomcp를 10000 포트로 열었는데, agentsview 때와 같은 문제가 생겼다. ChatGPT에서는 "A service needed to create the app is temporarily unavailable"이라는 오류가 떴고, 서버 로그에는 ChatGPT의 요청이 남지 않았다. agentsview와 kakaomcp를 443 포트의 `/agentsview`, `/kakaomcp` 경로로 나누어 해결하였다. 이때 Google OAuth 클라이언트의 리디렉션 URI도 새 주소로 바꿔주지 않으면 `redirect_uri_mismatch`가 난다.
 
 ## 4. 주의할 점
-서버 DB에는 대화 내용이 암호화되지 않은 상태로 저장되므로 디스크 암호화를 켜고 DB와 백업 파일을 잘 관리해야 한다. 또 ChatGPT나 Claude가 조회한 메시지는 해당 서비스로 전송되며, 그 안에는 다른 사람의 개인정보도 들어 있다. 조회할 채팅방을 제한하려면 서버에 `KAKAOSYNC_ALLOWED_CHATS`로 채팅방 ID를 지정하면 된다. 다만 이 설정은 MCP 조회에만 적용되고, DB에는 모든 대화가 저장된다.
+서버 DB에는 대화 내용이 암호화되지 않은 상태로 저장되므로 디스크 암호화를 켜고 DB와 백업 파일을 잘 관리해야 한다. 또 ChatGPT나 Claude가 조회한 메시지는 해당 서비스로 전송되며, 그 안에는 다른 사람의 개인정보도 들어 있다. 조회할 채팅방을 제한하려면 서버에 `KAKAOSYNC_ALLOWED_CHATS`로 채팅방 ID를 지정하면 된다 (Courtsey of [charlesahn0903](https://github.com/charlesahn0903)). 다만 이 설정은 MCP 조회에만 적용되고, DB에는 모든 대화가 저장된다.
 
 또 Mac의 카카오톡에 저장된 메시지만 가져올 수 있어 사진이나 파일은 저장하지 않으며, 휴대전화에만 있는 대화는 빠진다. 공식 API를 쓰는 방식이 아니므로 카카오톡이 업데이트되면 동작하지 않을 수 있다.
 
 ## 5. 마치며
-연결해 두고 나니 ChatGPT의 dots가 카카오톡으로 온 일 중 챙겨야 할 것을 알아서 알려준다. "오늘 온 카톡 중에 답장해야 할 것만 정리해 줘"나 "지난달에 여행 숙소 이야기한 대화를 찾아 줘" 같은 요청도 할 수 있다.
-
-ChatGPT에서는 다음과 같이 카카오톡 커넥터를 불러 사용하면 된다.
+ChatGPT에서는 다음과 같이 카카오톡 커넥터를 불러 사용하면 된다. 가령 "오늘 온 카톡 중에 답장해야 할 것만 정리해 줘"나 "지난달에 여행 숙소 이야기한 대화를 찾아 줘" 같은 요청을 할 수 있다.
 
 ![ChatGPT에서 카카오톡 커넥터로 가장 최근에 보낸 메시지의 시각을 조회한 화면](chatgpt-kakaotalk.png)
+
+ChatGPT Dots와 Claude Duet 쪽에도 자동으로 연결되기 때문에, 카카오톡으로 온 일 중 챙겨야 할 것을 알아서 알려준다.
