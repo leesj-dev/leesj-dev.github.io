@@ -1,9 +1,9 @@
 {
-  "measured": "2026-12-31",
+  "measured": "2027-01-01",
   "projects": {
     "leesj.me": {
-      "commits": 494,
-      "sloc": 14567,
+      "commits": 496,
+      "sloc": 14590,
       "tests": 897,
       "languages": {
         "Astro": 6133,
@@ -12,7 +12,7 @@
         "GLSL": 848,
         "Python": 682,
         "CSS": 457,
-        "Shell": 34,
+        "Shell": 57,
         "SQL": 21,
         "HTML": 1
       }
@@ -54,14 +54,14 @@
       }
     },
     "JBL": {
-      "commits": 1433,
-      "sloc": 256298,
-      "tests": 119845,
+      "commits": 1440,
+      "sloc": 257051,
+      "tests": 120063,
       "languages": {
-        "TypeScript": 247079,
+        "TypeScript": 247831,
         "JavaScript": 4631,
         "CSS": 2444,
-        "Prisma": 1670,
+        "Prisma": 1671,
         "HTML": 245,
         "GLSL": 187,
         "Dockerfile": 27,
@@ -69,27 +69,27 @@
       }
     },
     "CrossBar": {
-      "commits": 86,
-      "sloc": 78538,
-      "tests": 35413,
+      "commits": 90,
+      "sloc": 76315,
+      "tests": 35227,
       "languages": {
-        "Swift": 68714,
-        "TypeScript": 4109,
-        "Svelte": 2794,
-        "Rust": 1825,
+        "Swift": 68408,
+        "TypeScript": 4046,
+        "Svelte": 2685,
         "Shell": 479,
-        "Python": 395,
+        "Python": 389,
         "CSS": 197,
+        "Rust": 86,
         "HTML": 21,
         "JavaScript": 4
       }
     },
     "Chronicles": {
-      "commits": 52,
-      "sloc": 8376,
+      "commits": 57,
+      "sloc": 6638,
       "tests": 1253,
       "languages": {
-        "Rust": 4489,
+        "Rust": 2751,
         "JavaScript": 2514,
         "CSS": 1137,
         "HTML": 161,
