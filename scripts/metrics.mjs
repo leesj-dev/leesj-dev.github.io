@@ -109,7 +109,9 @@ function measure(name, { repos }, sources = []) {
   for (const { dir, author, exclude = [] } of repos) {
     const repo = locate(dir);
     const by = author ? [`--author=^${author} <`] : [];
-    commits += Number(run('git', ['-C', repo, 'rev-list', '--count', ...by, 'HEAD']));
+    // 매일 도는 자동 커밋(scripts/metrics-daily.sh)까지 세면 값이 날마다 바뀐다.
+    const counted = [...by, '--invert-grep', '--grep=^SLOC·커밋 수 자동 갱신$'];
+    commits += Number(run('git', ['-C', repo, 'rev-list', '--count', ...counted, 'HEAD']));
 
     // fork는 직접 쓴 커밋이 건드린 파일만 본다.
     const touched =
