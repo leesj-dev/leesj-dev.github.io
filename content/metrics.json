@@ -1,17 +1,18 @@
 {
-  "measured": "2026-12-29",
+  "measured": "2026-12-31",
   "projects": {
     "leesj.me": {
-      "commits": 481,
-      "sloc": 14349,
-      "tests": 891,
+      "commits": 494,
+      "sloc": 14567,
+      "tests": 897,
       "languages": {
-        "Astro": 6037,
-        "TypeScript": 4166,
-        "JavaScript": 2137,
+        "Astro": 6133,
+        "TypeScript": 4186,
+        "JavaScript": 2205,
         "GLSL": 848,
         "Python": 682,
         "CSS": 457,
+        "Shell": 34,
         "SQL": 21,
         "HTML": 1
       }
@@ -29,11 +30,11 @@
       }
     },
     "톡결산": {
-      "commits": 8,
-      "sloc": 18219,
-      "tests": 2487,
+      "commits": 12,
+      "sloc": 18630,
+      "tests": 2566,
       "languages": {
-        "TypeScript": 17147,
+        "TypeScript": 17558,
         "CSS": 893,
         "HTML": 155,
         "Shell": 24
@@ -53,30 +54,30 @@
       }
     },
     "JBL": {
-      "commits": 1429,
-      "sloc": 259125,
-      "tests": 121447,
+      "commits": 1433,
+      "sloc": 256298,
+      "tests": 119845,
       "languages": {
-        "TypeScript": 249596,
-        "JavaScript": 4633,
-        "CSS": 2750,
+        "TypeScript": 247079,
+        "JavaScript": 4631,
+        "CSS": 2444,
         "Prisma": 1670,
         "HTML": 245,
-        "GLSL": 189,
+        "GLSL": 187,
         "Dockerfile": 27,
         "Shell": 15
       }
     },
     "CrossBar": {
-      "commits": 67,
-      "sloc": 78165,
-      "tests": 35284,
+      "commits": 86,
+      "sloc": 78538,
+      "tests": 35413,
       "languages": {
-        "Swift": 68389,
-        "TypeScript": 4100,
+        "Swift": 68714,
+        "TypeScript": 4109,
         "Svelte": 2794,
-        "Rust": 1796,
-        "Shell": 469,
+        "Rust": 1825,
+        "Shell": 479,
         "Python": 395,
         "CSS": 197,
         "HTML": 21,
@@ -84,11 +85,11 @@
       }
     },
     "Chronicles": {
-      "commits": 51,
-      "sloc": 8347,
+      "commits": 52,
+      "sloc": 8376,
       "tests": 1253,
       "languages": {
-        "Rust": 4460,
+        "Rust": 4489,
         "JavaScript": 2514,
         "CSS": 1137,
         "HTML": 161,
@@ -117,11 +118,11 @@
       }
     },
     "uucm-utils": {
-      "commits": 95,
-      "sloc": 4797,
-      "tests": 1042,
+      "commits": 96,
+      "sloc": 4838,
+      "tests": 1081,
       "languages": {
-        "Python": 4774,
+        "Python": 4815,
         "Shell": 23
       }
     },
@@ -162,11 +163,11 @@
       }
     },
     "split-commit": {
-      "commits": 31,
-      "sloc": 3597,
-      "tests": 861,
+      "commits": 33,
+      "sloc": 3616,
+      "tests": 883,
       "languages": {
-        "TypeScript": 3508,
+        "TypeScript": 3527,
         "JavaScript": 89
       }
     },
