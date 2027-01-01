@@ -1,5 +1,5 @@
 {
-  "measured": "2027-01-01",
+  "measured": "2027-01-02",
   "projects": {
     "leesj.me": {
       "commits": 496,
@@ -69,11 +69,11 @@
       }
     },
     "CrossBar": {
-      "commits": 90,
-      "sloc": 76315,
-      "tests": 35227,
+      "commits": 93,
+      "sloc": 76384,
+      "tests": 35263,
       "languages": {
-        "Swift": 68408,
+        "Swift": 68477,
         "TypeScript": 4046,
         "Svelte": 2685,
         "Shell": 479,
@@ -85,15 +85,16 @@
       }
     },
     "Chronicles": {
-      "commits": 57,
-      "sloc": 6638,
-      "tests": 1253,
+      "commits": 60,
+      "sloc": 9524,
+      "tests": 1964,
       "languages": {
-        "Rust": 2751,
-        "JavaScript": 2514,
-        "CSS": 1137,
-        "HTML": 161,
-        "Shell": 65,
+        "TypeScript": 4053,
+        "Rust": 2813,
+        "JavaScript": 1307,
+        "CSS": 1256,
+        "Shell": 67,
+        "HTML": 18,
         "Handlebars": 10
       }
     },
